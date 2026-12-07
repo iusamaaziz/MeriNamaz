@@ -44,6 +44,13 @@ public static class NotificationPoster
             .SetCategory(Notification.CategoryReminder)
             .SetContentIntent(OpenToday(context, planned));
 
+        // "نماز ادا کی" (decision 10): records it in the background, like the app's button.
+        if (planned.Kind == NotificationKind.EndingSoon && planned.Prayer is { } prayer)
+            builder.AddAction(new Notification.Action.Builder(
+                (Android.Graphics.Drawables.Icon?)null,
+                context.GetString(Resource.String.action_record),
+                NotificationActionReceiver.Intent(context, NotificationActionReceiver.ActionRecord, prayer)).Build());
+
         // Removes itself when it stops being true (the window ends), measured from the real clock.
         var lifetime = planned.ExpiresAt - now;
         if (lifetime > TimeSpan.Zero)
@@ -53,6 +60,40 @@ public static class NotificationPoster
     }
 
     public static void CancelEndingSoon(Context context, Prayer prayer) => Manager(context).Cancel(EndingSoonId(prayer));
+
+    /// <summary>
+    /// Replaces a prayer's "ending soon" with the late-prayer question, when "نماز ادا کی" was tapped
+    /// just after its window ended: "… کب پڑھی؟" with "وقت پر پڑھی" and "قضا پڑھی" as buttons, and a
+    /// tap opening Today with the same question. Same id, so it takes the old one's place.
+    /// </summary>
+    public static void PostLateQuestion(Context context, Prayer prayer)
+    {
+        var name = Core.UrduFormat.Name(prayer);
+        var open = new Intent(context, typeof(MainActivity))
+            .AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTop | ActivityFlags.SingleTop)
+            .PutExtra(WidgetLaunch.ExtraPrayer, (int)prayer)
+            .PutExtra(MainActivity.AskLateExtra, (int)prayer);
+        var tap = PendingIntent.GetActivity(context, 1500 + (int)prayer, open, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)!;
+
+        Notification.Action Answer(int label, LateAnswer answer) => new Notification.Action.Builder(
+            (Android.Graphics.Drawables.Icon?)null, context.GetString(label),
+            NotificationActionReceiver.Intent(context, NotificationActionReceiver.ActionAnswer, prayer, answer)).Build();
+
+        var notification = new Notification.Builder(context, NotificationChannels.PrayerEnding)
+            .SetSmallIcon(Resource.Drawable.ic_notification)
+            .SetColor(context.GetColor(Resource.Color.primary))
+            .SetContentTitle(context.GetString(Resource.String.sheet_title, new Java.Lang.String(name)))
+            .SetOnlyAlertOnce(true)
+            .SetAutoCancel(true)
+            .SetCategory(Notification.CategoryReminder)
+            .SetContentIntent(tap)
+            .AddAction(Answer(Resource.String.answer_on_time, LateAnswer.OnTime))
+            .AddAction(Answer(Resource.String.answer_qaza, LateAnswer.Qaza))
+            // Answerable until the next Fajr, like the app's own question; gone after that.
+            .SetTimeoutAfter(Math.Max(1, (long)(Core.Engine.DayWindows.At(MainApplication.Clock.UtcNow).Day.NextFajr - MainApplication.Clock.UtcNow).TotalMilliseconds))
+            .Build();
+        Manager(context).Notify(EndingSoonId(prayer), notification);
+    }
 
     public static void CancelGentle(Context context) => Manager(context).Cancel(GentleId);
 
