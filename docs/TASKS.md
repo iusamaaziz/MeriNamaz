@@ -28,7 +28,7 @@ Tick a box when its acceptance checks pass.
 - [x] CORE-11 Urdu formatting: countdown, times, ranges, dates (M)
 - [x] UI-1 View-model contract and `IDayService` (S)
 - [x] UI-2 Fake day service with named scenarios (M)
-- [ ] UI-3 Debug scenario switch over adb (S)
+- [x] UI-3 Debug scenario switch over adb (S)
 
 ### M3 · Today screen on fake data
 - [ ] TODAY-1 App shell and launch routing (S)
@@ -217,6 +217,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** UI-2
 - **Scope:** In Debug builds only (`#if DEBUG`), a receiver with a fixed name, `com.usamaaziz.merinamaz.DebugReceiver`, that accepts `--es scenario <name>` and `--es advance 10m` (move the fake clock), then refreshes the app and every widget. This is how every screen and widget is checked on the emulator without waiting for real prayer times.
 - **Test:** `adb -s $S shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es scenario after-midnight` switches the open app (once TODAY-1 exists) to Isha and the previous date. The Release merged manifest does not contain `DebugReceiver`.
+- **Result (7 Dec, emulator):** `DebugReceiver` (`#if DEBUG`, fixed name, exported) applies `scenario` then `advance` to the fake and answers with a one-line summary that `am broadcast` prints, e.g. `after-midnight` → `2026-11-28 @ 2026-11-29 00:30 | AfterMidnight Isha, Fajr in 282m | … Isha=Missed* …`. Errors (unknown scenario, bad duration, no extras) come back the same way. `MainApplication` now exists as the composition root holding `IDayService` (the fake, starting on `asr-current`); TODAY-1 adds launch routing to it. A debug clock jump raises `Changed`, so open screens and widgets that listen to it redraw. Checked on the emulator with a throwaway copy installed as `com.usamaaziz.merinamaz.uitest`, so the SPK-2 build there was left alone; the open-app part of the check waits for TODAY-1. Release merged manifest: no `DebugReceiver`. Parsing and the summary are unit-tested in Core (`FakeDebugTests`).
 
 ---
 

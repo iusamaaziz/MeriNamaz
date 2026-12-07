@@ -1,0 +1,30 @@
+using Android.Runtime;
+using MeriNamaz.Core;
+
+namespace MeriNamaz;
+
+/// <summary>
+/// The composition root, like <c>Program.cs</c> building a DI container: Android creates it once
+/// per process, before any activity, receiver or widget runs, so everything reads its services
+/// from here. Until WIRE-1 the day service is the in-memory fake (UI-2); WIRE-1 swaps this one line
+/// for the real <c>DayService</c>. TODAY-1 adds launch routing on top.
+/// </summary>
+[Application]
+public class MainApplication : Application
+{
+    // Android creates the Application from Java, so .NET needs this constructor to wrap it.
+    public MainApplication(IntPtr handle, JniHandleOwnership transfer) : base(handle, transfer)
+    {
+    }
+
+    /// <summary>The screens' and widgets' only API (UI-1).</summary>
+    public static IDayService DayService { get; private set; } = null!;
+
+    public override void OnCreate()
+    {
+        base.OnCreate();
+        var fake = new FakeDayService();
+        fake.LoadScenario("asr-current");
+        DayService = fake;
+    }
+}
