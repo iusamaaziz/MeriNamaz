@@ -1,51 +1,39 @@
 # میری نماز — Build plan and task tracker
 
-Created 7 Dec 2026. `CLAUDE.md` is the source of truth; where this plan and `CLAUDE.md` differ, `CLAUDE.md` wins.
-Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for release. Tick a box when its acceptance checks pass.
+Created 7 Dec 2026, reordered the same day to build **frontend first**: every screen and widget is built against a fake `IDayService` with named scenarios, then the prayer-time engine and storage are built and wired in behind the same interface. `CLAUDE.md` is the source of truth; where this plan and `CLAUDE.md` differ, `CLAUDE.md` wins.
+Tick a box when its acceptance checks pass.
 
 **Sizes:** S ≈ under half a day · M ≈ about a day · L ≈ two days or more.
 **Statuses:** `[ ]` not started · `[~]` in progress · `[x]` done.
+
+**Why this works:** UI-1 fixes the contract (like an API spec agreed before the backend exists). The fake implements it now; the real `DayService` implements it in M7; WIRE-1 swaps one registration in the composition root. The same contract tests run against both, so the swap can't silently change behaviour.
 
 ---
 
 ## Tracker
 
-### M0 · Project setup and cleanup (build step 1)
+### M0 · Project setup and cleanup
 - [x] SET-1 Fix app identity, minSdk and privacy flags (S) — Release manifest checks and the install check (on the emulator) pass 7 Dec
 - [x] SET-2 Create the Core and Core.Tests projects (S) — tests green, app launches on the emulator, Rider shows three projects (7 Dec); running tests from Rider's gutter not yet confirmed
 - [x] SET-3 Bundle Noto Nastaliq Urdu and Inter fonts (S) — Nastaliq with Inter digits renders on the emulator, regular and bold, 7 Dec
 - [x] SET-4 Colours, dimensions and base theme from the design spec (S) — all 64 colours match their hex on the emulator screenshot, 7 Dec
 - [ ] SET-5 One-command build, install and launch on the Samsung (S)
 
-### M1 · Spikes on the real phone (build step 2)
+### M1 · Spikes on the real phone
 - [ ] SPK-1 Nastaliq in RemoteViews widgets, 4×2 and 4×1, no clipping (M)
 - [ ] SPK-2 Per-minute non-wakeup alarm with USE_EXACT_ALARM on One UI (M)
 
-### M2 · Core engine and tests (build step 3)
-- [ ] CORE-1 Decide: existing C# Adhan port or own port (S)
+### M2 · UI contract and fake data
 - [ ] CORE-2 Domain types, Okara constants and clock abstraction (S)
-- [ ] CORE-3 Okara reference timetable fixtures (S)
-- [ ] CORE-4 Daily prayer-time calculation (Karachi 18°/18°, Standard Asr) (L)
-- [ ] CORE-5 Islamic midnight and the Fajr-to-Fajr prayer day (M)
-- [ ] CORE-6 Prayer windows, makrooh periods and the gap (M)
-- [ ] CORE-7 "Moment" resolver: what is happening now (M)
-- [ ] CORE-8 Prayer status evaluation (S)
-- [ ] CORE-9 Recording and undo policy (M)
-- [ ] CORE-10 Day progress (checkpoint track) model (S)
 - [ ] CORE-11 Urdu formatting: countdown, times, ranges, dates (M)
-- [ ] CORE-12 Next refresh boundary calculator (S)
+- [ ] UI-1 View-model contract and `IDayService` (S)
+- [ ] UI-2 Fake day service with named scenarios (M)
+- [ ] UI-3 Debug scenario switch over adb (S)
 
-### M3 · Data model and storage (build step 4)
-- [ ] DATA-1 Entities and store interface (S)
-- [ ] DATA-2 SQLite store with schema versioning (M)
-- [ ] DATA-3 Day service: one facade for Today and the widgets (M)
-- [ ] DATA-4 App composition root and database lifecycle on the phone (S)
-- [ ] DATA-5 Debug-only clock override and data seeding over adb (M)
-
-### M4 · Today screen and recording (build step 5)
+### M3 · Today screen on fake data
 - [ ] TODAY-1 App shell and launch routing (S)
 - [ ] TODAY-2 Header and day bar (S)
-- [ ] TODAY-3 Checkpoint track custom view (M)
+- [ ] TODAY-3 Checkpoint track custom view (M) — the reusable custom `View`
 - [ ] TODAY-4 Hero card in every moment state (M)
 - [ ] TODAY-5 Five prayer rows with status colours, chips and buttons (M)
 - [ ] TODAY-6 Record a prayer, including the "وقت پر پڑھی یا قضا؟" question (M)
@@ -54,8 +42,8 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 - [ ] TODAY-9 Islamic midnight to Fajr behaviour on Today (S)
 - [ ] TODAY-10 Excused-day rendering (data only, no marking UI) (S)
 
-### M5 · Widgets (build step 6)
-- [ ] WID-1 Widget refresh scheduler (minute + boundary alarms, reboot, time change) (L)
+### M4 · Widgets on fake data
+- [ ] WID-1 Widget refresh scheduler (minute tick, reboot, time change; boundaries in WIRE-2) (M)
 - [ ] WID-2 Main widget 4×2, every state (L)
 - [ ] WID-3 Widget tap opens Today focused on the current prayer (S)
 - [ ] WID-4 App changes push to every placed widget at once (S)
@@ -65,19 +53,43 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 - [ ] WID-8 Compact D: square ring 2×2, drawn as a bitmap (M)
 - [ ] WID-9 Widget picker polish: names, previews, sizes, no-profile state (S)
 
-### M6 · Onboarding and Past days (build step 7)
+### M5 · Onboarding and Past days on fake data
 - [ ] ONB-1 Onboarding screen and first-launch routing (M)
 - [ ] ONB-2 Suggest adding the widget after setup (S)
 - [ ] PAST-1 Past day screen: navigation, lock banner, summary (M)
 - [ ] PAST-2 History bounds and excused past days (S)
 
-### M7 · Release and family rollout (added; not in CLAUDE.md's build order)
+### M6 · Core engine (backend)
+- [ ] CORE-1 Decide: existing C# Adhan port or own port (S)
+- [ ] CORE-3 Okara reference timetable fixtures (S)
+- [ ] CORE-4 Daily prayer-time calculation (Karachi 18°/18°, Standard Asr) (L)
+- [ ] CORE-5 Islamic midnight and the Fajr-to-Fajr prayer day (M)
+- [ ] CORE-6 Prayer windows, makrooh periods and the gap (M)
+- [ ] CORE-7 "Moment" resolver: what is happening now (M)
+- [ ] CORE-8 Prayer status evaluation (S)
+- [ ] CORE-9 Recording and undo policy (M)
+- [ ] CORE-10 Day progress (checkpoint track) model (S)
+- [ ] CORE-12 Next refresh boundary calculator (S)
+
+### M7 · Data model and storage (backend)
+- [ ] DATA-1 Entities and store interface (S)
+- [ ] DATA-2 SQLite store with schema versioning (M)
+- [ ] DATA-3 Real day service behind `IDayService` (M)
+- [ ] DATA-4 Database lifecycle in the app (S)
+
+### M8 · Wire the backend into the UI
+- [ ] WIRE-1 Swap the fake for the real day service (S)
+- [ ] WIRE-2 Boundary alarms for widgets (S)
+- [ ] WIRE-3 Debug clock and seeding for the real engine (M)
+- [ ] WIRE-4 End-to-end regression on the real engine (M)
+
+### M9 · Release and family rollout
 - [ ] REL-1 Release build: signing, trimming, version (M)
 - [ ] REL-2 Privacy audit of the release APK (S)
 - [ ] REL-3 Full regression on the Samsung across a real prayer day (M)
 - [ ] REL-4 Install and update guide for family phones (S)
 
-**Total: 51 tasks in 8 milestones.**
+**Total: 57 tasks in 10 milestones.** DATA-5 was folded into UI-3 and WIRE-3.
 
 ---
 
@@ -104,10 +116,11 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 - **Device checks run on the emulator by default:** `scripts/emu.sh start`, then `scripts/emu.sh install` and `scripts/emu.sh launch` (serial `emulator-5560`, so `S=emulator-5560` works in the commands below). Wherever a task says "on the phone", the emulator is enough unless the check is in the next bullet.
 - **Use the Samsung only for what the emulator can't prove:** One UI's launcher and widget host (a final look at SPK-1 and the widgets), Samsung's battery and exact-alarm behaviour (SPK-2, WID-1), and the release check (REL-3). Set `S=<serial>` from `adb devices` (the Samsung can appear twice, pick one). Install and run with `dotnet build src/MeriNamaz/MeriNamaz/MeriNamaz.csproj -f net10.0-android -t:Run -p:AdbTarget="-s $S"`, or from Rider.
 - **Screenshot:** `scripts/emu.sh screenshot shots/<task>-<state>.png` (emulator) or `adb -s $S exec-out screencap -p > shots/<task>-<state>.png`. Compare against the matching artboard in `designs/`.
-- **Time-dependent device checks** use the debug clock from DATA-5 instead of waiting for real prayer times.
+- **Time-dependent device checks** use the UI-3 scenario switch (and, from WIRE-3, the debug clock) instead of waiting for real prayer times.
 - **Done means:** acceptance checks pass, `dotnet test` is green, the app builds with no new warnings, and the box above is ticked. Commit only when Usama asks.
 
 ---
+
 
 ## M0 · Project setup and cleanup
 
@@ -173,110 +186,44 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 
 ---
 
-## M2 · Core engine and tests (all pure C#, tested with xUnit on the Mac)
+## M2 · UI contract and fake data
 
-### CORE-1 · Decide: existing C# Adhan port or own port
-- **Depends on:** SET-2
-- **Scope:** Timeboxed (half a day). Look for maintained C# ports of Adhan; judge licence, last activity, `net10.0` compatibility, Karachi + Standard Asr support, test coverage. If none is good, port only the needed astronomy (sun declination, equation of time, hour angle) into Core.
-- **Test:** Decision written into `CLAUDE.md` → Decisions with the reason. No code yet.
+> Pure C# in Core. CORE-2 and CORE-11 move here because the screens need the domain types and the Urdu text.
 
 ### CORE-2 · Domain types, Okara constants and clock
 - **Depends on:** SET-2
 - **Scope:** `Prayer` enum (Fajr…Isha), `PrayerStatus` (Upcoming, Current, OnTime, Qaza, Missed, Excused), `Location.Okara` (30.81° N, 73.45° E), a fixed `+05:00` offset (Pakistan has no DST; don't rely on the phone's time zone), `IClock` with `SystemClock` and a test `FakeClock`.
 - **Test:** Unit tests that `FakeClock` advances, and that converting a UTC instant gives Pakistan local time regardless of the test machine's zone.
 
-### CORE-3 · Okara reference timetable fixtures
-- **Depends on:** CORE-2
-- **Scope:** Expected Fajr, sunrise, Zuhr, Asr (Standard), Maghrib, Isha for Okara on at least 14 dates: both solstices, both equinoxes, the 1st of every month, and 28 Nov (design sample). Source must use Karachi 18°/18° with Standard (not Hanafi) Asr; record the source in the fixture file. Store as CSV/JSON in the test project.
-- **Test:** A test loads the fixture and asserts 14+ rows parse. Source and any known per-prayer offsets documented.
-
-### CORE-4 · Daily prayer-time calculation
-- **Depends on:** CORE-1, CORE-2, CORE-3
-- **Scope:** `PrayerTimeCalculator.For(DateOnly date) → DailyTimes` (Fajr, sunrise, solar noon/zawal, Zuhr start, Asr, sunset/Maghrib, Isha), as `DateTimeOffset` in +05:00.
-- **Test:** Theory over every fixture row: each time within ±1 minute (±2 for Fajr/Isha if the source rounds differently; document it). Also: times strictly increase through the day for all 365 days of 2027.
-
-### CORE-5 · Islamic midnight and the prayer day
-- **Depends on:** CORE-4
-- **Scope:** Islamic midnight = sunset + (next day's Fajr − sunset) / 2. `PrayerDay` = Fajr(date) up to Fajr(date+1), identified by `date`. `PrayerDay.For(DateTimeOffset now)`.
-- **Test:** 00:30 and 1 min before Fajr belong to the previous date's day; exactly at Fajr belongs to the new day; midnight value checked by hand for two fixture dates; 31 Dec → 1 Jan and 28 Feb → 1 Mar rollovers.
-
-### CORE-6 · Prayer windows, makrooh periods and the gap
-- **Depends on:** CORE-5
-- **Scope:** Windows: Fajr [dawn, sunrise), Zuhr [zawal, Asr), Asr [Asr, sunset), Maghrib [sunset, Isha), Isha [Isha, Islamic midnight). Makrooh (15 min each): sunrise [sunrise, +15), zawal [Zuhr − 15, Zuhr), end of Asr [sunset − 15, sunset). Gap: [sunrise + 15, Zuhr − 15). All intervals half-open `[start, end)`.
-- **Test:** For three dates, every boundary checked at −1 s, 0 and +1 s; the windows plus gaps cover the whole prayer day with no overlap except end-of-Asr (Asr + makrooh flag).
-
-### CORE-7 · "Moment" resolver
-- **Depends on:** CORE-6
-- **Scope:** `MomentResolver.Resolve(now) → Moment`, one of: `InWindow(prayer, range, endsIn, makroohBadge)`, `Makrooh(kind, endsIn)`, `Gap(next: Zuhr, range, startsIn)`, `AfterMidnight(Isha, prayerDay, fajrStartsIn?)`. Midnight-to-Fajr countdown follows the open question (default: show the Fajr countdown, behind one constant).
-- **Test:** Table-driven theory with one row per state per boundary, e.g. "Asr at sunset − 16 min → InWindow, no badge", "sunset − 15 → InWindow + badge", "sunrise + 5 → Makrooh(sunrise, 10 min)", "00:30 → AfterMidnight, previous date".
-
-### CORE-8 · Prayer status evaluation
-- **Depends on:** CORE-6
-- **Scope:** `StatusEvaluator.Evaluate(prayer, record?, isExcused, now) → PrayerStatus`, following the PRD's status table.
-- **Test:** Theory covering: before window → Upcoming; inside, no record → Current; record OnTime/Qaza → that; window over, no record → Missed; excused day → Excused for all five regardless of records.
-
-### CORE-9 · Recording and undo policy
-- **Depends on:** CORE-8
-- **Scope:** `RecordingPolicy.OnTap(prayer, now) → RecordOnTime | AskOnTimeOrQaza | NotAllowed`, and what an undo returns to. Recording allowed only within the current prayer day (until the next Fajr); never for upcoming prayers; never on past days.
-- **Test:** Tap inside window → RecordOnTime; tap Zuhr at 20:00 → Ask; tap Isha at 00:30 → Ask (still the previous day); tap yesterday's Zuhr after Fajr → NotAllowed; tap Maghrib before sunset → NotAllowed; undo of the current prayer → Current; undo of an earlier prayer → Missed.
-
-### CORE-10 · Day progress (checkpoint track) model
-- **Depends on:** CORE-7, CORE-8
-- **Scope:** `DayProgress` = five nodes (status, isCurrent) + "fill up to" index, ordered Fajr→Isha (the UI draws it right-to-left).
-- **Test:** Asr current, Fajr on time, Zuhr missed → fill to Asr; gap after sunrise → Fajr green, no fill beyond Fajr; excused → all Excused, no fill, no current; after midnight → Isha current/missed, track full.
-
 ### CORE-11 · Urdu formatting
 - **Depends on:** CORE-2
 - **Scope:** Countdown ("1 گھنٹہ 22 منٹ", "3 گھنٹے 20 منٹ", "45 منٹ" under an hour); 12-hour times without AM/PM ("5:12"); ranges ("5:12 – 6:38") wrapped in Unicode LTR isolates so digits don't reorder inside RTL text; date "ہفتہ، 28 نومبر" with Urdu day and month names; prayer and status names. Rounding: remaining time rounds **up** to the next minute so "0 منٹ" never shows (see Open decisions).
 - **Test:** Theory over: 0:59:30 → "1 گھنٹہ", 1:00 → "1 گھنٹہ", 2:05 → "2 گھنٹے 5 منٹ", 0:45 → "45 منٹ", 0:00:20 → "1 منٹ"; 13:05 → "1:05"; all seven weekdays and twelve months.
 
-### CORE-12 · Next refresh boundary
-- **Depends on:** CORE-6
-- **Scope:** `BoundaryCalculator.Next(now) → DateTimeOffset` returns the next instant the widget state changes (any window or makrooh start/end, Islamic midnight, next Fajr). The widget scheduler (WID-1) sets an alarm for it.
-- **Test:** For a full simulated day stepped every minute, the resolver's `Moment` kind only changes at instants returned by `Next`.
+### UI-1 · View-model contract and `IDayService`
+- **Depends on:** CORE-2, CORE-11
+- **Scope:** The screens' and widgets' only API, defined in Core from the PRD before any engine exists: `IDayService` (`GetToday()`, `GetDay(date)`, `GetProfile()`, `SaveProfile(...)`, `Record(prayer, answer?)`, `Undo(prayer)`, a `Changed` event) and immutable view models: `DayView` (header, date text, `Moment`, five `PrayerRow`s, `DayProgress`, `IsExcused`, `IsEditable`, `NextRefreshAt`) and `RecordResult` (`RecordedOnTime` / `NeedsOnTimeOrQazaAnswer` / `NotAllowed`). Think of it as the API contract a frontend team gets before the backend is built.
+- **Test:** Compiles; a short doc comment on each type cites the PRD rule it represents; Usama reviews the contract once before UI work starts.
+
+### UI-2 · Fake day service with named scenarios
+- **Depends on:** UI-1
+- **Scope:** `FakeDayService : IDayService` (in Core, so it's testable) with hand-written scenarios that cover every state the UI must draw: `asr-current`, `asr-makrooh`, `sunrise-makrooh`, `zawal-makrooh`, `gap`, `after-midnight` (Isha red), `isha-recorded`, `all-done`, `excused`, `week` (seven past days, mixed), `no-profile`, plus `male`/`female` profiles. Record/undo/profile changes apply in memory and raise `Changed`. Its countdown ticks from a fake clock so live refresh can be seen.
+- **Test:** xUnit contract tests for `IDayService` (record inside window → on time; record missed → needs answer; undo → back to Current/Missed; `Changed` fires). The same tests run against the real service in DATA-3.
+
+### UI-3 · Debug scenario switch over adb
+- **Depends on:** UI-2
+- **Scope:** In Debug builds only (`#if DEBUG`), a receiver with a fixed name, `com.usamaaziz.merinamaz.DebugReceiver`, that accepts `--es scenario <name>` and `--es advance 10m` (move the fake clock), then refreshes the app and every widget. This is how every screen and widget is checked on the emulator without waiting for real prayer times.
+- **Test:** `adb -s $S shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es scenario after-midnight` switches the open app (once TODAY-1 exists) to Isha and the previous date. The Release merged manifest does not contain `DebugReceiver`.
 
 ---
 
-## M3 · Data model and storage
+## M3 · Today screen on fake data
 
-> **Proposal (needs your OK):** put the SQLite store in a small 4th project, `MeriNamaz.Data` (`net10.0`, sqlite-net-pcl), so it can be tested by xUnit on the Mac like Core. Core keeps only the `IPrayerStore` interface. If you prefer the 3-project layout, the store lives in the app and is checked on the phone only.
-
-### DATA-1 · Entities and store interface
-- **Depends on:** CORE-2
-- **Scope:** `Profile` (name, gender, createdAt), `PrayerRecord` (prayerDayDate, prayer, status OnTime/Qaza, prayedAt, recordedAt; unique on date + prayer), `ExcusedDay` (date). `IPrayerStore` interface in Core. No prayer times are stored.
-- **Test:** Compiles; an in-memory `FakePrayerStore` in the test project passes the shared contract tests written in DATA-2.
-
-### DATA-2 · SQLite store with schema versioning
-- **Depends on:** DATA-1
-- **Scope:** sqlite-net-pcl implementation, `PRAGMA user_version` for migrations, `[Preserve]`/trimming-safe entity attributes (sqlite-net uses reflection, and Release uses `TrimMode=full`).
-- **Test:** Contract tests run against both the fake and a temp-file SQLite DB: insert/update/undo (delete) a record; second insert for the same prayer replaces rather than duplicates; excused toggle; profile is written once; opening an old-version DB migrates it.
-
-### DATA-3 · Day service
-- **Depends on:** DATA-1, CORE-7, CORE-9, CORE-10, CORE-11
-- **Scope:** `DayService` in Core (uses `IClock` + `IPrayerStore`): `GetToday()` → one view model with header, moment, five rows and progress; `GetDay(date)` for past days; `Record(prayer, answer?)`; `Undo(prayer)`. Today and every widget read only from this, so they can never disagree.
-- **Test:** xUnit with `FakeClock` and `FakePrayerStore`: record → status changes; Ask flow with "قضا" → Qaza; undo → Current/Missed; clock advanced past Fajr → new day, old records untouched.
-
-### DATA-4 · Composition root and database lifecycle
-- **Depends on:** DATA-2, DATA-3
-- **Scope:** `MainApplication : Application` creates singletons (clock, store, DayService). DB file in the app-private files folder (`FilesDir`, like an app-private `%LocalAppData%`).
-- **Test (on phone):** A record written via a temporary debug button survives `adb -s $S shell am force-stop com.usamaaziz.merinamaz` and a phone restart. `adb -s $S shell run-as com.usamaaziz.merinamaz ls files` shows the DB (Debug builds only).
-
-### DATA-5 · Debug-only clock override and seeding
-- **Depends on:** DATA-4
-- **Scope:** In Debug builds only (`#if DEBUG`), a receiver with a fixed name, e.g. `com.usamaaziz.merinamaz.DebugReceiver`, that accepts:
-  - `--es now 2026-12-07T16:50:00+05:00` → app and widgets use a fake clock from that instant (it keeps ticking); `--ez reset true` → real clock.
-  - `--es seed week` → creates a profile and 7 days of mixed history; `--es excused 2026-12-07` → toggles an excused day; `--es seed none` → wipes data.
-  - After each command, refresh Today and all widgets.
-- **Test:** `adb -s $S shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es now 2026-12-08T00:30:00+05:00` makes Today show Isha and the previous date. The Release merged manifest does not contain `DebugReceiver`.
-
----
-
-## M4 · Today screen and recording
-Until ONB-1 exists, use `--es seed week` from DATA-5 to create a profile.
+> Until WIRE-3, "debug clock at X" and "seed week" in these tests mean the matching UI-3 scenario (`--es scenario ...`, `--es advance ...`).
 
 ### TODAY-1 · App shell and launch routing
-- **Depends on:** DATA-4, SET-4
-- **Scope:** `MainActivity` becomes the Today activity (single activity is enough for v1: Today and Past day share one layout). Launch routing: no profile → onboarding placeholder; profile → Today.
+- **Depends on:** UI-2, SET-4
+- **Scope:** `MainApplication : Application` is the composition root (like `Program.cs` building the DI container) and registers `FakeDayService` for now. `MainActivity` becomes the Today activity (single activity is enough for v1: Today and Past day share one layout). Launch routing: no profile → onboarding placeholder; profile → Today.
 - **Test:** With no profile, a placeholder screen shows; after `seed week`, relaunch opens Today. Rotating the phone or switching apps keeps state.
 
 ### TODAY-2 · Header and day bar
@@ -285,33 +232,33 @@ Until ONB-1 exists, use `--es seed week` from DATA-5 to create a profile.
 - **Test:** Screenshot vs `Main.dc.html`; arrows point the right way in RTL; date matches the debug clock.
 
 ### TODAY-3 · Checkpoint track custom view
-- **Depends on:** CORE-10, SET-4
-- **Scope:** A custom `View` subclass that draws the track in `OnDraw` (like overriding `OnPaint` in WinForms), from a `DayProgress`: right-to-left, 36 px nodes, current 44 px with ring, fill to current, status icons. Reused by the hero and PAST-1; WID-8 reuses its drawing code to make a bitmap.
-- **Test:** A debug gallery screen shows the five CORE-10 scenarios; screenshots match the artboards.
+- **Depends on:** UI-1, SET-4
+- **Scope:** A custom `View` subclass that draws the track in `OnDraw` (like overriding `OnPaint` in WinForms), from the `DayProgress` contract (UI-1): right-to-left, 36 px nodes, current 44 px with ring, fill to current, status icons. Reused by the hero and PAST-1; WID-8 reuses its drawing code to make a bitmap.
+- **Test:** A debug gallery screen shows the five track scenarios from UI-2 (Asr current, gap, excused, after midnight, all done); screenshots match the artboards.
 
 ### TODAY-4 · Hero card
-- **Depends on:** TODAY-3, DATA-3
+- **Depends on:** TODAY-3, UI-2
 - **Scope:** "موجودہ نماز" / "اگلی نماز" / "مکروہ وقت" states, prayer name, range, countdown, makrooh badge, track.
 - **Test:** With the debug clock at 10 times (one per Moment state, plus end-of-Asr badge and excused), screenshot each; text and colours match the PRD widget table.
 
 ### TODAY-5 · Prayer rows
-- **Depends on:** DATA-3, SET-4
+- **Depends on:** UI-2, SET-4
 - **Scope:** Five fixed rows (no RecyclerView needed for five items): status dot, name, range, and per status: Current → "نماز ادا کی" button; Missed → chip + outlined "ادا کر لی"; recorded → chip + "واپس"; Upcoming → "باقی" chip. Touch targets ≥ 44 px.
 - **Test:** After `seed week`, set the clock to show each status at least once; screenshot vs the Design Spec's status table.
 
 ### TODAY-6 · Record a prayer
-- **Depends on:** TODAY-5, CORE-9
-- **Scope:** Tap on Current → OnTime instantly. Tap "ادا کر لی" on Missed → dialog "وقت پر پڑھی یا قضا؟" → OnTime or Qaza. Saved via DayService; hero, rows and widgets refresh.
-- **Test (on phone):** Inside Asr, tap → green, no dialog. Clock at 20:00, tap missed Zuhr → dialog → "قضا" → yellow. Force-stop and reopen → still yellow. Upcoming rows do nothing.
+- **Depends on:** TODAY-5, UI-2
+- **Scope:** Tap on Current → OnTime instantly. Tap "ادا کر لی" on Missed → dialog "وقت پر پڑھی یا قضا؟" → OnTime or Qaza. Saved via `IDayService` (in memory in the fake until WIRE-1); hero, rows and widgets refresh.
+- **Test (on phone):** Inside Asr, tap → green, no dialog. Clock at 20:00, tap missed Zuhr → dialog → "قضا" → yellow. (Surviving a force-stop is checked in WIRE-4, once storage exists.) Upcoming rows do nothing.
 
 ### TODAY-7 · Undo
 - **Depends on:** TODAY-6
 - **Scope:** "واپس" removes the record. Current prayer → back to Current; earlier → back to Missed.
-- **Test:** Both cases on the phone; undo persists after force-stop.
+- **Test:** Both cases on the phone; persistence is checked in WIRE-4.
 
 ### TODAY-8 · Live refresh and rollover at Fajr
-- **Depends on:** TODAY-4, CORE-12
-- **Scope:** While Today is visible, a UI-thread timer (`Handler.PostDelayed`, similar to a `DispatcherTimer`) refreshes at each minute and at the next boundary; refresh on `OnResume`; stop in `OnPause`.
+- **Depends on:** TODAY-4, UI-1
+- **Scope:** While Today is visible, a UI-thread timer (`Handler.PostDelayed`, similar to a `DispatcherTimer`) refreshes at each minute and at the next boundary (the view model carries `NextRefreshAt`); refresh on `OnResume`; stop in `OnPause`.
 - **Test:** Debug clock 30 s before sunset: countdown changes, then Asr turns Missed/green and Maghrib becomes current without reopening. Clock 30 s before Fajr: the day switches and the date changes.
 
 ### TODAY-9 · Islamic midnight to Fajr
@@ -321,22 +268,22 @@ Until ONB-1 exists, use `--es seed week` from DATA-5 to create a profile.
 
 ### TODAY-10 · Excused-day rendering
 - **Depends on:** TODAY-5
-- **Scope:** If the day is excused: grey rows, "عذر" chip, no buttons, grey track, footer line. No way to mark it in v1 (phase 2); set via DATA-5 only. Never shown for a male profile.
+- **Scope:** If the day is excused: grey rows, "عذر" chip, no buttons, grey track, footer line. No way to mark it in v1 (phase 2); set via a UI-3 scenario only. Never shown for a male profile.
 - **Test:** `--es excused <today>` on a female seed → matches `ExcusedDay.dc.html`; on a male seed it has no effect.
 
 ---
 
-## M5 · Widgets
+## M4 · Widgets on fake data
 
-> Design gaps: sunrise/zawal makrooh states and the compact widgets' makrooh, gap and excused states aren't drawn. Each widget task derives them from the main widget's rules; screenshots go to Usama for a quick OK.
+> Design gaps: sunrise/zawal makrooh states and the compact widgets' makrooh, gap and excused states aren't drawn. Each widget task derives them from the main widget's rules; screenshots go to Usama for a quick OK. The 'debug-clock states' in these tests are UI-3 scenarios until WIRE-3.
 
 ### WID-1 · Widget refresh scheduler
-- **Depends on:** SPK-2, CORE-12, DATA-4
-- **Scope:** `WidgetScheduler`: one non-wakeup exact alarm at the next minute or the next boundary, whichever comes first; each firing updates every placed widget and reschedules. Reschedule on `BOOT_COMPLETED`, `TIME_SET`, `TIMEZONE_CHANGED`, `MY_PACKAGE_REPLACED`, and when the first widget is added; cancel when the last is removed.
+- **Depends on:** SPK-2, UI-2
+- **Scope:** `WidgetScheduler`: one non-wakeup exact alarm at the next minute or at the view model's `NextRefreshAt`, whichever comes first (the fake supplies it now; the real boundary calculator arrives in WIRE-2); each firing updates every placed widget and reschedules. Reschedule on `BOOT_COMPLETED`, `TIME_SET`, `TIMEZONE_CHANGED`, `MY_PACKAGE_REPLACED`, and when the first widget is added; cancel when the last is removed.
 - **Test (on phone):** `dumpsys alarm` shows exactly one pending alarm for the app; restart the phone → alarm present again without opening the app; change the phone time manually → widget corrects within a minute; screen off 10 min, then on → widget current within seconds.
 
 ### WID-2 · Main widget 4×2
-- **Depends on:** SPK-1, WID-1, DATA-3
+- **Depends on:** SPK-1, WID-1, UI-2
 - **Scope:** Provider with a fixed `Name`, layout per the Widget artboard using SPK-1's sizes; all states: in window, end-of-Asr badge, sunrise/zawal makrooh, gap, after midnight, excused. Nodes are ImageViews with tinted drawables.
 - **Test:** Place it on the home screen; step the debug clock through every state; screenshot each and compare with `Widget.dc.html`; the excused state shows plain grey nodes with no label or icon.
 
@@ -369,12 +316,12 @@ Until ONB-1 exists, use `--es seed week` from DATA-5 to create a profile.
 
 ---
 
-## M6 · Onboarding and Past days
+## M5 · Onboarding and Past days on fake data
 
 ### ONB-1 · Onboarding
-- **Depends on:** TODAY-1, DATA-2
+- **Depends on:** TODAY-1, UI-2
 - **Scope:** Per `Onboarding.dc.html`: name field (trimmed, non-empty, sensible max length), مرد/عورت toggle with the "can't be changed" note, Okara/Karachi footer, "شروع کریں" enabled only when both are set. Saves the profile once, opens Today, and removes onboarding from the back stack.
-- **Test:** `adb -s $S shell pm clear com.usamaaziz.merinamaz` → launch shows onboarding; Urdu keyboard input works; Back from Today exits the app instead of returning to onboarding; relaunch goes straight to Today.
+- **Test:** `adb -s $S shell pm clear com.usamaaziz.merinamaz` → launch shows onboarding; Urdu keyboard input works; Back from Today exits the app instead of returning to onboarding; relaunch goes straight to Today (the fake keeps the profile in memory, so the relaunch check is repeated in WIRE-4).
 
 ### ONB-2 · Suggest adding the widget
 - **Depends on:** ONB-1, WID-2
@@ -382,21 +329,127 @@ Until ONB-1 exists, use `--es seed week` from DATA-5 to create a profile.
 - **Test:** After onboarding, the One UI pin dialog appears and adding it places the main widget; declining leaves Today working.
 
 ### PAST-1 · Past day screen
-- **Depends on:** TODAY-5, DATA-3
+- **Depends on:** TODAY-5, UI-2
 - **Scope:** Previous/next arrows and swipe; lock banner "پچھلے دن صرف دیکھے جا سکتے ہیں"; hero becomes "دن کا خلاصہ" with "5 میں سے N وقت پر" and a full track; rows show chips only.
-- **Test:** After `seed week`, go back 7 days and forward to today; counts match the seed; no record/undo buttons on past days; next arrow greyed on today.
+- **Test:** With the "week of history" scenario, go back 7 days and forward to today; counts match the seed; no record/undo buttons on past days; next arrow greyed on today.
 
 ### PAST-2 · History bounds and excused past days
 - **Depends on:** PAST-1, TODAY-10
 - **Scope:** Can't go earlier than the onboarding date (proposal). Excused past days render grey.
-- **Test:** The previous arrow is disabled on the first day; an excused seeded day shows grey with the عذر chip.
+- **Test:** The previous arrow is disabled on the first day; an excused day in the scenario shows grey with the عذر chip.
 
 ---
 
-## M7 · Release and family rollout
+## M6 · Core engine (backend)
+
+> All pure C#, tested with xUnit on the Mac. CORE-7, CORE-8, CORE-10 and CORE-12 produce the UI-1 contract types, so the screens need no changes when they are wired in.
+
+### CORE-1 · Decide: existing C# Adhan port or own port
+- **Depends on:** SET-2
+- **Scope:** Timeboxed (half a day). Look for maintained C# ports of Adhan; judge licence, last activity, `net10.0` compatibility, Karachi + Standard Asr support, test coverage. If none is good, port only the needed astronomy (sun declination, equation of time, hour angle) into Core.
+- **Test:** Decision written into `CLAUDE.md` → Decisions with the reason. No code yet.
+
+### CORE-3 · Okara reference timetable fixtures
+- **Depends on:** CORE-2
+- **Scope:** Expected Fajr, sunrise, Zuhr, Asr (Standard), Maghrib, Isha for Okara on at least 14 dates: both solstices, both equinoxes, the 1st of every month, and 28 Nov (design sample). Source must use Karachi 18°/18° with Standard (not Hanafi) Asr; record the source in the fixture file. Store as CSV/JSON in the test project.
+- **Test:** A test loads the fixture and asserts 14+ rows parse. Source and any known per-prayer offsets documented.
+
+### CORE-4 · Daily prayer-time calculation
+- **Depends on:** CORE-1, CORE-2, CORE-3
+- **Scope:** `PrayerTimeCalculator.For(DateOnly date) → DailyTimes` (Fajr, sunrise, solar noon/zawal, Zuhr start, Asr, sunset/Maghrib, Isha), as `DateTimeOffset` in +05:00.
+- **Test:** Theory over every fixture row: each time within ±1 minute (±2 for Fajr/Isha if the source rounds differently; document it). Also: times strictly increase through the day for all 365 days of 2027.
+
+### CORE-5 · Islamic midnight and the prayer day
+- **Depends on:** CORE-4
+- **Scope:** Islamic midnight = sunset + (next day's Fajr − sunset) / 2. `PrayerDay` = Fajr(date) up to Fajr(date+1), identified by `date`. `PrayerDay.For(DateTimeOffset now)`.
+- **Test:** 00:30 and 1 min before Fajr belong to the previous date's day; exactly at Fajr belongs to the new day; midnight value checked by hand for two fixture dates; 31 Dec → 1 Jan and 28 Feb → 1 Mar rollovers.
+
+### CORE-6 · Prayer windows, makrooh periods and the gap
+- **Depends on:** CORE-5
+- **Scope:** Windows: Fajr [dawn, sunrise), Zuhr [zawal, Asr), Asr [Asr, sunset), Maghrib [sunset, Isha), Isha [Isha, Islamic midnight). Makrooh (15 min each): sunrise [sunrise, +15), zawal [Zuhr − 15, Zuhr), end of Asr [sunset − 15, sunset). Gap: [sunrise + 15, Zuhr − 15). All intervals half-open `[start, end)`.
+- **Test:** For three dates, every boundary checked at −1 s, 0 and +1 s; the windows plus gaps cover the whole prayer day with no overlap except end-of-Asr (Asr + makrooh flag).
+
+### CORE-7 · "Moment" resolver
+- **Depends on:** CORE-6
+- **Scope:** `MomentResolver.Resolve(now) → Moment`, producing the UI-1 `Moment` contract, one of: `InWindow(prayer, range, endsIn, makroohBadge)`, `Makrooh(kind, endsIn)`, `Gap(next: Zuhr, range, startsIn)`, `AfterMidnight(Isha, prayerDay, fajrStartsIn?)`. Midnight-to-Fajr countdown follows the open question (default: show the Fajr countdown, behind one constant).
+- **Test:** Table-driven theory with one row per state per boundary, e.g. "Asr at sunset − 16 min → InWindow, no badge", "sunset − 15 → InWindow + badge", "sunrise + 5 → Makrooh(sunrise, 10 min)", "00:30 → AfterMidnight, previous date".
+
+### CORE-8 · Prayer status evaluation
+- **Depends on:** CORE-6
+- **Scope:** `StatusEvaluator.Evaluate(prayer, record?, isExcused, now) → PrayerStatus`, following the PRD's status table.
+- **Test:** Theory covering: before window → Upcoming; inside, no record → Current; record OnTime/Qaza → that; window over, no record → Missed; excused day → Excused for all five regardless of records.
+
+### CORE-9 · Recording and undo policy
+- **Depends on:** CORE-8
+- **Scope:** `RecordingPolicy.OnTap(prayer, now) → RecordOnTime | AskOnTimeOrQaza | NotAllowed`, and what an undo returns to. Recording allowed only within the current prayer day (until the next Fajr); never for upcoming prayers; never on past days.
+- **Test:** Tap inside window → RecordOnTime; tap Zuhr at 20:00 → Ask; tap Isha at 00:30 → Ask (still the previous day); tap yesterday's Zuhr after Fajr → NotAllowed; tap Maghrib before sunset → NotAllowed; undo of the current prayer → Current; undo of an earlier prayer → Missed.
+
+### CORE-10 · Day progress (checkpoint track) model
+- **Depends on:** CORE-7, CORE-8
+- **Scope:** Builds the UI-1 `DayProgress` contract: five nodes (status, isCurrent) + "fill up to" index, ordered Fajr→Isha (the UI draws it right-to-left).
+- **Test:** Asr current, Fajr on time, Zuhr missed → fill to Asr; gap after sunrise → Fajr green, no fill beyond Fajr; excused → all Excused, no fill, no current; after midnight → Isha current/missed, track full.
+
+### CORE-12 · Next refresh boundary
+- **Depends on:** CORE-6
+- **Scope:** `BoundaryCalculator.Next(now) → DateTimeOffset` returns the next instant the widget state changes (any window or makrooh start/end, Islamic midnight, next Fajr). Feeds `NextRefreshAt` in the real DayService; WIRE-2 hooks it into the widget scheduler.
+- **Test:** For a full simulated day stepped every minute, the resolver's `Moment` kind only changes at instants returned by `Next`.
+
+---
+
+## M7 · Data model and storage (backend)
+
+> **Proposal (needs your OK):** put the SQLite store in a small 4th project, `MeriNamaz.Data` (`net10.0`, sqlite-net-pcl), so it can be tested by xUnit on the Mac like Core. Core keeps only the `IPrayerStore` interface. If you prefer the 3-project layout, the store lives in the app and is checked on the phone only.
+
+### DATA-1 · Entities and store interface
+- **Depends on:** CORE-2
+- **Scope:** `Profile` (name, gender, createdAt), `PrayerRecord` (prayerDayDate, prayer, status OnTime/Qaza, prayedAt, recordedAt; unique on date + prayer), `ExcusedDay` (date). `IPrayerStore` interface in Core. No prayer times are stored.
+- **Test:** Compiles; an in-memory `FakePrayerStore` in the test project passes the shared contract tests written in DATA-2.
+
+### DATA-2 · SQLite store with schema versioning
+- **Depends on:** DATA-1
+- **Scope:** sqlite-net-pcl implementation, `PRAGMA user_version` for migrations, `[Preserve]`/trimming-safe entity attributes (sqlite-net uses reflection, and Release uses `TrimMode=full`).
+- **Test:** Contract tests run against both the fake and a temp-file SQLite DB: insert/update/undo (delete) a record; second insert for the same prayer replaces rather than duplicates; excused toggle; profile is written once; opening an old-version DB migrates it.
+
+### DATA-3 · Day service
+- **Depends on:** UI-1, DATA-1, CORE-7, CORE-9, CORE-10, CORE-11, CORE-12
+- **Scope:** The real `DayService` in Core implements the UI-1 `IDayService` contract that the fake has implemented so far (uses `IClock` + `IPrayerStore` + the engine). Today and every widget read only from this, so they can never disagree.
+- **Test:** The same `IDayService` contract tests that UI-2's fake passes now run against the real service too. Plus xUnit with `FakeClock` and `FakePrayerStore`: record → status changes; Ask flow with "قضا" → Qaza; undo → Current/Missed; clock advanced past Fajr → new day, old records untouched.
+
+### DATA-4 · Composition root and database lifecycle
+- **Depends on:** DATA-2, TODAY-1
+- **Scope:** Register the store in the existing `MainApplication` composition root (from TODAY-1), not yet used by the UI. DB file in the app-private files folder (`FilesDir`, like an app-private `%LocalAppData%`).
+- **Test (on phone):** A record written via a temporary debug hook survives `adb -s $S shell am force-stop com.usamaaziz.merinamaz` and a phone restart. `adb -s $S shell run-as com.usamaaziz.merinamaz ls files` shows the DB (Debug builds only).
+
+---
+
+## M8 · Wire the backend into the UI
+
+### WIRE-1 · Swap the fake for the real day service
+- **Depends on:** DATA-3, DATA-4, all of M3–M5
+- **Scope:** `MainApplication` registers the real `DayService` with the system clock and SQLite store. `FakeDayService` stays available only behind the Debug scenario switch.
+- **Test:** A fresh install on the emulator shows onboarding, then Today with today's real Okara times (checked against CORE-3's source); recording works and survives a force-stop.
+
+### WIRE-2 · Boundary alarms for widgets
+- **Depends on:** WIRE-1, CORE-12, WID-1
+- **Scope:** The widget scheduler now takes `NextRefreshAt` from the real engine, so state changes (window start/end, makrooh, midnight, Fajr) land on time rather than up to a minute late.
+- **Test:** With the debug clock 30 s before sunset, the widget switches from Asr to Maghrib within a few seconds of sunset; `dumpsys alarm` still shows one pending alarm. Samsung check for One UI battery behaviour.
+
+### WIRE-3 · Debug clock and seeding for the real engine
+- **Depends on:** WIRE-1, UI-3
+- **Scope:** Extend `DebugReceiver` (Debug builds only): `--es now 2026-12-07T16:50:00+05:00` → real engine runs on a fake clock from that instant (it keeps ticking); `--ez reset true` → real clock; `--es seed week` → profile and 7 days of history in SQLite; `--es excused <date>` toggles an excused day; `--es seed none` wipes data. (Replaces the old DATA-5.)
+- **Test:** `--es now 2026-12-08T00:30:00+05:00` makes Today and widgets show Isha and the previous date from the real engine. Release manifest still has no `DebugReceiver`.
+
+### WIRE-4 · End-to-end regression on the real engine
+- **Depends on:** WIRE-2, WIRE-3
+- **Scope:** Replay every UI-2 scenario with the real engine by setting the debug clock to a matching real time, and redo the checks that needed storage: recording and undo survive force-stop, onboarding is shown only once, past days come from SQLite.
+- **Test:** Screenshots for every scenario match the fake-data screenshots taken in M3–M5 (differences only in the actual times); all persistence checks pass.
+
+---
+
+## M9 · Release and family rollout
 
 ### REL-1 · Release build
-- **Depends on:** all of M6
+- **Depends on:** WIRE-4
 - **Scope:** Keystore kept outside the repo (losing it means family phones can't update without uninstalling and losing history), `ApplicationVersion`/`ApplicationDisplayVersion`, `TrimMode=full` verified with sqlite-net.
 - **Test:** Release APK installs over a Debug-free phone and passes a smoke run (onboarding → record → widget).
 
@@ -422,31 +475,27 @@ Until ONB-1 exists, use `--es seed week` from DATA-5 to create a profile.
 | # | Question | Default used in the plan |
 | --- | --- | --- |
 | 1 | Countdown between Islamic midnight and Fajr ("فجر شروع ہونے میں …" or none)? Open in `CLAUDE.md`. | Show the Fajr countdown, behind one constant (CORE-7). |
-| 2 | Add a 4th project `MeriNamaz.Data` so storage is unit-tested on the Mac? | Proposed in M3; falls back to the store in the app. |
+| 2 | Add a 4th project `MeriNamaz.Data` so storage is unit-tested on the Mac? | Proposed in M7; falls back to the store in the app. |
 | 3 | Countdown rounding: round up (never "0 منٹ") or down? | Round up (CORE-11). |
 | 4 | Dark mode in v1? PRD says colours must stay readable in both. | Light theme only for v1; dark is a follow-up. |
 | 5 | Zuhr start: exactly solar noon, or noon + a small safety offset as many timetables do? | Decide from CORE-3's source during CORE-4. |
 | 6 | Earliest past day: onboarding date? | Yes (PAST-2). |
 | 7 | Undrawn widget states (sunrise/zawal makrooh, compact variants). | Derived from the main widget; screenshots for a quick OK. |
 
+
 ---
 
 ## What can run in parallel
 
-Dependencies from the task list, grouped into waves. Tasks on the same line can run at the same time.
+Tasks on the same line can run at the same time.
 
-1. **SET-1** on its own (everything touches the csproj/manifest).
-2. **SET-2, SET-3, SET-4, SET-5, SPK-2**.
-3. **SPK-1** (needs fonts) · **CORE-1, CORE-2** (need the Core project).
-4. **CORE-3, CORE-11, DATA-1** (only need CORE-2's types) · then **DATA-2**.
-5. Core critical path: **CORE-4 → CORE-5 → CORE-6**, then **CORE-7, CORE-8, CORE-12** together, then **CORE-9, CORE-10** together.
-6. **DATA-3 → DATA-4 → DATA-5** · in parallel: **TODAY-3** (needs CORE-10 + SET-4 only).
-7. After DATA-4/5, three independent lanes:
-   - Today: TODAY-1 → TODAY-2, TODAY-4, TODAY-5 → TODAY-6 → TODAY-7, TODAY-9, TODAY-10; TODAY-8 after TODAY-4.
-   - Widgets: WID-1 → WID-2 → WID-5, WID-6, WID-7, WID-8 together; WID-4 after TODAY-6; WID-3 after TODAY-5.
-   - Onboarding: ONB-1 (needs TODAY-1 + DATA-2 only), PAST-1 after TODAY-5.
-8. M7 at the end.
+1. **Now:** SET-5, SPK-2, and **CORE-2 → CORE-11** in Core.
+2. **SPK-1** (fonts are in) · **UI-1 → UI-2 → UI-3**.
+3. **Frontend lanes after UI-2/UI-3**, side by side:
+   - Today: TODAY-1 → TODAY-2, TODAY-3, TODAY-4, TODAY-5 → TODAY-6 → TODAY-7, TODAY-8, TODAY-9, TODAY-10.
+   - Widgets: WID-1 → WID-2 → WID-5, WID-6, WID-7, WID-8 together; WID-3 after TODAY-5; WID-4 after TODAY-6.
+   - Onboarding/Past: ONB-1 after TODAY-1; PAST-1 after TODAY-5.
+4. **Backend can start any time after UI-1** without blocking the UI: CORE-1, CORE-3 → CORE-4 → CORE-5 → CORE-6 → (CORE-7, CORE-8, CORE-12) → (CORE-9, CORE-10); DATA-1 → DATA-2 alongside. If you want strictly frontend first, hold it until M5 is done.
+5. **Wiring:** DATA-3, DATA-4 → WIRE-1 → WIRE-2, WIRE-3 → WIRE-4 → M9.
 
-**Lanes that never touch each other's files:** the Android lane (SET-3/4/5, SPK-1/2) and the Core lane (CORE-*, DATA-1/2) can run fully in parallel until DATA-3.
-
-**Practical limits:** one phone, so on-device checks are serialised even when coding isn't; tasks that edit `AndroidManifest.xml`, the csproj or `colors.xml` at the same time will conflict, so merge those one at a time.
+**Practical limits:** device checks run one at a time on the emulator (and the Samsung for the One UI checks); tasks that edit `AndroidManifest.xml`, the csproj or `colors.xml` at the same time need merging one by one.

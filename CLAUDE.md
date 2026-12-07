@@ -49,11 +49,11 @@ For prayer times, evaluate existing C# ports of the open-source Adhan library. I
    - Set `allowBackup="false"` and remove `INTERNET`.
    - Set `app_name` to میری نماز.
 2. **Spike:** Nastaliq in a `RemoteViews` widget on the real phone, including the 84 px-tall 4×1 layout (C). Check that text isn't clipped.
-3. Core engine and its tests.
-4. Data model and storage.
-5. Today screen and the recording flow.
-6. Main widget, then compact widgets A–D.
-7. Onboarding and Past days.
+3. **Frontend first, on fake data:** a view-model contract (`IDayService`) in Core and a fake implementation with named scenarios, switchable over adb in Debug builds. Then the Today screen and recording flow, the main widget then compact widgets A–D, and Onboarding and Past days, all against the fake.
+4. **Backend:** the Core engine and its tests, then the data model and storage, with the real `DayService` implementing the same contract.
+5. **Wire:** swap the fake for the real service in the composition root, add boundary alarms, and re-run every scenario on the real engine.
+
+The task-level plan, with ids, dependencies and checks, is `docs/TASKS.md`.
 
 ## Environment
 
