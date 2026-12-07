@@ -74,7 +74,7 @@ Tick a box when its acceptance checks pass.
 ### M7 · Data model and storage (backend)
 - [x] DATA-1 Entities and store interface (S)
 - [ ] DATA-2 SQLite store with schema versioning (M)
-- [ ] DATA-3 Real day service behind `IDayService` (M)
+- [x] DATA-3 Real day service behind `IDayService` (M)
 - [ ] DATA-4 Database lifecycle in the app (S)
 
 ### M8 · Wire the backend into the UI
@@ -450,6 +450,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** UI-1, DATA-1, CORE-7, CORE-9, CORE-10, CORE-11, CORE-12
 - **Scope:** The real `DayService` in Core implements the UI-1 `IDayService` contract that the fake has implemented so far (uses `IClock` + `IPrayerStore` + the engine). Today and every widget read only from this, so they can never disagree.
 - **Test:** The same `IDayService` contract tests that UI-2's fake passes now run against the real service too. Plus xUnit with `FakeClock` and `FakePrayerStore`: record → status changes; Ask flow with "قضا" → Qaza; undo → Current/Missed; clock advanced past Fajr → new day, old records untouched.
+- **Result (7 Dec):** `MeriNamaz.Core/DayService.cs`: `DayService(IClock, IPrayerStore, PrayerTimeCalculator? = Okara)`. It keeps no state of its own (every call reads the store), so Today and the widgets can't disagree and a killed process loses nothing. It only assembles the engine: `DayWindows` for the day, `MomentResolver`, `StatusEvaluator`, `RecordingPolicy` (tap outcomes, `CanUndo`, `RowActionFor`), `DayProgressBuilder` and `BoundaryCalculator`. A lock makes Record/Undo/SetExcused's read-decide-write one step; `Changed` is raised after it. Same rules as the fake: nothing recordable before onboarding; excused days count for a woman's profile only; `FirstDay` is the onboarding prayer day (2 AM counts as the day before). Tests: `DayServiceContractTestsOnRealService` runs UI-2's 23 contract tests on it, and `DayServiceTests` (11) checks real Okara times for 28 Nov, the record's tap time in the store, the qaza answer, undo, the Fajr rollover with old records untouched, 00:30 showing Isha and 28 Nov, a second service on the same store (process restart), past days from the store, excused-for-women-only and no `Changed` from reads or time passing. 362 tests pass. Not yet used by the app (WIRE-1 swaps it in).
 
 ### DATA-4 · Composition root and database lifecycle
 - **Depends on:** DATA-2, TODAY-1
