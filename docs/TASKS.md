@@ -12,7 +12,7 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 
 ### M0 · Project setup and cleanup (build step 1)
 - [x] SET-1 Fix app identity, minSdk and privacy flags (S) — Release manifest checks and the install check (on the emulator) pass 7 Dec
-- [x] SET-2 Create the Core and Core.Tests projects (S) — tests green and app launches on the emulator 7 Dec; Rider gutter check pending
+- [x] SET-2 Create the Core and Core.Tests projects (S) — tests green, app launches on the emulator, Rider shows three projects (7 Dec); running tests from Rider's gutter not yet confirmed
 - [ ] SET-3 Bundle Noto Nastaliq Urdu and Inter fonts (S)
 - [ ] SET-4 Colours, dimensions and base theme from the design spec (S)
 - [ ] SET-5 One-command build, install and launch on the Samsung (S)
@@ -124,7 +124,7 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 - **Depends on:** SET-1
 - **Scope:** `MeriNamaz.Core` (`net10.0` class library, no Android references), `MeriNamaz.Core.Tests` (xUnit), both added to `MeriNamaz.sln`; the app references Core. Optional `Directory.Build.props` for `Nullable`, `ImplicitUsings`, `TreatWarningsAsErrors`.
 - **Test:** `dotnet test` runs one placeholder test green; the app still builds and launches; Rider shows three projects and runs tests from the gutter.
-- **Result (7 Dec, emulator):** `MeriNamaz.Core` (net10.0) and `MeriNamaz.Core.Tests` (xUnit v3) are in `MeriNamaz.sln`, and the app has a project reference to Core. `src/MeriNamaz/Directory.Build.props` sets `Nullable`, `ImplicitUsings`, `LangVersion=latest` and `TreatWarningsAsErrors` for all three projects; `global.json` at the repo root selects Microsoft.Testing.Platform for `dotnet test`. Two tests pass: the assembly loads, and Core references nothing from Android (`Mono.Android`, `Java.*`, `Xamarin.*`, MAUI), which guards the "pure engine" rule. The solution (Debug) and the app (Release) build with 0 warnings, and the Debug app installs and launches on the emulator (`shots/SET-2-emulator-launch.png`). Still to check by hand in Rider: three projects show, and tests run from the gutter.
+- **Result (7 Dec, emulator):** `MeriNamaz.Core` (net10.0) and `MeriNamaz.Core.Tests` (xUnit v3) are in `MeriNamaz.sln`, and the app has a project reference to Core. `src/MeriNamaz/Directory.Build.props` sets `Nullable`, `ImplicitUsings`, `LangVersion=latest` and `TreatWarningsAsErrors` for all three projects; `global.json` at the repo root selects Microsoft.Testing.Platform for `dotnet test`. Two tests pass: the assembly loads, and Core references nothing from Android (`Mono.Android`, `Java.*`, `Xamarin.*`, MAUI), which guards the "pure engine" rule. The solution (Debug) and the app (Release) build with 0 warnings, and the Debug app installs and launches on the emulator (`shots/SET-2-emulator-launch.png`). Usama confirmed Rider shows the three projects; running tests from the gutter is not yet confirmed.
 
 ### SET-3 · Bundle Noto Nastaliq Urdu and Inter fonts
 - **Depends on:** SET-1
