@@ -39,7 +39,7 @@ Tick a box when its acceptance checks pass.
 - [x] TODAY-6 Record a prayer, including the "وقت پر پڑھی یا قضا؟" question (M)
 - [x] TODAY-7 Undo ("واپس") (S)
 - [x] TODAY-8 Live refresh while open and rollover at Fajr (S)
-- [ ] TODAY-9 Islamic midnight to Fajr behaviour on Today (S)
+- [x] TODAY-9 Islamic midnight to Fajr behaviour on Today (S)
 - [ ] TODAY-10 Excused-day rendering (data only, no marking UI) (S)
 
 ### M4 · Widgets on fake data
@@ -277,6 +277,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** TODAY-6
 - **Scope:** Between Islamic midnight and Fajr, Today shows the previous date and Isha. Unrecorded Isha shows red and is still recordable via the question.
 - **Test:** Clock 00:30: previous date shown, Isha red, tap → question → green/yellow. Clock at Fajr: new day, yesterday's Isha no longer editable.
+- **Result (7 Dec, emulator-5562):** No new code: the service keeps the previous prayer day until Fajr (UI-1/UI-2), and TODAY-4…8 draw it. `after-midnight` (00:30 on 29 Nov): day bar "ہفتہ، 28 نومبر · آج", hero "وقت ختم · عشاء" with "فجر شروع ہونے میں 4 گھنٹے 42 منٹ", Isha red and in focus; "ادا کر لی" → "عشاء کب پڑھی؟" → "وقت پر پڑھی" → green. `advance 4h42m` to 05:12: Today is 29 Nov with Fajr current and every other prayer upcoming, so 28 Nov's Isha can no longer be changed from Today (the service's contract tests also cover `GetDay` being read-only; PAST-1 shows it). Screenshots: `shots/TODAY-9-emulator-*.png`.
 
 ### TODAY-10 · Excused-day rendering
 - **Depends on:** TODAY-5
