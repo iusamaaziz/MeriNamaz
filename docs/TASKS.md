@@ -26,7 +26,7 @@ Tick a box when its acceptance checks pass.
 ### M2 · UI contract and fake data
 - [x] CORE-2 Domain types, Okara constants and clock abstraction (S)
 - [x] CORE-11 Urdu formatting: countdown, times, ranges, dates (M)
-- [ ] UI-1 View-model contract and `IDayService` (S)
+- [~] UI-1 View-model contract and `IDayService` (S)
 - [ ] UI-2 Fake day service with named scenarios (M)
 - [ ] UI-3 Debug scenario switch over adb (S)
 
@@ -205,6 +205,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-2, CORE-11
 - **Scope:** The screens' and widgets' only API, defined in Core from the PRD before any engine exists: `IDayService` (`GetToday()`, `GetDay(date)`, `GetProfile()`, `SaveProfile(...)`, `Record(prayer, answer?)`, `Undo(prayer)`, a `Changed` event) and immutable view models: `DayView` (header, date text, `Moment`, five `PrayerRow`s, `DayProgress`, `IsExcused`, `IsEditable`, `NextRefreshAt`) and `RecordResult` (`RecordedOnTime` / `NeedsOnTimeOrQazaAnswer` / `NotAllowed`). Think of it as the API contract a frontend team gets before the backend is built.
 - **Test:** Compiles; a short doc comment on each type cites the PRD rule it represents; Usama reviews the contract once before UI work starts.
+- **Result (7 Dec, in review):** `src/MeriNamaz/MeriNamaz.Core/Contract/`. `IDayService` (sync; `Record`, `Undo` and `SetExcused` act only on the current prayer day), `Profile` + `Gender` (`FirstDay` bounds the past-day arrows; names trimmed, 1–30 characters), `DayView` (`required init` properties plus derived `DateText`, `OnTimeCount`, `CurrentRow`, `CanGoForward`), `Moment` as a closed record hierarchy (`InWindow`, `Makrooh`, `Gap`, `AfterMidnight`), `PrayerRow` with a `RowAction` the service decides (None, Record, RecordLate, Undo), `DayProgress` + `ProgressNode`, `TimeWindow` (half-open), `RecordResult` (RecordedOnTime, RecordedQaza, NeedsOnTimeOrQazaAnswer, NotAllowed) and `LateAnswer`. Added beyond the scope: `SetExcused`, for the designed "ہٹائیں" button and the debug scenarios. View models carry data plus the Urdu text built from data; fixed labels stay in Android string resources. 14 small tests for the logic the types carry.
 
 ### UI-2 · Fake day service with named scenarios
 - **Depends on:** UI-1
