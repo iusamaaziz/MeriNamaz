@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sizes from the Design Spec and artboards. The artboards are 390 px wide CSS pixels, which map
+     one to one to Android dp (density-independent pixels); text sizes use sp, which also follow
+     the user's font-size setting. -->
+<resources>
+
+    <!-- Corner radii -->
+    <dimen name="corner_widget">28dp</dimen>
+    <dimen name="corner_hero">24dp</dimen>
+    <dimen name="corner_sheet">24dp</dimen>
+    <dimen name="corner_row">16dp</dimen>
+    <dimen name="corner_field">14dp</dimen>       <!-- day bar, text field, toggles, sheet buttons -->
+    <dimen name="corner_chip">12dp</dimen>
+    <dimen name="corner_pill_button">22dp</dimen> <!-- 44 dp tall round-ended buttons -->
+
+    <!-- Text sizes -->
+    <dimen name="text_prayer_hero">28sp</dimen>   <!-- current prayer on Today; onboarding heading -->
+    <dimen name="text_prayer_widget">24sp</dimen>
+    <dimen name="text_app_title">22sp</dimen>
+    <dimen name="text_countdown">20sp</dimen>     <!-- countdown on the hero; sheet title -->
+    <dimen name="text_row_name">17sp</dimen>
+    <dimen name="text_section">16sp</dimen>       <!-- "آج کی نمازیں"; sheet choices -->
+    <dimen name="text_body">15sp</dimen>
+    <dimen name="text_button">14sp</dimen>
+    <dimen name="text_body_small">13sp</dimen>    <!-- time ranges, secondary lines -->
+    <dimen name="text_label">12sp</dimen>         <!-- chips, checkpoint names, small labels -->
+
+    <!-- Touch targets and controls -->
+    <dimen name="touch_target">44dp</dimen>
+    <dimen name="button_height">44dp</dimen>
+    <dimen name="button_height_small">40dp</dimen> <!-- outlined "ادا کر لی" -->
+    <dimen name="sheet_button_height">52dp</dimen>
+    <dimen name="field_height">56dp</dimen>
+    <dimen name="row_min_height">62dp</dimen>
+
+    <!-- Checkpoints -->
+    <dimen name="checkpoint">36dp</dimen>
+    <dimen name="checkpoint_current">44dp</dimen>
+    <dimen name="checkpoint_border">2dp</dimen>
+    <dimen name="checkpoint_ring">3dp</dimen>
+    <dimen name="checkpoint_halo">5dp</dimen>
+    <dimen name="track_height">4dp</dimen>
+    <dimen name="status_dot">10dp</dimen>
+
+    <!-- Borders -->
+    <dimen name="border">1dp</dimen>
+    <dimen name="border_current_row">2dp</dimen>
+
+    <!-- Spacing -->
+    <dimen name="screen_padding_horizontal">18dp</dimen>
+    <dimen name="screen_padding_vertical">20dp</dimen>
+    <dimen name="section_gap">14dp</dimen>
+    <dimen name="row_gap">8dp</dimen>
+
+</resources>

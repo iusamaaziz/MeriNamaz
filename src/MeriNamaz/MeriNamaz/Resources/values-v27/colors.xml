@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8.1 (API 27) and later can draw dark navigation-bar icons, so the navigation bar is
+     transparent like the status bar. Android picks this file over values/colors.xml on API 27+. -->
+<resources>
+    <color name="nav_bar">@android:color/transparent</color>
+</resources>

@@ -14,7 +14,7 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 - [x] SET-1 Fix app identity, minSdk and privacy flags (S) — Release manifest checks and the install check (on the emulator) pass 7 Dec
 - [x] SET-2 Create the Core and Core.Tests projects (S) — tests green, app launches on the emulator, Rider shows three projects (7 Dec); running tests from Rider's gutter not yet confirmed
 - [x] SET-3 Bundle Noto Nastaliq Urdu and Inter fonts (S) — Nastaliq with Inter digits renders on the emulator, regular and bold, 7 Dec
-- [ ] SET-4 Colours, dimensions and base theme from the design spec (S)
+- [x] SET-4 Colours, dimensions and base theme from the design spec (S) — all 64 colours match their hex on the emulator screenshot, 7 Dec
 - [ ] SET-5 One-command build, install and launch on the Samsung (S)
 
 ### M1 · Spikes on the real phone (build step 2)
@@ -141,6 +141,12 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 - **Depends on:** SET-1
 - **Scope:** `values/colors.xml` with every colour from the Design Spec (ground, card, ink, muted, hero, primary, ring, makrooh, and all six status sets), `dimens.xml` for corner radii and text sizes, an app theme using Nastaliq, RTL layout direction, ground background. Light theme only for v1 (see Open decisions).
 - **Test:** A swatch screen (debug-only, deleted after) shows each colour labelled; screenshot matches the spec's hex values.
+- **Result (7 Dec, emulator):**
+  - `values/colors.xml` holds every colour from the Design Spec plus the ones only the artboards use (text on the hero, checkpoint labels, track, halo, pressed primary, outline, scrim, lock banner, selected toggle). Each of the six statuses has `checkpoint`, `dot`, `row_fill`, `row_border`, `chip_fill` and `chip_text`. `values/dimens.xml` has the corner radii, text sizes (sp), touch targets, checkpoint sizes and screen spacing.
+  - `values/styles.xml` defines `Theme.MeriNamaz` (set on `<application>`): platform `Theme.Material.Light.NoActionBar`, so no AndroidX package is needed; ground window background; Nastaliq (`@font/urdu`) in ink for every TextView, Button and EditText by default; primary teal for cursor, focus and ripples.
+  - `AppActivity` is the base class for every screen. It sets the window to RTL and draws edge to edge on every Android version (forced on 15+ anyway), padding the content by the system bars and any camera cutout. That fixes SET-3's title bar covering the content: there is no title bar, and content starts below the status bar with dark icons on the ground colour. The navigation bar is transparent on API 27+ and a dark see-through scrim on API 26, which can't draw dark navigation icons.
+  - Test: a temporary swatch screen listed every colour resource; a script read each swatch's pixel from the screenshot and compared it with its hex (blended over the ground for the translucent ones): 64 checked, 0 mismatches. All 31 hex values in the Design Spec are in `colors.xml`. Screenshots: `shots/SET-4-emulator-swatches-1.png`, `-2.png`. The swatch code was removed after. Debug and Release build with 0 warnings.
+  - Not yet seen: Android 8–14 (the edge-to-edge code for those versions is a separate branch), and One UI.
 
 ### SET-5 · One-command build, install and launch
 - **Depends on:** SET-1

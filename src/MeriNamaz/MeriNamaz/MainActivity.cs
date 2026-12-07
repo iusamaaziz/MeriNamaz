@@ -1,7 +1,7 @@
 namespace MeriNamaz;
 
 [Activity(Label = "@string/app_name", MainLauncher = true)]
-public class MainActivity : Activity
+public class MainActivity : AppActivity
 {
     protected override void OnCreate(Bundle? savedInstanceState)
     {
