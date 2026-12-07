@@ -8,8 +8,8 @@ namespace MeriNamaz;
 /// <summary>
 /// The composition root, like <c>Program.cs</c> building a DI container: Android creates it once
 /// per process, before any activity, receiver or widget runs, so everything reads its services
-/// from here. Until WIRE-1 the day service is the in-memory fake (UI-2); WIRE-1 swaps this one line
-/// for the real <c>DayService</c>.
+/// from here. The day service is the real engine over SQLite (WIRE-1); Debug builds can switch it
+/// to the fake scenarios over adb.
 /// </summary>
 [Application]
 public class MainApplication : Application
@@ -31,12 +31,24 @@ public class MainApplication : Application
     /// The person's data (DATA-2's SQLite store), one per process. It lives in <c>FilesDir</c>, the
     /// app-private folder (like <c>%LocalAppData%</c> for this app only): no permission needed, other
     /// apps can't read it, it isn't backed up (<c>allowBackup="false"</c>), and uninstalling deletes it.
-    /// Opened, and migrated if needed, on first use rather than at process start. Not used by the UI
-    /// until WIRE-1 builds the real
-    /// <c>DayService</c> on it. Never disposed: the process just ends, and SQLite's journal keeps the
+    /// Opened, and migrated if needed, on first use rather than at process start, so a widget tick
+    /// that only needs the clock doesn't pay for it. Never disposed: the process just ends, and SQLite's journal keeps the
     /// file consistent even when Android kills it mid-write.
     /// </summary>
     public static IPrayerStore Store => _store.Value;
+
+    /// <summary>Defers opening the database until the day service first needs it.</summary>
+    private sealed class LazyStore : IPrayerStore
+    {
+        public Profile? GetProfile() => Store.GetProfile();
+        public void SaveProfile(Profile profile) => Store.SaveProfile(profile);
+        public IReadOnlyList<PrayerRecord> GetRecords(DateOnly prayerDay) => Store.GetRecords(prayerDay);
+        public IReadOnlyList<PrayerRecord> GetRecords(DateOnly from, DateOnly to) => Store.GetRecords(from, to);
+        public void SaveRecord(PrayerRecord record) => Store.SaveRecord(record);
+        public bool DeleteRecord(DateOnly prayerDay, Prayer prayer) => Store.DeleteRecord(prayerDay, prayer);
+        public bool IsExcused(DateOnly prayerDay) => Store.IsExcused(prayerDay);
+        public bool SetExcused(DateOnly prayerDay, bool excused) => Store.SetExcused(prayerDay, excused);
+    }
 
     /// <summary>The database file's full path.</summary>
     public static string DatabasePath { get; private set; } = "";
@@ -44,13 +56,17 @@ public class MainApplication : Application
     public override void OnCreate()
     {
         base.OnCreate();
-        // Starts like a fresh install: no profile, so onboarding shows, and the real date and
-        // time on the fake's fixed timetable. The fake keeps nothing, so every new process starts
-        // here again until storage arrives (WIRE-1); debug scenarios switch it over adb.
-        DayService = new FakeDayService();
-
         DatabasePath = Path.Combine(FilesDir!.AbsolutePath, DatabaseFileName);
         _store = new Lazy<SqlitePrayerStore>(() => new SqlitePrayerStore(DatabasePath));
+
+        // The real engine on the phone's clock and the SQLite store (WIRE-1). Debug builds wrap it
+        // in a switch so the adb receiver can put the fake scenarios (UI-2) in front of it and back.
+        IDayService real = new DayService(SystemClock.Instance, new LazyStore());
+#if DEBUG
+        DayService = new SwitchableDayService(real);
+#else
+        DayService = real;
+#endif
 
         // A force-stop, a crash or a data wipe cancels the app's alarms and the widgets' tap
         // targets, and a new process may have a different state (no profile after a wipe): any

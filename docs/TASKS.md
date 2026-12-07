@@ -78,7 +78,7 @@ Tick a box when its acceptance checks pass.
 - [x] DATA-4 Database lifecycle in the app (S)
 
 ### M8 · Wire the backend into the UI
-- [ ] WIRE-1 Swap the fake for the real day service (S)
+- [x] WIRE-1 Swap the fake for the real day service (S)
 - [ ] WIRE-2 Boundary alarms for widgets (S)
 - [ ] WIRE-3 Debug clock and seeding for the real engine (M)
 - [ ] WIRE-4 End-to-end regression on the real engine (M)
@@ -469,6 +469,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** DATA-3, DATA-4, all of M3–M5
 - **Scope:** `MainApplication` registers the real `DayService` with the system clock and SQLite store. `FakeDayService` stays available only behind the Debug scenario switch.
 - **Test:** A fresh install on the emulator shows onboarding, then Today with today's real Okara times (checked against CORE-3's source); recording works and survives a force-stop.
+- **Result (7 Dec, emulator-5562):** `MainApplication` registers `new DayService(SystemClock.Instance, store)`, with the SQLite store opened lazily on first use. Debug builds wrap it in `SwitchableDayService` (Core, tested), so `--es scenario <name>` puts the fake scenarios in front of the real engine and `--es scenario real` puts the engine back; `advance`/`excused` act on the fake only, with a clear error otherwise. Release registers the real service directly (no `DebugReceiver` in its manifest). Checked after a fresh install at 16:26 on 7 Dec: onboarding, then Today with Fajr 5:25–6:51, Zuhr 11:59–2:46, Asr 2:46–5:04, Maghrib 5:04–6:30, Isha 6:30–11:15, matching AlAdhan for that day (noon 11:58, +1 for Zuhr); Asr recorded on time and Zuhr as qaza, `am force-stop`, relaunch → both still there (`--es store show` shows them in SQLite). The "depends on all of M3–M5" doesn't include WID-9 in practice: the swap needs no widget work. Screenshots: `shots/WIRE-1-emulator-*.png`.
 
 ### WIRE-2 · Boundary alarms for widgets
 - **Depends on:** WIRE-1, CORE-12, WID-1
