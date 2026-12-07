@@ -93,7 +93,7 @@ Tick a box when its acceptance checks pass.
 - [~] NTF-1 Settle the open decisions, the Urdu copy and the artboards (S) — decisions 8–16 made 7 Dec; artboards in `Notifications.dc.html` (7 Dec); left: Usama approves them and checks the five Quran/hadith lines (shipped behind a flag until then)
 - [x] NTF-2 Notification settings and sent log: types, store, schema v2 (M)
 - [x] NTF-3 "Prayer ending soon" planner (M)
-- [ ] NTF-4 Gentle reminder rules engine (L)
+- [x] NTF-4 Gentle reminder rules engine (L)
 - [ ] NTF-5 Urdu notification text (S)
 - [ ] NTF-6 Channels, small icon, permission and privacy audit (S)
 - [ ] NTF-7 Ask for the notification permission in onboarding (M)
@@ -567,7 +567,7 @@ Tick a box when its acceptance checks pass.
   - **R2 Often missed:** a prayer not on time on 3 or more of the last 7 counted days. Fajr: the evening before (evening slot), with the next morning's Fajr time. Others: their window start + 5 min. Each prayer at most once every 3 days.
   - **R3 Consistency (streak):** all five on time on N consecutive counted days, N = 2, 3, 7, 10, 14, 30 (Usama, 7 Dec), then every 30; at the next morning slot (08:00). Once per milestone. A message only: no streak screen (decision 12).
   - **R4 Nothing recorded lately:** no record at all on the last 2 prayer days, profile at least 3 days old; morning slot. At most once every 7 days, and silent after 2 unanswered, until the person records again.
-  `ReminderPolicy` then applies the caps: gentle reminders off → none; **at most one per prayer day**; nothing in quiet hours (22:00–07:00) or between Islamic midnight and Fajr; nothing within 30 minutes of an "ending soon" notification; nothing on an excused day; per-rule cooldowns from the sent log; ties go R1 > R2 > R4 > R3. `ReminderPlanner.Next(ctx) → PlannedNotification?` returns the one reminder to book next.
+  `ReminderPolicy` then applies the caps: gentle reminders off → none; **at most one per prayer day**; nothing in quiet hours (22:00–07:00) or between Islamic midnight and Fajr; nothing within 30 minutes of an "ending soon" notification; nothing on an excused day; per-rule cooldowns from the sent log; ties go R1 > R2 > R4 > R3. *(Built 7 Dec: the earliest deliverable reminder of the day wins and the priority breaks ties at the same instant; a clash with "ending soon" moves the reminder to 30 minutes after it; a slot missed while the phone was off still goes out until the rule's limit; R1 skips the onboarding day; R3 is once per milestone of each streak.)* `ReminderPlanner.Next(ctx) → PlannedNotification?` returns the one reminder to book next.
 - **Test:** xUnit with seeded histories (`StoreSeeder`-style builders): each rule fires on its pattern and not on near-misses (2 of 7 → no R2); excused days are skipped (not missed, streak not broken); male profile ignores excused dates; cooldowns and the one-a-day cap over a simulated 14 days stepped by the minute (never two in one prayer day, never in quiet hours); priority when R1 and R2 both apply; nothing before onboarding or with the setting off.
 
 ### NTF-5 · Urdu notification text

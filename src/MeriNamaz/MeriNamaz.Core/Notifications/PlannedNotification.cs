@@ -24,4 +24,7 @@ public sealed record PlannedNotification(
     /// of its makrooh last 15 minutes (decision 8).
     /// </summary>
     public DateTimeOffset? CountdownTo { get; init; }
+
+    /// <summary>For a gentle reminder: the rule that chose it and what its text is built from.</summary>
+    public Reminders.ReminderDetail? Reminder { get; init; }
 }
