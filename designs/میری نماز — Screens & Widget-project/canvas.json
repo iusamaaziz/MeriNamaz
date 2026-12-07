@@ -49,6 +49,14 @@
       "w": 880,
       "h": 440,
       "title": "Compact widget options"
+    },
+    {
+      "file": "Notifications.dc.html",
+      "x": 0,
+      "y": 2200,
+      "w": 2110,
+      "h": 920,
+      "title": "Notifications (M10): permission step, Settings, shade"
     }
   ],
   "annotations": [
@@ -77,6 +85,15 @@
       "w": 320,
       "text": "Times shown are samples for Okara on 28 Nov. The app calculates real times (Karachi method, Standard Asr). Status colours: green on time, yellow qaza, soft red missed, grey excused.",
       "fill": "teal"
+    },
+    {
+      "id": "notifications",
+      "x": 0,
+      "y": 1960,
+      "w": 240,
+      "maxW": 2110,
+      "text": "Notifications",
+      "kind": "title1"
     }
   ],
   "launch": {
