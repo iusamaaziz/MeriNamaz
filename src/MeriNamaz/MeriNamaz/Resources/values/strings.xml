@@ -26,6 +26,10 @@
     <string name="action_record_late">ادا کر لی</string>
     <string name="action_undo">واپس</string>
 
+    <!-- Excused day (TODAY-10) -->
+    <string name="excused_footer">آج کا دن عذر کے طور پر نشان زد ہے</string>
+    <string name="excused_remove">ہٹائیں</string>
+
     <!-- Late-prayer sheet (TODAY-6). %1$s is the prayer, %2$s the time its window ended. -->
     <string name="sheet_title">%1$s کب پڑھی؟</string>
     <string name="sheet_subtitle">%1$s کا وقت %2$s پر ختم ہو گیا تھا</string>

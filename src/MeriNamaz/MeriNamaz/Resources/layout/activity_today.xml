@@ -127,5 +127,39 @@
             android:layout_marginTop="@dimen/row_gap"
             android:orientation="vertical" />
 
+        <!-- Excused-day footer (TODAY-10): shown only on an excused current day. -->
+        <LinearLayout
+            android:id="@+id/excused_footer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row_gap"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/footer_padding_horizontal"
+            android:paddingEnd="@dimen/footer_padding_horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:includeFontPadding="false"
+                android:text="@string/excused_footer"
+                android:textColor="@color/muted"
+                android:textSize="@dimen/text_body_small" />
+
+            <Button
+                android:id="@+id/excused_remove"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/button_height"
+                android:background="@drawable/bg_outline_pill"
+                android:minWidth="0dp"
+                android:paddingStart="@dimen/footer_button_padding_horizontal"
+                android:paddingEnd="@dimen/footer_button_padding_horizontal"
+                android:text="@string/excused_remove"
+                android:textColor="@color/ink"
+                android:textSize="@dimen/text_body_small" />
+        </LinearLayout>
+
     </LinearLayout>
 </ScrollView>

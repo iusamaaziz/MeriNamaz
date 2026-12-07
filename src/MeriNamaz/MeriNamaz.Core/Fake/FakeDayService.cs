@@ -162,6 +162,25 @@ public sealed partial class FakeDayService : IDayService
         return true;
     }
 
+    /// <summary>
+    /// Debug only (TASKS.md TODAY-10, UI-3's <c>--es excused</c>): marks or clears any day as
+    /// excused, bypassing the rules of <see cref="SetExcused"/>. As always, an excused day only
+    /// shows for a woman's profile. Null means the current prayer day. Raises <see cref="Changed"/>.
+    /// </summary>
+    public void SetExcusedDay(DateOnly? day, bool excused)
+    {
+        lock (_gate)
+        {
+            var date = day ?? PrayerDayOf(Clock.UtcNow);
+            if (excused)
+                _excusedDays.Add(date);
+            else
+                _excusedDays.Remove(date);
+        }
+
+        RaiseChanged();
+    }
+
     private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
 
     // ---- Day logic, on the fixed timetable. The real engine replaces all of this in M6. ----

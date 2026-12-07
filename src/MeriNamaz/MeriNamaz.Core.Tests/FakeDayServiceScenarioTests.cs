@@ -144,6 +144,24 @@ public class FakeDayServiceScenarioTests
     }
 
     [Fact]
+    public void A_debug_excused_day_shows_for_a_woman_only()
+    {
+        Load("asr-current");
+        var changes = 0;
+        _service.Changed += (_, _) => changes++;
+
+        _service.SetExcusedDay(null, true);
+        Assert.False(_service.GetToday().IsExcused);   // a man's profile: no effect
+
+        _service.LoadScenario("female");
+        Assert.True(_service.GetToday().IsExcused);
+
+        _service.SetExcusedDay(null, false);
+        Assert.False(_service.GetToday().IsExcused);
+        Assert.Equal(3, changes);
+    }
+
+    [Fact]
     public void No_profile()
     {
         var view = Load("no-profile");
