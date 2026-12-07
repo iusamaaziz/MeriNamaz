@@ -17,9 +17,8 @@ Draft Urdu text for M10 (`docs/TASKS.md`, NTF-1). Nothing here is final until Us
 | --- | --- | --- |
 | Fajr, Zuhr, Maghrib, Isha | {نماز} کا وقت {20 منٹ} میں ختم ہو رہا ہے | {نماز} ابھی درج نہیں ہوئی۔ وقت {6:51} تک ہے۔ |
 | Asr (decision 8: 20 min before makrooh) | عصر کا مکروہ وقت {20 منٹ} میں شروع ہو رہا ہے | عصر ابھی درج نہیں ہوئی۔ مکروہ وقت {4:49} سے، اور عصر کا وقت {5:04} تک ہے۔ |
-| After "نماز ادا کی" (a few seconds, then gone) | {نماز} وقت پر درج ہو گئی | — |
 
-- Action button: **نماز ادا کی** (the same words as the app's button).
+- Action button: **نماز ادا کی** (the same words as the app's button). Tapping it records the prayer and the notification simply goes away; no confirmation (Usama, 7 Dec).
 - Tap: opens Today on that prayer.
 - {20 منٹ} is normally exactly 20; it is less when the phone was off and the notification fires late.
 
