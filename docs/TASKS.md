@@ -46,7 +46,7 @@ Tick a box when its acceptance checks pass.
 - [~] WID-1 Widget refresh scheduler (minute tick, reboot, time change; boundaries in WIRE-2) (M) — on the emulator 7 Dec: one exact alarm, a refresh every minute, rebooked on time/zone change and app update, cancelled with the last widget; a real restart is still to check on the phone
 - [x] WID-2 Main widget 4×2, every state (L) — every scenario screenshotted on the emulator, 7 Dec (`docs/widgets/wid-2-states.png`); One UI look is with the phone checks
 - [x] WID-3 Widget tap opens Today focused on the current prayer (S) — emulator, 7 Dec; after a Settings force-stop the tap does nothing until the app is opened (Android behaviour)
-- [ ] WID-4 App changes push to every placed widget at once (S)
+- [x] WID-4 App changes push to every placed widget at once (S) — emulator, 7 Dec
 - [ ] WID-5 Compact A: segmented bar 4×2 (M)
 - [ ] WID-6 Compact B: name pills 4×2 (M)
 - [ ] WID-7 Compact C: mini dots 4×1 (M)
@@ -310,6 +310,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** WID-2, TODAY-6
 - **Scope:** After record, undo, profile or excused changes, update every placed instance of all five providers immediately.
 - **Test:** Record in the app, press Home → widget already shows the new colour (no one-minute delay).
+- **Result (7 Dec, emulator):** landed with WID-2: `MainApplication` subscribes `DayService.Changed` to `WidgetScheduler.RefreshAll`, which redraws every placed widget of every provider (found by asking the system, so WID-5…8 are covered with no list) and rebooks the refresh. Checked: on `asr-current`, tap "نماز ادا کی" on Asr, press Home → the widget's Asr node is already green; tap "واپس" → back to current (`docs/widgets/wid-4-record-undo.png`; logcat shows the "day changed" redraw within the tap). Excused on/off and scenario switches go through the same event (seen in WID-2's screenshots); profile changes will too once ONB-1 calls `SaveProfile`.
 
 ### WID-5 · Compact A: segmented bar 4×2
 ### WID-6 · Compact B: name pills 4×2
