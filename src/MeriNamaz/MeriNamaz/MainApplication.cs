@@ -30,5 +30,8 @@ public class MainApplication : Application
         // A force-stop or a crash cancels the app's alarms; any process start books the widget
         // refresh again (it does nothing when no widget is placed).
         Widgets.WidgetScheduler.ScheduleNext(this, "process start");
+
+        // Anything the user or a debug scenario changes redraws every placed widget at once (WID-4).
+        DayService.Changed += (_, _) => Widgets.WidgetScheduler.RefreshAll(this, "day changed");
     }
 }

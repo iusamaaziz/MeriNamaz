@@ -44,7 +44,7 @@ Tick a box when its acceptance checks pass.
 
 ### M4 · Widgets on fake data
 - [~] WID-1 Widget refresh scheduler (minute tick, reboot, time change; boundaries in WIRE-2) (M) — on the emulator 7 Dec: one exact alarm, a refresh every minute, rebooked on time/zone change and app update, cancelled with the last widget; a real restart is still to check on the phone
-- [ ] WID-2 Main widget 4×2, every state (L)
+- [x] WID-2 Main widget 4×2, every state (L) — every scenario screenshotted on the emulator, 7 Dec (`docs/widgets/wid-2-states.png`); One UI look is with the phone checks
 - [ ] WID-3 Widget tap opens Today focused on the current prayer (S)
 - [ ] WID-4 App changes push to every placed widget at once (S)
 - [ ] WID-5 Compact A: segmented bar 4×2 (M)
@@ -295,6 +295,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** SPK-1, WID-1, UI-2
 - **Scope:** Provider with a fixed `Name`, layout per the Widget artboard using SPK-1's sizes; all states: in window, end-of-Asr badge, sunrise/zawal makrooh, gap, after midnight, excused. Nodes are ImageViews with tinted drawables.
 - **Test:** Place it on the home screen; step the debug clock through every state; screenshot each and compare with `Widget.dc.html`; the excused state shows plain grey nodes with no label or icon.
+- **Result (7 Dec, emulator):** `Widgets/MainWidget.cs` (provider `com.usamaaziz.merinamaz.MainWidget`). Because widget layouts can't use our font (SPK-1), the layout is just the teal card and one `ImageView`, and `MainWidgetRenderer` draws everything into one bitmap: the text with `WidgetText` (Nastaliq, sp sizes, RTL) and the track with Today's `CheckpointTrackPainter`, so the nodes aren't separate ImageViews as first planned. Lines use ink-sized boxes rather than the artboard's CSS line heights, which let عصر's tail run into the time range. If the drawing doesn't fit the size the launcher gives (Pixel: 275 × 189 dp, so scale 0.95 at 100% font size, 0.64 at 200%), it is scaled down as a whole. The top half's text per moment (`WidgetMoment`) matches Today's hero card, including the states the artboard doesn't draw: sunrise/zawal ("طلوعِ آفتاب"/"زوال", title "مکروہ وقت", the period, "ختم ہونے میں") and after midnight ("وقت ختم", عشاء, "فجر شروع ہونے میں"). Screen readers get one description of the whole widget. One 773 × 531 px bitmap is 1.65 MB per update, fine. The tap opens the app (WID-3 adds the focus), and `DayService.Changed` already redraws every widget (most of WID-4).
 
 ### WID-3 · Widget tap opens Today focused
 - **Depends on:** WID-2, TODAY-5
