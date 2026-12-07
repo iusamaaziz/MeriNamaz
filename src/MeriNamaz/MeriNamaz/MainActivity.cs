@@ -1,4 +1,5 @@
 using Android.Content;
+using Android.OS;
 using Android.Widget;
 using MeriNamaz.Core;
 using MeriNamaz.Views;
@@ -75,7 +76,23 @@ public class MainActivity : AppActivity
     protected override void OnPause()
     {
         Days.Changed -= OnDaysChanged;
+        _ticker.RemoveCallbacksAndMessages(null);
         base.OnPause();
+    }
+
+    // Live refresh while Today is visible (TODAY-8): a UI-thread timer, like a DispatcherTimer,
+    // that fires at the next whole minute or at the next boundary (DayView.NextRefreshAt),
+    // whichever is first: the same rule the widgets use (WidgetRefresh). Each redraw schedules
+    // the next one, so crossing sunset or Fajr updates the screen without reopening it.
+    private readonly Handler _ticker = new(Looper.MainLooper!);
+
+    private void ScheduleNextRedraw(DayView day)
+    {
+        _ticker.RemoveCallbacksAndMessages(null);
+        if (!day.IsToday)
+            return; // a past day never changes on its own
+        var delay = WidgetRefresh.DelayAfter(day) + TimeSpan.FromMilliseconds(50); // land just after, not before
+        _ticker.PostDelayed(Render, (long)delay.TotalMilliseconds);
     }
 
     private void OnDaysChanged(object? sender, EventArgs e) => RunOnUiThread(() =>
@@ -100,6 +117,8 @@ public class MainActivity : AppActivity
 
         for (var i = 0; i < _rows.Length; i++)
             _rows[i].Bind(day.Rows[i], day.IsExcused);
+
+        ScheduleNextRedraw(day);
     }
 
     private PrayerRowView[] _rows = [];
