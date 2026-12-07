@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPK-1 spike (throwaway): compact C, 4x1 mini dots. Worst-case strings per slot. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/spike_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/spike_widget_bg_c"
+    android:layoutDirection="rtl">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/urdu" android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:textColor="@color/on_hero"
+                android:textSize="20sp"
+                android:text="فجر" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/urdu"
+                android:includeFontPadding="false"
+                android:textColor="@color/on_hero_muted"
+                android:textSize="11sp"
+                android:text="&#x2066;2:45 – 5:03&#x2069;" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="0dp" android:layout_height="20dp" android:layout_weight="1" android:layout_marginStart="12dp" android:layout_marginEnd="12dp">
+            <ImageView android:layout_width="match_parent" android:layout_height="2dp" android:layout_gravity="center_vertical" android:src="@drawable/spike_track" android:scaleType="fitXY" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/urdu"
+                android:includeFontPadding="false"
+                android:textColor="@color/on_hero_muted"
+                android:textSize="11sp"
+                android:text="ختم ہونے میں" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/urdu" android:textStyle="bold"
+                android:includeFontPadding="false"
+                android:textColor="@color/on_hero"
+                android:textSize="15sp"
+                android:text="3 گھنٹے 20 منٹ" />
+        </LinearLayout>
+    </LinearLayout>
+    <TextView
+            android:id="@+id/spike_tag"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|left"
+            android:includeFontPadding="false"
+            android:textColor="@color/makrooh"
+            android:textSize="9dp"
+            android:textDirection="ltr"
+            android:text="variant" />
+</FrameLayout>
