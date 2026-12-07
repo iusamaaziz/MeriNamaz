@@ -32,6 +32,7 @@
 
     <!-- Current checkpoint ring and makrooh badge -->
     <color name="ring">#7FD8B8</color>
+    <color name="pill_upcoming_outline">#59FFFFFF</color> <!-- compact B upcoming pill: white at 35% -->
     <color name="makrooh">#F2C230</color>
     <color name="on_makrooh">#3A2E00</color>
 
