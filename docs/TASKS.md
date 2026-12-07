@@ -89,7 +89,21 @@ Tick a box when its acceptance checks pass.
 - [ ] REL-3 Full regression on the Samsung across a real prayer day (M)
 - [ ] REL-4 Install and update guide for family phones (S)
 
-**Total: 57 tasks in 10 milestones.** DATA-5 was folded into UI-3 and WIRE-3.
+### M10 · Local notifications (planned 7 Dec 2026; open decisions 8–16 first)
+- [ ] NTF-1 Settle the open decisions, the Urdu copy and the artboards (S)
+- [ ] NTF-2 Notification settings and sent log: types, store, schema v2 (M)
+- [ ] NTF-3 "Prayer ending soon" planner (M)
+- [ ] NTF-4 Gentle reminder rules engine (L)
+- [ ] NTF-5 Urdu notification text (S)
+- [ ] NTF-6 Channels, small icon, permission and privacy audit (S)
+- [ ] NTF-7 Ask for the notification permission: onboarding and existing installs (M)
+- [ ] NTF-8 Notification scheduler and debug hooks (M)
+- [ ] NTF-9 Post the "ending soon" notification: tap and "نماز ادا کی" action (M)
+- [ ] NTF-10 Gentle reminders end to end on the emulator (M)
+- [ ] NTF-11 Settings screen with the two notification switches (M)
+- [ ] NTF-12 Samsung check and notification release (S)
+
+**Total: 69 tasks in 11 milestones.** DATA-5 was folded into UI-3 and WIRE-3.
 
 ---
 
@@ -517,6 +531,87 @@ Tick a box when its acceptance checks pass.
 
 ---
 
+## M10 · Local notifications
+
+> Planned 7 Dec 2026 after v1 (M0–M9). Two features: **(1) "ending soon"**: 20 minutes before a prayer's window ends, if that prayer isn't recorded; **(2) gentle reminders**: at most one a day, chosen by a small rules engine from the person's own history in SQLite. Everything is **local**: the app books `AlarmManager` alarms and posts with `NotificationManager`, like a Windows toast scheduled by the app itself. There is no server, no Firebase Cloud Messaging and no `INTERNET` permission, so nothing leaves the phone. Open decisions 8–16 (below) hold the product choices, each with the default this plan uses; NTF-1 closes them with Usama before any app code.
+
+**How it fits the existing code**
+
+- **Core stays pure:** NTF-2…NTF-5 are plain C# in `MeriNamaz.Core` (and `MeriNamaz.Data` for SQLite), tested with xUnit on the Mac with `FakeClock` and `FakePrayerStore`, like the engine. The app layer only books alarms, posts and listens.
+- **The scheduler copies `WidgetScheduler` (WID-1):** one alarm booked for the next thing due, rebooked on `BOOT_COMPLETED`, `TIME_SET`, `TIMEZONE_CHANGED`, `MY_PACKAGE_REPLACED`, every process start, `DayService.Changed` (record, undo, excused) and after each firing. Two differences: it uses a **wakeup** alarm (`SetExactAndAllowWhileIdle(RtcWakeup)`), because a reminder that waits for the screen to turn on is useless, and its own `PendingIntent`, so it never replaces the widget tick. `USE_EXACT_ALARM` already covers it; at about seven alarms a day, Doze's limit of one "allow while idle" alarm per ~9 minutes per app never bites.
+- **Window ends come from the engine:** `DayWindows` (CORE-6) gives Fajr → sunrise, Zuhr → Asr, Asr → sunset (and its makrooh tail), Maghrib → Isha, Isha → Islamic midnight. Statuses come from `StatusEvaluator` (CORE-8), so the notifications can't disagree with Today or the widgets.
+- **The debug clock works:** like the widget tick, alarms are booked at "real now + delay measured on the service's clock", so `--es now …` (WIRE-3) drives every check without waiting for real prayer times.
+- **Fonts:** a standard notification draws its text in the system's Urdu font (Naskh), not Nastaliq; the app can't change that without a custom layout, which loses the system look and accessibility. Accepted (open decision 16).
+
+**Excused days and gender:** nothing is posted on an excused day (women only, as everywhere). Excused days in the history are skipped by the rules: they never count as missed and never break a streak. Before onboarding nothing is posted.
+
+### NTF-1 · Settle the open decisions, the Urdu copy and the artboards
+- **Depends on:** none
+- **Scope:** Usama decides open decisions 8–16. Finalise the copy in `docs/notifications-copy.md` (drafted with this plan: every title, body, action, channel name and reference line), with every Quran/hadith line checked against its source by Usama or someone he trusts. Add `designs/…/Notifications.dc.html` with: the onboarding permission step, the one-time card on Today for existing installs, the Settings screen (NTF-11) and a mock of each notification as Android draws it.
+- **Test:** Usama approves the copy and the artboards in the thread; the decisions table below records each answer with its date.
+
+### NTF-2 · Notification settings and sent log
+- **Depends on:** DATA-2
+- **Scope:** In Core: `NotificationSettings` (ending soon on/off, gentle reminders on/off; both on by default; quiet hours 22:00–07:00 per decision 11; the 20-minute lead is a constant, not a setting) and `SentNotification(Kind, Key, PrayerDay, SentAt)`, the log the rules' caps and cooldowns read. A small `INotificationStore` interface beside `IPrayerStore` (settings get/save, log append, log by date range, prune older than 60 days). In `MeriNamaz.Data`: schema **version 2** adds `setting` (key/value) and `notification_log` tables through the existing `PRAGMA user_version` migration list (append only). Nothing new leaves the phone; the file is still app-private and not backed up.
+- **Test:** Contract tests for `INotificationStore` run on an in-memory fake and on SQLite (like DATA-2); a version-1 file with a profile and records migrates to 2 with its data intact; reopening doesn't re-migrate; pruning keeps 60 days.
+
+### NTF-3 · "Prayer ending soon" planner
+- **Depends on:** CORE-6, CORE-8, NTF-2
+- **Scope:** `EndingSoonPlanner.Plan(windows, records, isExcused, profile, settings, now) → IReadOnlyList<PlannedNotification>` (kind, prayer, prayer day, `FireAt`, `ExpiresAt`, a stable key). For each prayer of the current prayer day: `FireAt` = window end − 20 min; for Asr, 20 min before the makrooh tail starts (sunset − 35 min), per decision 8; `ExpiresAt` = window end. Nothing for a recorded prayer, an excused day, before onboarding, or with the setting off. `FireAt` already passed but more than 5 minutes left (a reboot or a late install) → fire now; under 5 minutes → skip. `ShouldPost(planned, records, isExcused, now)` re-checks at fire time, since a record may have come in since booking. Isha's end is Islamic midnight, so its reminder (about 22:55 in December) belongs to the prayer day that started at Fajr.
+- **Test:** Theory on 28 Nov 2026 and 21 Jun 2027: five fire times exactly (Asr at sunset − 35); recorded prayers drop out; excused female day → none; male profile with an excused date → normal plan; no profile → none; 1 s before/at/after each `FireAt`; reboot 10 and 3 minutes before an end (fire now / skip); after Islamic midnight the plan is empty; at Fajr the new day's plan starts.
+
+### NTF-4 · Gentle reminder rules engine
+- **Depends on:** CORE-8, NTF-2
+- **Scope:** A small rules engine in `MeriNamaz.Core/Reminders/`, like a list of validators each returning an optional result. `ReminderContext` (now, today's `DayWindows`, the last 14 prayer days' statuses from `StatusEvaluator`, excused days, profile, settings, sent log). `IReminderRule.Evaluate(ctx) → ReminderCandidate?` (rule id, key, priority, `DeliverAt`, data for the text). Four rules to start (decision 12):
+  - **R1 Missed today, still recordable:** at the evening slot (Isha start + 30 min) if any of Fajr…Maghrib is Missed: they can still be prayed as qaza and recorded until Fajr. Not on two days in a row.
+  - **R2 Often missed:** a prayer not on time on 3 or more of the last 7 counted days. Fajr: the evening before (evening slot), with the next morning's Fajr time. Others: their window start + 5 min. Each prayer at most once every 3 days.
+  - **R3 Consistency (streak):** all five on time on N consecutive counted days, N = 3, 7, 14, 30, then every 30; at the next morning slot (08:00). Once per milestone. A message only: no streak screen (decision 12).
+  - **R4 Nothing recorded lately:** no record at all on the last 2 prayer days, profile at least 3 days old; morning slot. At most once every 7 days, and silent after 2 unanswered, until the person records again.
+  `ReminderPolicy` then applies the caps: gentle reminders off → none; **at most one per prayer day**; nothing in quiet hours (22:00–07:00) or between Islamic midnight and Fajr; nothing within 30 minutes of an "ending soon" notification; nothing on an excused day; per-rule cooldowns from the sent log; ties go R1 > R2 > R4 > R3. `ReminderPlanner.Next(ctx) → PlannedNotification?` returns the one reminder to book next.
+- **Test:** xUnit with seeded histories (`StoreSeeder`-style builders): each rule fires on its pattern and not on near-misses (2 of 7 → no R2); excused days are skipped (not missed, streak not broken); male profile ignores excused dates; cooldowns and the one-a-day cap over a simulated 14 days stepped by the minute (never two in one prayer day, never in quiet hours); priority when R1 and R2 both apply; nothing before onboarding or with the setting off.
+
+### NTF-5 · Urdu notification text
+- **Depends on:** NTF-1, NTF-3, NTF-4, CORE-11
+- **Scope:** `NotificationText.For(PlannedNotification, …) → (Title, Body, ReferenceLine?)` building the approved copy from `docs/notifications-copy.md` with `UrduFormat` (names, times, countdowns, ranges in LTR isolates). Fixed labels that are not built from data (channel names, the action label) live in Android string resources, as for the screens. Reference lines come only from a fixed, approved list in code, each with its citation.
+- **Test:** Exact strings for every kind and prayer (Asr's makrooh wording, Isha's end, R1 with one and with several prayers, R3 at 7 and 30); no Arabic lookalike letters (the CORE-11 guard); every reference line carries a citation.
+
+### NTF-6 · Channels, small icon, permission and privacy audit
+- **Depends on:** NTF-1
+- **Scope:** Manifest: `POST_NOTIFICATIONS` (Android 13+ asks at runtime; below 13 notifications are on by default). `NotificationChannels.Ensure(context)` at process start creates two channels (a channel is like a per-category switch the user owns in system Settings): `prayer_ending` "نماز کا وقت ختم ہونے سے پہلے" at default importance (sound, no pop-up) and `gentle_reminders` "یاد دہانیاں" at low importance (silent), per decision 13. **A channel's importance can't be changed by the app once created**, so decide before this ships. Small icon `ic_notification`: a one-colour mihrab vector from `scripts/icon/build_icon.py`. `scripts/privacy-audit.sh` gains an **allow list**: the APK's permissions must be exactly `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM` (maxSdk 32), `RECEIVE_BOOT_COMPLETED` and `POST_NOTIFICATIONS`, and a new check fails on Firebase Messaging or C2DM classes.
+- **Test (emulator):** `adb shell dumpsys notification | grep -A3 merinamaz` lists both channels with their importance; Settings → Apps → میری نماز → Notifications shows both Urdu names (screenshot); `privacy-audit.sh` passes on Release and fails when a test build adds one more permission.
+
+### NTF-7 · Ask for the notification permission
+- **Depends on:** NTF-1, NTF-6, ONB-1
+- **Scope:** Decision 9. **New installs:** onboarding gets a second step after "شروع کریں": a short screen explaining the two features with "اجازت دیں" (shows Android's dialog) and "ابھی نہیں"; then Today and the ONB-2 widget sheet as now, so two system sheets never appear at once. Below Android 13 the step shows only the explanation and "ٹھیک ہے". **Existing installs** (the v1 phones, which upgrade with no channel and so get no automatic grant): a one-time card on Today, "یاد دہانیاں چالو کریں", until it is answered. After two denials Android stops showing its dialog, so the card and the Settings row (NTF-11) open the app's system notification page instead (`ACTION_APP_NOTIFICATION_SETTINGS`).
+- **Test (emulator, API 36):** fresh install → onboarding step → allow → `dumpsys package com.usamaaziz.merinamaz | grep POST_NOTIFICATIONS` shows granted; again with "ابھی نہیں" → not granted and Today works; simulate an upgrade (install a main build, onboard, then `adb install -r` this build) → card on Today; `pm revoke` plus two denials → the card opens the system page. Screenshots of each.
+
+### NTF-8 · Notification scheduler and debug hooks
+- **Depends on:** NTF-3, NTF-4, NTF-6, WID-1
+- **Scope:** `Notifications/NotificationScheduler.cs`: `Sync(context, reason)` asks both planners for the earliest item due, books one `SetExactAndAllowWhileIdle(RtcWakeup)` alarm on its own `PendingIntent` (request code distinct from the widget tick) and cancels it when nothing is due or posting is off (permission denied, both switches off, channel blocked). The fired receiver (fixed `Name`, not exported) re-checks with `ShouldPost`, posts, writes the sent log and calls `Sync` again. Triggers: the same system receiver and process start as `WidgetScheduler`, plus `DayService.Changed`, which also **cancels a posted "ending soon" notification** whose prayer was just recorded (in the app, the widget or the notification). Debug-only `DebugReceiver` additions: `--es notify plan` prints today's plan and the next gentle reminder; `--es notify post <kind>[:<prayer>]` posts one now (for copy review); `--es notify log` prints the sent log.
+- **Test (emulator):** `--es now` to sunset − 36 min on a seeded day with Asr unrecorded → Asr's notification posts within a minute of sunset − 35 (`adb shell dumpsys notification --noredact | grep -A5 merinamaz`); `dumpsys alarm` shows exactly one app wakeup alarm for notifications plus the widget's non-wakeup one; record Asr in the app → the notification is gone and `notify plan` drops it; `adb reboot` → the alarm is booked again without opening the app; screen off with the alarm due → it still posts on time (wakeup).
+
+### NTF-9 · Post the "ending soon" notification
+- **Depends on:** NTF-5, NTF-8, WID-3, TODAY-6
+- **Scope:** The notification: channel `prayer_ending`, small icon, title and body from NTF-5, `BigTextStyle`, and `SetTimeoutAfter` so it removes itself when the window ends. Tap: opens Today focused on that prayer (reuses `WidgetLaunch`; the `PendingIntent` starts the activity directly, since Android 12+ blocks opening an activity from a receiver after a notification tap). Action **"نماز ادا کی"** (decision 10): a broadcast to `NotificationActionReceiver` (fixed name, not exported) that calls `DayService.Record(prayer)`, replaces the notification with "{نماز} وقت پر درج ہو گئی" for a few seconds, and lets `Changed` refresh Today and the widgets. If the window ended in between (`NeedsOnTimeOrQazaAnswer`), it opens Today with the "وقت پر پڑھی یا قضا؟" sheet instead of guessing. One notification id per prayer, so a rebook replaces rather than stacks.
+- **Test (emulator, en-GB like the Samsung):** screenshot of the shade with Asr's notification: Urdu text right-aligned, the time range in order (LTR isolates); tap → Today on Asr's row; "نماز ادا کی" → `--es store show` lists Asr on time, the widget turns green at once, the notification shows the confirmation then goes; left alone, it disappears at sunset; the race case opens the sheet.
+
+### NTF-10 · Gentle reminders end to end
+- **Depends on:** NTF-8, NTF-9
+- **Scope:** Post gentle reminders on `gentle_reminders` (tap opens Today; no action buttons). `StoreSeeder` gains histories for each rule (`--es seed fajr-misses|missed-today|streak-7|idle`), so each can be seen with the debug clock.
+- **Test (emulator):** for each seed, `--es now` just before its slot → exactly one reminder posts at the slot with the approved text (screenshots); stepping the clock through the rest of the day posts no second gentle reminder; 22:30 and 03:00 post nothing; `seed week-female` + `excused today` → no notification of either kind all day; `male` with the same date → normal. `--es notify log` matches what was seen.
+
+### NTF-11 · Settings screen with the two notification switches
+- **Depends on:** NTF-2, NTF-7
+- **Scope:** Decision 15. Brings forward part of the phase-2 Settings screen: the header settings button becomes visible and opens `SettingsActivity` (derives from `AppActivity`) with two switches, "نماز کا وقت ختم ہونے سے پہلے" and "یاد دہانیاں", stored with NTF-2, plus a permission row when notifications are blocked ("اجازت نہیں" → the system page). Turning a switch off cancels what was booked (`Sync`). Name editing stays in phase 2.
+- **Test (emulator):** switch "ending soon" off → `notify plan` is empty and nothing posts at sunset − 35; on again → booked; the settings survive force-stop; revoke the permission → the row appears; screenshots vs the NTF-1 artboard.
+
+### NTF-12 · Samsung check and notification release
+- **Depends on:** NTF-9, NTF-10, NTF-11, REL-3 (the phone is busy with REL-3 until it finishes)
+- **Scope:** Raise `ApplicationVersion` to 2 (`1.1.0`), Release build signed with Usama's key, `privacy-audit.sh`. On the Samsung, over the v1 install with Usama's real data (`adb install -r`, never uninstall): the Today card asks once; One UI shows the Urdu notification right-aligned; an "ending soon" notification arrives on time with the screen off and the phone idle; "نماز ادا کی" records; the app isn't put in One UI's sleeping lists. Update REL-4's guide with the permission step.
+- **Test:** each item passes; results in `docs/test-runs/`; records from before the update are still there.
+
+---
+
 ## Open decisions
 
 | # | Question | Default used in the plan |
@@ -528,6 +623,15 @@ Tick a box when its acceptance checks pass.
 | 5 | Zuhr start: exactly solar noon, or noon + a small safety offset as many timetables do? | Decide from CORE-3's source during CORE-4. |
 | 6 | Earliest past day: onboarding date? | Yes (PAST-2). |
 | 7 | Undrawn widget states (sunrise/zawal makrooh, compact variants). | Derived from the main widget; screenshots for a quick OK. |
+| 8 | M10: when is Asr's "ending soon" reminder? Its last 15 minutes are makrooh. | 20 minutes before the makrooh tail (sunset − 35 min), and the text names both times. The other four: 20 minutes before their window ends. |
+| 9 | M10: where to ask for the notification permission? | A second onboarding step for new installs; a one-time card on Today for phones already on v1. |
+| 10 | M10: a "نماز ادا کی" button on the "ending soon" notification? | Yes; it records on time like the app's button. |
+| 11 | M10: quiet hours? | Gentle reminders: none from 22:00 to 07:00, nor between Islamic midnight and Fajr. "Ending soon" ignores quiet hours, since it follows prayer times (Isha's is about 22:55 in December, Fajr's about 6:30). |
+| 12 | M10: which gentle reminder rules, and how often? Streaks are out of scope in v1. | R1–R4 (NTF-4), at most one a day, with cooldowns. A streak may appear only as a reminder message ("مسلسل 7 دن…"), with no streak screen or stats. |
+| 13 | M10: how loud? (fixed once a channel is created) | "Ending soon": default importance (sound, no pop-up). Gentle reminders: low (silent, no sound). |
+| 14 | M10: Quran and hadith lines in gentle reminders? | Yes, one short line from a fixed list of five, shown as مفہوم with its reference, each checked by Usama or a scholar first (`docs/notifications-copy.md`). |
+| 15 | M10: where are the on/off switches? | In the app: bring forward the notification part of the phase-2 Settings screen (NTF-11). Android's own per-channel switches work as well. |
+| 16 | M10: notification font | The system's Urdu font (Naskh); Nastaliq isn't possible in a standard notification. |
 
 
 ---
@@ -544,5 +648,6 @@ Tasks on the same line can run at the same time.
    - Onboarding/Past: ONB-1 after TODAY-1; PAST-1 after TODAY-5.
 4. **Backend can start any time after UI-1** without blocking the UI: CORE-1, CORE-3 → CORE-4 → CORE-5 → CORE-6 → (CORE-7, CORE-8, CORE-12) → (CORE-9, CORE-10); DATA-1 → DATA-2 alongside. If you want strictly frontend first, hold it until M5 is done.
 5. **Wiring:** DATA-3, DATA-4 → WIRE-1 → WIRE-2, WIRE-3 → WIRE-4 → M9.
+6. **Notifications (M10), after NTF-1:** Core lane NTF-2 → NTF-3, NTF-4 (together) → NTF-5; app lane NTF-6 → NTF-7, and NTF-8 once NTF-3/NTF-4 land → NTF-9 → NTF-10; NTF-11 after NTF-7; NTF-12 last, after REL-3 frees the Samsung. NTF-6, NTF-7 and NTF-9 all touch the manifest or `MainActivity`, so merge them one by one.
 
 **Practical limits:** device checks run one at a time on the emulator (and the Samsung for the One UI checks); tasks that edit `AndroidManifest.xml`, the csproj or `colors.xml` at the same time need merging one by one.

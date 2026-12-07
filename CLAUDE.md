@@ -22,6 +22,8 @@ An Android app where each family member tracks their own five daily fard prayers
 
 - **Prayer-time code (CORE-1, 7 Dec 2026):** port the needed parts of **adhan-js** (batoulapps, MIT, v4.4.6, actively maintained) into `MeriNamaz.Core` instead of taking a NuGet package. The only C# port is the `Adhan` 0.9.0 package: a one-release fork (Feb 2025, 0 stars) of davidpet86/adhan-csharp, which hasn't changed since 2019; it returns UTC `DateTime`s and would tie the app's core to code nobody maintains. We need only a small part of Adhan (solar coordinates, equation of time, hour angles, Standard Asr shadow, Fajr/Isha at 18°, rounding to the minute, and the "middle of the night" for Islamic midnight), about 300 lines, which keeps Core dependency-free and safe under `TrimMode=full`. Follow adhan-js's behaviour where it matters: Karachi is 18°/18° **with Zuhr = solar noon + 1 minute** (`methodAdjustments.dhuhr = 1`, the safety offset in open decision 5, to be confirmed against CORE-3's timetable), times round to the nearest minute, and Islamic midnight is sunset + (next Fajr − sunset) / 2. Credit Adhan's MIT licence in `docs/licenses/` with the port.
 
+- **Notifications (M10, planned 7 Dec 2026; moves notifications into scope after v1):** **local only**. The app books its own `AlarmManager` alarms and posts with `NotificationManager`: no server, no Firebase Cloud Messaging, no `INTERNET`, and nothing leaves the phone. Two features: **"ending soon"**, 20 minutes before a prayer's window ends if it isn't recorded (window ends from the engine's `DayWindows`; Isha ends at Islamic midnight), with a "نماز ادا کی" action that records it; and **gentle reminders**, at most one a day, picked by a small unit-tested rules engine in Core from the person's own SQLite history, with quiet hours and cooldowns. Nothing is posted on an excused day (women only) or before onboarding. Needs `POST_NOTIFICATIONS` (asked at runtime on Android 13+) and two channels; `scripts/privacy-audit.sh` then allows exactly the alarm, boot and notification permissions. Reminders use a wakeup exact alarm (`SetExactAndAllowWhileIdle`), unlike the widget's non-wakeup tick. Notification text is in the system's Urdu font, not Nastaliq. Tasks NTF-1…12 in `docs/TASKS.md`; open decisions 8–16 there; draft copy in `docs/notifications-copy.md`.
+
 ### v1 scope
 Onboarding (name and gender, which can't be changed later), Today (one-tap record, automatic colours, undo, late-prayer question), Past days (view only), all five widgets, and the prayer-time engine for Okara (Karachi method 18°/18°, Standard Asr, Isha ending at Islamic midnight).
 
@@ -29,11 +31,17 @@ Onboarding (name and gender, which can't be changed later), Today (one-tap recor
 - Settings screen (edit name). Hide the header settings button in v1.
 - The flow for marking a day as excused (عذر). In v1, still ask for gender and keep excused days in the data model and rendering, so phase 2 only adds UI.
 
+- The notification part of the Settings screen (two switches) comes forward into M10 (NTF-11) if Usama agrees (open decision 15); editing the name stays here.
+
+### After v1: notifications (M10)
+Local "ending soon" notifications and gentle reminders, as in Decisions above.
+
 ### Out of scope
-GPS or other cities, notifications or azan, Jumu'ah, sunnah or witr, stats or streaks, Hijri dates, backup, family sync.
+GPS or other cities, azan or notifications at each prayer's start (other than M10's gentle reminders), push from any server, Jumu'ah, sunnah or witr, stats or streak screens (M10 may mention a streak in a reminder only, open decision 12), Hijri dates, backup, family sync.
 
 ### Open questions
 - During Islamic midnight to Fajr, which countdown should show: "فجر شروع ہونے میں …" or none? The recommendation is the Fajr countdown, but the user hasn't confirmed it.
+- M10 notifications: open decisions 8–16 in `docs/TASKS.md` (Asr's reminder time, where to ask for the permission, the record button, quiet hours, reminder rules, loudness, Quran/hadith lines, settings, font). NTF-1 closes them before app code.
 
 ## Planned solution structure
 
