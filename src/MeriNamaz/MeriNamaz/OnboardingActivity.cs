@@ -23,6 +23,7 @@ public class OnboardingActivity : AppActivity
     private EditText _name = null!;
     private Button _male = null!, _female = null!, _start = null!;
     private Gender? _gender;
+    private bool _justOnboarded;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -90,6 +91,7 @@ public class OnboardingActivity : AppActivity
             return;
 
         _start.Enabled = false; // one save, even on a double tap
+        _justOnboarded = true;
         Days.SaveProfile(name, gender); // raises Changed, which opens Today
         OpenTodayIfOnboarded();
     }
@@ -102,7 +104,10 @@ public class OnboardingActivity : AppActivity
         if (IsFinishing || Days.GetProfile() is null)
             return;
 
-        StartActivity(new Intent(this, typeof(MainActivity)).AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTask));
+        var today = new Intent(this, typeof(MainActivity)).AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTask);
+        if (_justOnboarded)
+            today.PutExtra(MainActivity.SuggestWidgetExtra, true); // ONB-2: offer the widget once
+        StartActivity(today);
         Finish();
     }
 }
