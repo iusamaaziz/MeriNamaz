@@ -25,7 +25,7 @@ Tick a box when its acceptance checks pass.
 
 ### M2 · UI contract and fake data
 - [x] CORE-2 Domain types, Okara constants and clock abstraction (S)
-- [ ] CORE-11 Urdu formatting: countdown, times, ranges, dates (M)
+- [x] CORE-11 Urdu formatting: countdown, times, ranges, dates (M)
 - [ ] UI-1 View-model contract and `IDayService` (S)
 - [ ] UI-2 Fake day service with named scenarios (M)
 - [ ] UI-3 Debug scenario switch over adb (S)
@@ -199,6 +199,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-2
 - **Scope:** Countdown ("1 گھنٹہ 22 منٹ", "3 گھنٹے 20 منٹ", "45 منٹ" under an hour); 12-hour times without AM/PM ("5:12"); ranges ("5:12 – 6:38") wrapped in Unicode LTR isolates so digits don't reorder inside RTL text; date "ہفتہ، 28 نومبر" with Urdu day and month names; prayer and status names. Rounding: remaining time rounds **up** to the next minute so "0 منٹ" never shows (see Open decisions).
 - **Test:** Theory over: 0:59:30 → "1 گھنٹہ", 1:00 → "1 گھنٹہ", 2:05 → "2 گھنٹے 5 منٹ", 0:45 → "45 منٹ", 0:00:20 → "1 منٹ"; 13:05 → "1:05"; all seven weekdays and twelve months.
+- **Result (7 Dec):** `UrduFormat` in Core: `Countdown`, `Time`, `Range`, `Date`, `DayName`, `MonthName`, and `Name(Prayer)` / `Name(PrayerStatus)` with the artboards' chip labels (باقی، جاری، وقت پر، قضا، چھوٹ گئی، عذر). Digits are always Western whatever the culture. A countdown of zero shows "1 منٹ"; a negative one throws, since the boundary has passed. Fixed labels with no data in them ("ختم ہونے میں" and so on) belong in the app's string resources. A test guards against Arabic lookalike letters (ه، ي، ك). 63 new tests pass. Not yet seen on a device: that the LTR isolates in a range render invisibly in Nastaliq and keep "5:12 – 6:38" in order (check in TODAY-4).
 
 ### UI-1 · View-model contract and `IDayService`
 - **Depends on:** CORE-2, CORE-11
