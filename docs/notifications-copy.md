@@ -34,6 +34,8 @@ Draft Urdu text for M10 (`docs/TASKS.md`, NTF-1). Nothing here is final until Us
 
 ## Reference lines (decision 14) — CHECK EACH BEFORE APPROVAL
 
+**In the app (NTF-5):** each line is `ReferenceLines.Q1…Q5` in `MeriNamaz.Core/Notifications/NotificationText.cs` with `Checked: false`, so reminders go out **without** the line until Usama checks it; then set that line's `Checked` to `true` (a test lists any that are on). The source's number is shown in Western digits, as `(صحیح بخاری 6464)`.
+
 Shown under the body as a second line, in plain Urdu meaning (مفہوم), not a word-for-word translation. Hadith numbers follow sunnah.com's numbering. **Usama, or someone he trusts, should check every line against its source before it ships**; drop any that isn't right.
 
 | Id | Text (مفہوم) | Source |

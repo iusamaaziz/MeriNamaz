@@ -94,7 +94,7 @@ Tick a box when its acceptance checks pass.
 - [x] NTF-2 Notification settings and sent log: types, store, schema v2 (M)
 - [x] NTF-3 "Prayer ending soon" planner (M)
 - [x] NTF-4 Gentle reminder rules engine (L)
-- [ ] NTF-5 Urdu notification text (S)
+- [x] NTF-5 Urdu notification text (S)
 - [ ] NTF-6 Channels, small icon, permission and privacy audit (S)
 - [ ] NTF-7 Ask for the notification permission in onboarding (M)
 - [ ] NTF-8 Notification scheduler and debug hooks (M)
