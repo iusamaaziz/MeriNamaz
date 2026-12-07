@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+      The pure prayer engine: no Android references, no I/O, the clock is always an input.
+      Plain net10.0 so it builds and tests on the Mac without an emulator.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="MeriNamaz.Core.Tests" />
+    </ItemGroup>
+</Project>

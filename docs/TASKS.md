@@ -12,7 +12,7 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 
 ### M0 · Project setup and cleanup (build step 1)
 - [x] SET-1 Fix app identity, minSdk and privacy flags (S) — Release manifest checks and the install check (on the emulator) pass 7 Dec
-- [ ] SET-2 Create the Core and Core.Tests projects (S)
+- [x] SET-2 Create the Core and Core.Tests projects (S) — tests green, app launches on the emulator, Rider shows three projects (7 Dec); running tests from Rider's gutter not yet confirmed
 - [x] SET-3 Bundle Noto Nastaliq Urdu and Inter fonts (S) — Nastaliq with Inter digits renders on the emulator, regular and bold, 7 Dec
 - [ ] SET-4 Colours, dimensions and base theme from the design spec (S)
 - [ ] SET-5 One-command build, install and launch on the Samsung (S)
@@ -100,7 +100,7 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 
 ## Conventions for every task
 
-- **Core tests:** `dotnet test src/MeriNamaz/MeriNamaz.Core.Tests` on the Mac. No Android needed.
+- **Core tests:** `dotnet test --project src/MeriNamaz/MeriNamaz.Core.Tests` on the Mac. No Android needed. (`global.json` opts in to Microsoft.Testing.Platform, which xUnit v3 needs on the .NET 10 SDK, so a path must be given with `--project` or `--solution`.)
 - **Device checks run on the emulator by default:** `scripts/emu.sh start`, then `scripts/emu.sh install` and `scripts/emu.sh launch` (serial `emulator-5560`, so `S=emulator-5560` works in the commands below). Wherever a task says "on the phone", the emulator is enough unless the check is in the next bullet.
 - **Use the Samsung only for what the emulator can't prove:** One UI's launcher and widget host (a final look at SPK-1 and the widgets), Samsung's battery and exact-alarm behaviour (SPK-2, WID-1), and the release check (REL-3). Set `S=<serial>` from `adb devices` (the Samsung can appear twice, pick one). Install and run with `dotnet build src/MeriNamaz/MeriNamaz/MeriNamaz.csproj -f net10.0-android -t:Run -p:AdbTarget="-s $S"`, or from Rider.
 - **Screenshot:** `scripts/emu.sh screenshot shots/<task>-<state>.png` (emulator) or `adb -s $S exec-out screencap -p > shots/<task>-<state>.png`. Compare against the matching artboard in `designs/`.
@@ -124,6 +124,7 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 - **Depends on:** SET-1
 - **Scope:** `MeriNamaz.Core` (`net10.0` class library, no Android references), `MeriNamaz.Core.Tests` (xUnit), both added to `MeriNamaz.sln`; the app references Core. Optional `Directory.Build.props` for `Nullable`, `ImplicitUsings`, `TreatWarningsAsErrors`.
 - **Test:** `dotnet test` runs one placeholder test green; the app still builds and launches; Rider shows three projects and runs tests from the gutter.
+- **Result (7 Dec, emulator):** `MeriNamaz.Core` (net10.0) and `MeriNamaz.Core.Tests` (xUnit v3) are in `MeriNamaz.sln`, and the app has a project reference to Core. `src/MeriNamaz/Directory.Build.props` sets `Nullable`, `ImplicitUsings`, `LangVersion=latest` and `TreatWarningsAsErrors` for all three projects; `global.json` at the repo root selects Microsoft.Testing.Platform for `dotnet test`. Two tests pass: the assembly loads, and Core references nothing from Android (`Mono.Android`, `Java.*`, `Xamarin.*`, MAUI), which guards the "pure engine" rule. The solution (Debug) and the app (Release) build with 0 warnings, and the Debug app installs and launches on the emulator (`shots/SET-2-emulator-launch.png`). Usama confirmed Rider shows the three projects; running tests from the gutter is not yet confirmed.
 
 ### SET-3 · Bundle Noto Nastaliq Urdu and Inter fonts
 - **Depends on:** SET-1
