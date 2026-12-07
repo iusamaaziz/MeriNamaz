@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Privacy audit of a release APK (TASKS.md REL-2). Checks the built APK, not the source.
+#
+#   scripts/privacy-audit.sh [path/to/app.apk]
+#
+# Without an argument it builds Release first and audits the signed APK it produces.
+# Exit code 0 means every check passed; each check prints PASS or FAIL.
+
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib/android.sh"
+
+REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+AAPT2="$(ls -d "$SDK"/build-tools/*/ | sort -V | tail -1)aapt2"
+APK="${1:-}"
+
+if [[ -z "$APK" ]]; then
+  OUT="$(mktemp -d)"
+  dotnet build "$REPO/src/MeriNamaz/MeriNamaz/MeriNamaz.csproj" -f net10.0-android -c Release -o "$OUT" >/dev/null
+  APK="$(ls "$OUT"/*-Signed.apk | head -1)"
+fi
+[[ -f "$APK" ]] || { echo "no APK at $APK" >&2; exit 2; }
+echo "auditing $APK"
+
+failed=0
+check() { # check <description> <command...>: passes when the command succeeds
+  local what="$1"; shift
+  if "$@" >/dev/null 2>&1; then echo "PASS  $what"; else echo "FAIL  $what"; failed=1; fi
+}
+manifest="$("$AAPT2" dump xmltree --file AndroidManifest.xml "$APK")"
+permissions="$("$AAPT2" dump permissions "$APK")"
+dex="$(unzip -p "$APK" 'classes*.dex' | strings)"
+
+check "no INTERNET permission"              bash -c '! grep -q "android.permission.INTERNET" <<<"$1"' _ "$permissions"
+check "no network-state or account permission" bash -c '! grep -qE "ACCESS_NETWORK_STATE|ACCESS_WIFI_STATE|GET_ACCOUNTS" <<<"$1"' _ "$permissions"
+check "allowBackup is false"                bash -c 'grep -q "android:allowBackup.*=false" <<<"$1"' _ "$manifest"
+check "not debuggable"                      bash -c '! grep -q "android:debuggable" <<<"$1"' _ "$manifest"
+check "no DebugReceiver or debug galleries" bash -c '! grep -qE "DebugReceiver|GalleryActivity|Spike" <<<"$1"' _ "$manifest"
+check "no analytics or crash reporting"     bash -c '! grep -qiE "firebase|crashlytics|analytics|appcenter|sentry|com/google/android/gms" <<<"$1"' _ "$dex"
+check "no HTTP client in the .NET code"     bash -c '! unzip -l "$1" | grep -qiE "System\.Net\.Http|okhttp"' _ "$APK"
+
+echo
+"$AAPT2" dump permissions "$APK"
+exit $failed
