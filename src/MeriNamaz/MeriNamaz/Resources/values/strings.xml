@@ -33,6 +33,9 @@
     <string name="answer_qaza">قضا پڑھی</string>
     <string name="cancel">منسوخ</string>
 
+    <!-- Widgets (WID-2…; WID-9 polishes the picker names and descriptions) -->
+    <string name="widget_main_name">میری نماز</string>
+
     <!-- Onboarding (placeholder until ONB-1) -->
     <string name="onboarding_welcome">خوش آمدید</string>
     <string name="onboarding_placeholder">نام اور جنس یہاں پوچھے جائیں گے</string>
