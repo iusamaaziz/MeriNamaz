@@ -87,7 +87,7 @@ Tick a box when its acceptance checks pass.
 - [~] REL-1 Release build: signing, trimming, version (M) — signing setup, versions and a trimmed Release smoke run on the emulator done 7 Dec (`docs/release.md`); waiting for Usama to create the key (`scripts/keystore.sh create`) and for WIRE-4, then the phone smoke run
 - [x] REL-2 Privacy audit of the release APK (S)
 - [ ] REL-3 Full regression on the Samsung across a real prayer day (M)
-- [ ] REL-4 Install and update guide for family phones (S)
+- [~] REL-4 Install and update guide for family phones (S) — draft in `docs/install-guide.md` (Urdu + English), 7 Dec; to be tried on a family phone after REL-1
 
 **Total: 57 tasks in 10 milestones.** DATA-5 was folded into UI-3 and WIRE-3.
 
