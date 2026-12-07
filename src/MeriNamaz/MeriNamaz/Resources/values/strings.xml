@@ -8,6 +8,18 @@
     <string name="previous_day">پچھلا دن</string>
     <string name="next_day">اگلا دن</string>
 
+    <!-- Hero card (TODAY-4). Labels for each moment; the countdown text comes from Core. -->
+    <string name="hero_current">موجودہ نماز</string>
+    <string name="hero_current_excused">موجودہ وقت</string>
+    <string name="hero_next">اگلی نماز</string>
+    <string name="hero_after_midnight">وقت ختم</string>
+    <string name="makrooh_time">مکروہ وقت</string>
+    <string name="makrooh_sunrise">طلوعِ آفتاب</string>
+    <string name="makrooh_zawal">زوال</string>
+    <string name="ends_in">ختم ہونے میں</string>
+    <string name="starts_in">شروع ہونے میں</string>
+    <string name="fajr_starts_in">فجر شروع ہونے میں</string>
+
     <!-- Onboarding (placeholder until ONB-1) -->
     <string name="onboarding_welcome">خوش آمدید</string>
     <string name="onboarding_placeholder">نام اور جنس یہاں پوچھے جائیں گے</string>

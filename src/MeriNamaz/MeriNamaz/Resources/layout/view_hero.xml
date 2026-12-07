@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contents of HeroCardView (a vertical LinearLayout with the teal card background): what is
+     happening now on the right, the countdown on the left, the checkpoint track underneath. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <LinearLayout
+        android:id="@+id/hero_info"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <!-- Right (start): label, name with the makrooh badge, time range -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/hero_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:textColor="@color/on_hero_muted"
+                android:textSize="@dimen/text_label" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/hero_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/hero_title_overlap"
+                    android:layout_marginBottom="@dimen/hero_title_overlap"
+                    android:includeFontPadding="false"
+                    android:textColor="@color/on_hero"
+                    android:textSize="@dimen/text_prayer_hero"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/hero_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/badge_gap"
+                    android:background="@drawable/bg_makrooh_badge"
+                    android:includeFontPadding="false"
+                    android:paddingStart="@dimen/chip_padding_horizontal"
+                    android:paddingEnd="@dimen/chip_padding_horizontal"
+                    android:text="@string/makrooh_time"
+                    android:textColor="@color/on_makrooh"
+                    android:textSize="@dimen/text_label"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/hero_range"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:textColor="@color/on_hero_muted"
+                android:textSize="@dimen/text_body_small" />
+        </LinearLayout>
+
+        <!-- Left (end): countdown caption and countdown -->
+        <LinearLayout
+            android:id="@+id/hero_countdown_block"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/hero_countdown_caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:textColor="@color/on_hero_muted"
+                android:textSize="@dimen/text_label" />
+
+            <TextView
+                android:id="@+id/hero_countdown"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/hero_countdown_overlap"
+                android:includeFontPadding="false"
+                android:textColor="@color/on_hero"
+                android:textSize="@dimen/text_countdown"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.usamaaziz.merinamaz.CheckpointTrackView
+        android:id="@+id/hero_track"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/hero_track_gap" />
+
+</merge>

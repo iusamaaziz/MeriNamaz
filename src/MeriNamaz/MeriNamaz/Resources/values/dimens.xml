@@ -53,5 +53,15 @@
     <dimen name="row_gap">8dp</dimen>
     <dimen name="day_bar_padding_horizontal">4dp</dimen>
     <dimen name="day_bar_padding_vertical">2dp</dimen>
+    <dimen name="hero_padding_horizontal">18dp</dimen>
+    <dimen name="hero_padding_top">14dp</dimen>
+    <dimen name="hero_padding_bottom">10dp</dimen>
+    <dimen name="hero_track_gap">4dp</dimen>
+    <!-- Nastaliq's line box is much taller than its ink at large sizes. These negative margins let
+         neighbouring lines sit closer, as in the artboard, without shrinking (and so clipping) the text. -->
+    <dimen name="hero_title_overlap">-10dp</dimen>
+    <dimen name="hero_countdown_overlap">-4dp</dimen>
+    <dimen name="badge_gap">8dp</dimen>
+    <dimen name="chip_padding_horizontal">10dp</dimen>
 
 </resources>
