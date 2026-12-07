@@ -18,24 +18,18 @@
 
 set -euo pipefail
 
-SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
-export ANDROID_HOME="$SDK" ANDROID_SDK_ROOT="$SDK"
-export JAVA_HOME="${JAVA_HOME:-/Library/Java/JavaVirtualMachines/microsoft-17.jdk/Contents/Home}"
+source "$(dirname "${BASH_SOURCE[0]}")/lib/android.sh"
 
 AVD="${MN_AVD:-merinamaz_api36}"
 PORT="${MN_EMU_PORT:-5560}"          # fixed port, so the serial is always emulator-5560
 SERIAL="emulator-$PORT"
 IMAGE="system-images;android-36;google_apis;arm64-v8a"
-PKG="com.usamaaziz.merinamaz"
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CSPROJ="$ROOT/src/MeriNamaz/MeriNamaz/MeriNamaz.csproj"
 LOG="${TMPDIR:-/tmp}/merinamaz-emulator.log"
 
 SDKMANAGER="$(ls -d "$SDK"/cmdline-tools/*/bin 2>/dev/null | sort -V | tail -1)/sdkmanager"
 AVDMANAGER="$(dirname "$SDKMANAGER")/avdmanager"
 EMULATOR="$SDK/emulator/emulator"
-ADB="$SDK/platform-tools/adb"
 
 die() { echo "emu.sh: $*" >&2; exit 1; }
 a() { "$ADB" -s "$SERIAL" "$@"; }
@@ -92,20 +86,13 @@ cmd_stop() {
 cmd_status() { if running; then echo "running: $SERIAL"; else echo "not running"; fi; }
 
 cmd_install() {
-  local config="${1:-Debug}"
   running || die "emulator not running; run: scripts/emu.sh start"
-  # -t:Install handles .NET's fast deployment in Debug (assemblies are pushed separately, not inside the APK).
-  dotnet build "$CSPROJ" -f net10.0-android -c "$config" -t:Install -p:AdbTarget="-s $SERIAL" -nologo -v:q
-  if a shell pm list packages "$PKG" | grep "package:$PKG\$" >/dev/null; then echo "installed $PKG ($config) on $SERIAL"; else die "$PKG is not installed"; fi
+  android_install "$SERIAL" "${1:-Debug}" || die "install failed"
 }
 
 cmd_launch() {
   running || die "emulator not running; run: scripts/emu.sh start"
-  local activity
-  activity="$(a shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER "$PKG" | tr -d '\r' | tail -1)"
-  [[ "$activity" == "$PKG/"* ]] || die "no launcher activity for $PKG; is it installed?"
-  a shell am start -W -n "$activity" >/dev/null
-  echo "launched $activity"
+  android_launch "$SERIAL" || die "launch failed"
 }
 
 cmd_screenshot() {
