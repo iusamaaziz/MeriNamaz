@@ -44,7 +44,15 @@
     <!-- After a countdown on compact B: "1 گھنٹہ 12 منٹ باقی" -->
     <string name="remaining">باقی</string>
 
-    <!-- Onboarding (placeholder until ONB-1) -->
+    <!-- Onboarding (ONB-1) -->
     <string name="onboarding_welcome">خوش آمدید</string>
-    <string name="onboarding_placeholder">نام اور جنس یہاں پوچھے جائیں گے</string>
+    <string name="onboarding_intro">شروع کرنے کے لیے صرف دو باتیں بتائیں</string>
+    <string name="onboarding_name_label">آپ کا نام</string>
+    <string name="onboarding_name_hint">نام لکھیں</string>
+    <string name="onboarding_gender_label">جنس</string>
+    <string name="gender_male">مرد</string>
+    <string name="gender_female">عورت</string>
+    <string name="onboarding_gender_note">یہ بعد میں تبدیل نہیں ہو سکتا</string>
+    <string name="onboarding_footer">نماز کے اوقات: اوکاڑہ · جامعہ علوم اسلامیہ کراچی</string>
+    <string name="onboarding_start">شروع کریں</string>
 </resources>
