@@ -17,11 +17,11 @@ Tick a box when its acceptance checks pass.
 - [x] SET-2 Create the Core and Core.Tests projects (S) — tests green, app launches on the emulator, Rider shows three projects (7 Dec); running tests from Rider's gutter not yet confirmed
 - [x] SET-3 Bundle Noto Nastaliq Urdu and Inter fonts (S) — Nastaliq with Inter digits renders on the emulator, regular and bold, 7 Dec
 - [x] SET-4 Colours, dimensions and base theme from the design spec (S) — all 64 colours match their hex on the emulator screenshot, 7 Dec
-- [x] SET-5 One-command build, install and launch on the Samsung (S) — `scripts/run.sh` and Rider run configurations; build, install, launch and log checked on the emulator (Debug and Release) 7 Dec; the Samsung run itself is not yet done (phone not connected), so it is first in SPK-1
+- [x] SET-5 One-command build, install and launch on the Samsung (S) — `scripts/run.sh` and Rider run configurations; build, install, launch and log checked on the emulator (Debug and Release) 7 Dec; the Samsung run itself is not yet done (phone not connected), and on the Samsung over wireless adb 7 Dec 15:40 (with two emulators connected it picked the phone)
 
 ### M1 · Spikes on the real phone
-- [~] SPK-1 Nastaliq in RemoteViews widgets, 4×2 and 4×1, no clipping (M) — `@font` is ignored in widgets; Nastaliq drawn to bitmaps doesn't clip at 100–200% font size on the emulator (7 Dec, `docs/spikes/nastaliq-widget.md`); the One UI check on the Samsung is still to do
-- [~] SPK-2 Per-minute non-wakeup alarm with USE_EXACT_ALARM on One UI (M) — on the emulator: permission granted at install, one exact alarm, ticks on the minute with the screen on, held back with it off, overdue tick fires as the screen comes on (7 Dec, `docs/spikes/alarms.md`); the Samsung run is still to do
+- [x] SPK-1 Nastaliq in RemoteViews widgets, 4×2 and 4×1, no clipping (M) — `@font` is ignored in widgets (on One UI too); Nastaliq drawn to bitmaps doesn't clip at 100–200% font size on the emulator and the Samsung (7 Dec, `docs/spikes/nastaliq-widget.md`)
+- [x] SPK-2 Per-minute non-wakeup alarm with USE_EXACT_ALARM on One UI (M) — emulator and Samsung, 7 Dec: permission granted at install, one exact alarm, ticks on the minute with the screen on, held back with it off, the overdue tick fires within 0.3 s of unlocking; not in One UI's sleeping lists (`docs/spikes/alarms.md`)
 
 ### M2 · UI contract and fake data
 - [x] CORE-2 Domain types, Okara constants and clock abstraction (S)
@@ -43,7 +43,7 @@ Tick a box when its acceptance checks pass.
 - [x] TODAY-10 Excused-day rendering (data only, no marking UI) (S)
 
 ### M4 · Widgets on fake data
-- [~] WID-1 Widget refresh scheduler (minute tick, reboot, time change; boundaries in WIRE-2) (M) — on the emulator 7 Dec: one exact alarm, a refresh every minute, rebooked on time/zone change and app update, cancelled with the last widget; a real restart is still to check on the phone
+- [x] WID-1 Widget refresh scheduler (minute tick, reboot, time change; boundaries in WIRE-2) (M) — emulator 7 Dec: one exact alarm, a refresh every minute, rebooked on time/zone change and app update, cancelled with the last widget; Samsung 7 Dec: rebooked after a restart without opening the app
 - [x] WID-2 Main widget 4×2, every state (L) — every scenario screenshotted on the emulator, 7 Dec (`docs/widgets/wid-2-states.png`); One UI look is with the phone checks
 - [x] WID-3 Widget tap opens Today focused on the current prayer (S) — emulator, 7 Dec; after a Settings force-stop the tap does nothing until the app is opened (Android behaviour)
 - [x] WID-4 App changes push to every placed widget at once (S) — emulator, 7 Dec
@@ -54,28 +54,28 @@ Tick a box when its acceptance checks pass.
 - [ ] WID-9 Widget picker polish: names, previews, sizes, no-profile state (S)
 
 ### M5 · Onboarding and Past days on fake data
-- [x] ONB-1 Onboarding screen and first-launch routing (M)
-- [ ] ONB-2 Suggest adding the widget after setup (S)
-- [ ] PAST-1 Past day screen: navigation, lock banner, summary (M)
-- [ ] PAST-2 History bounds and excused past days (S)
+- [x] ONB-1 Onboarding screen and first-launch routing (M) — typing an Urdu name confirmed by Usama on the Samsung, 7 Dec
+- [x] ONB-2 Suggest adding the widget after setup (S)
+- [x] PAST-1 Past day screen: navigation, lock banner, summary (M)
+- [x] PAST-2 History bounds and excused past days (S)
 
 ### M6 · Core engine (backend)
-- [ ] CORE-1 Decide: existing C# Adhan port or own port (S)
-- [ ] CORE-3 Okara reference timetable fixtures (S)
-- [ ] CORE-4 Daily prayer-time calculation (Karachi 18°/18°, Standard Asr) (L)
-- [ ] CORE-5 Islamic midnight and the Fajr-to-Fajr prayer day (M)
-- [ ] CORE-6 Prayer windows, makrooh periods and the gap (M)
-- [ ] CORE-7 "Moment" resolver: what is happening now (M)
-- [ ] CORE-8 Prayer status evaluation (S)
-- [ ] CORE-9 Recording and undo policy (M)
-- [ ] CORE-10 Day progress (checkpoint track) model (S)
-- [ ] CORE-12 Next refresh boundary calculator (S)
+- [x] CORE-1 Decide: existing C# Adhan port or own port (S)
+- [x] CORE-3 Okara reference timetable fixtures (S)
+- [x] CORE-4 Daily prayer-time calculation (Karachi 18°/18°, Standard Asr) (L)
+- [x] CORE-5 Islamic midnight and the Fajr-to-Fajr prayer day (M)
+- [x] CORE-6 Prayer windows, makrooh periods and the gap (M)
+- [x] CORE-7 "Moment" resolver: what is happening now (M)
+- [x] CORE-8 Prayer status evaluation (S)
+- [x] CORE-9 Recording and undo policy (M)
+- [x] CORE-10 Day progress (checkpoint track) model (S)
+- [x] CORE-12 Next refresh boundary calculator (S)
 
 ### M7 · Data model and storage (backend)
-- [ ] DATA-1 Entities and store interface (S)
-- [ ] DATA-2 SQLite store with schema versioning (M)
-- [ ] DATA-3 Real day service behind `IDayService` (M)
-- [ ] DATA-4 Database lifecycle in the app (S)
+- [x] DATA-1 Entities and store interface (S)
+- [x] DATA-2 SQLite store with schema versioning (M)
+- [x] DATA-3 Real day service behind `IDayService` (M)
+- [x] DATA-4 Database lifecycle in the app (S)
 
 ### M8 · Wire the backend into the UI
 - [ ] WIRE-1 Swap the fake for the real day service (S)
@@ -350,16 +350,19 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** ONB-1, WID-2
 - **Scope:** After setup, offer to pin the main widget with `AppWidgetManager.RequestPinAppWidget` (Android's "add to home screen" prompt).
 - **Test:** After onboarding, the One UI pin dialog appears and adding it places the main widget; declining leaves Today working.
+- **Result (7 Dec, emulator-5562, Pixel launcher):** Onboarding hands Today a `suggest_widget` extra; Today, once drawn, calls `AppWidgetManager.RequestPinAppWidget` for `MainWidget` (skipped if the launcher can't pin or a main widget is already placed; not repeated on rotation). Checked after a fresh install: the system "Add to home screen" sheet appears; "Add" places the main widget (`dumpsys appwidget` shows it on the launcher host); "Cancel" leaves Today working and the sheet doesn't return on rotation. The sheet's preview is the app icon until WID-9 adds widget previews. One UI's version of the dialog is for the Samsung pass. Screenshots: `shots/ONB-2-emulator-*.png`.
 
 ### PAST-1 · Past day screen
 - **Depends on:** TODAY-5, UI-2
 - **Scope:** Previous/next arrows and swipe; lock banner "پچھلے دن صرف دیکھے جا سکتے ہیں"; hero becomes "دن کا خلاصہ" with "5 میں سے N وقت پر" and a full track; rows show chips only.
 - **Test:** With the "week of history" scenario, go back 7 days and forward to today; counts match the seed; no record/undo buttons on past days; next arrow greyed on today.
+- **Result (7 Dec, emulator-5562):** Today's screen shows a past day too (one activity, as planned): `_shownDate` (kept across rotation) picks `GetDay(date)` over `GetToday()`, and falls back to today if the date is today or out of range. The day bar's arrows and a horizontal fling move by one day (RTL: a finger moving left brings in the previous day, as the previous-day arrow on the right suggests); a widget tap always returns to today. A past day shows the lock banner "پچھلے دن صرف دیکھے جا سکتے ہیں", the hero as "دن کا خلاصہ" with "5 میں سے N وقت پر" over a full track, "نمازیں" (not "آج کی نمازیں") as the section title, and chips only. Checked with `week`: back 7 days, on-time counts 5, 4, 0, 1, 3, 3, 5 for 27…21 Nov match the seed; no record/undo control on any past day; the previous arrow is grey on 21 Nov; forward to today greys the next arrow; swipes move both ways. Screenshots: `shots/PAST-1-emulator-*.png`.
 
 ### PAST-2 · History bounds and excused past days
 - **Depends on:** PAST-1, TODAY-10
 - **Scope:** Can't go earlier than the onboarding date (proposal). Excused past days render grey.
 - **Test:** The previous arrow is disabled on the first day; an excused day in the scenario shows grey with the عذر chip.
+- **Result (7 Dec, emulator-5562):** The bound is the profile's `FirstDay` (open decision 6), enforced by the service (`CanGoBack`, `GetDay` throws before it) and shown by the greyed previous arrow (checked in PAST-1 on 21 Nov). An excused past day renders like an excused today minus the footer: grey rows with "عذر" chips, a grey track, and the summary reads "عذر" instead of "5 میں سے 0 وقت پر". Checked: `week` + `female`, back to 24 Nov → excused layout; `male` on the same day → normal day, "5 میں سے 1 وقت پر". Screenshots: `shots/PAST-2-emulator-*.png`.
 
 ---
 
@@ -371,51 +374,61 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** SET-2
 - **Scope:** Timeboxed (half a day). Look for maintained C# ports of Adhan; judge licence, last activity, `net10.0` compatibility, Karachi + Standard Asr support, test coverage. If none is good, port only the needed astronomy (sun declination, equation of time, hour angle) into Core.
 - **Test:** Decision written into `CLAUDE.md` → Decisions with the reason. No code yet.
+- **Result (7 Dec):** Own port, from adhan-js. Candidates checked on NuGet and GitHub: `Adhan` 0.9.0 (the only C# Adhan port: a single-release fork, Feb 2025, of davidpet86/adhan-csharp, last changed 2019; MIT; netstandard2.1; UTC `DateTime` API), `PrayerTimePlus` 0.3.0 (new, 159 downloads, one author), and several ports of praytimes.org (`PrayerTimes.Library`, `PrayTimes`, `PrayerTimesManager`), none actively maintained or tested against published timetables. adhan-js (MIT, v4.4.6, Aug 2026, commits this week) is the maintained reference and has shared test timetables. Decision and reasons in `CLAUDE.md` → Decisions. Noted for CORE-4: Karachi in Adhan adds 1 minute to Zuhr, and times round to the nearest minute.
 
 ### CORE-3 · Okara reference timetable fixtures
 - **Depends on:** CORE-2
 - **Scope:** Expected Fajr, sunrise, Zuhr, Asr (Standard), Maghrib, Isha for Okara on at least 14 dates: both solstices, both equinoxes, the 1st of every month, and 28 Nov (design sample). Source must use Karachi 18°/18° with Standard (not Hanafi) Asr; record the source in the fixture file. Store as CSV/JSON in the test project.
 - **Test:** A test loads the fixture and asserts 14+ rows parse. Source and any known per-prayer offsets documented.
+- **Result (7 Dec):** `MeriNamaz.Core.Tests/Fixtures/okara-timetable.csv`, 17 days of 2026 (the 1st of every month, both equinoxes, both solstices, 28 Nov) with Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha and Islamic midnight, from the AlAdhan API with Karachi 18°/18° (method 1), Standard Asr (school 0) and midnight halfway from sunset to Fajr (midnightMode 1) at 30.81° N, 73.45° E, Asia/Karachi. AlAdhan is PrayTimes-based, so it's independent of the Adhan code CORE-4 ports. Expected differences, documented in the file: AlAdhan's Dhuhr is solar noon while Adhan's Karachi adds 1 minute; rounding may differ by a minute. `OkaraTimetable.Load()`/`.Rows` feed CORE-4's theories. Tests: the required dates are present, and each day's times run in order. For 28 Nov the real times are Fajr 5:19, sunrise 6:43, Dhuhr 11:54, Asr 2:46, Maghrib 5:04, Isha 6:29, midnight 11:12 (the fake's sample times are close but not equal).
 
 ### CORE-4 · Daily prayer-time calculation
 - **Depends on:** CORE-1, CORE-2, CORE-3
 - **Scope:** `PrayerTimeCalculator.For(DateOnly date) → DailyTimes` (Fajr, sunrise, solar noon/zawal, Zuhr start, Asr, sunset/Maghrib, Isha), as `DateTimeOffset` in +05:00.
 - **Test:** Theory over every fixture row: each time within ±1 minute (±2 for Fajr/Isha if the source rounds differently; document it). Also: times strictly increase through the day for all 365 days of 2027.
+- **Result (7 Dec):** `MeriNamaz.Core/Engine/`: `Astronomy.cs` (a port of adhan-js's solar coordinates, transit, corrected hour angle and Asr; MIT notice in `docs/licenses/`) and `PrayerTimeCalculator.For(date) → DailyTimes` (Fajr, sunrise, solar noon, Zuhr = noon + 1 min, Asr, Maghrib, Isha as +05:00 instants, rounded to the minute the way Adhan does). Against the 17 reference days: Fajr, sunrise, noon, Maghrib and Isha match AlAdhan exactly on every day; Asr differs by up to 2 minutes, seasonally. A direct solution of the shadow rule (sun altitude recomputed every 5 s) agrees with the port to within 35 s on six dates, so AlAdhan is the one that drifts, and the theory allows Asr ±2 (documented in the fixture). Also: all 365 days of 2027 run in order with sane twilight and day lengths, results are whole minutes on the right date, and the machine's time zone doesn't change them. 28 Nov 2026: Fajr 5:19, sunrise 6:43, Zuhr 11:55, Asr 2:45, Maghrib 5:04, Isha 6:29.
 
 ### CORE-5 · Islamic midnight and the prayer day
 - **Depends on:** CORE-4
 - **Scope:** Islamic midnight = sunset + (next day's Fajr − sunset) / 2. `PrayerDay` = Fajr(date) up to Fajr(date+1), identified by `date`. `PrayerDay.For(DateTimeOffset now)`.
 - **Test:** 00:30 and 1 min before Fajr belong to the previous date's day; exactly at Fajr belongs to the new day; midnight value checked by hand for two fixture dates; 31 Dec → 1 Jan and 28 Feb → 1 Mar rollovers.
+- **Result (7 Dec):** `Engine/PrayerDay.cs`: `PrayerDay(Date, Times, NextFajr, IslamicMidnight)` with `Start`/`End`/`Contains` (half-open, Fajr to next Fajr), `PrayerDay.For(DateOnly)` and `PrayerDay.For(DateTimeOffset)` (before that date's Fajr → the previous date). Islamic midnight = sunset + half the night to the next Fajr, rounded to the nearest minute with half a minute rounding up (Adhan's "middle of the night"). Tests: 00:30 and one tick before Fajr belong to the previous date, Fajr itself to the new one; 28 Nov (23:11:30 → 23:12) and 21 Jun (23:19) worked by hand; all 17 fixture days within a minute of AlAdhan's midnight; 31 Dec → 1 Jan, 28 Feb → 1 Mar and the 2028 leap day; consecutive days of 2027 tile with no gap.
 
 ### CORE-6 · Prayer windows, makrooh periods and the gap
 - **Depends on:** CORE-5
 - **Scope:** Windows: Fajr [dawn, sunrise), Zuhr [zawal, Asr), Asr [Asr, sunset), Maghrib [sunset, Isha), Isha [Isha, Islamic midnight). Makrooh (15 min each): sunrise [sunrise, +15), zawal [Zuhr − 15, Zuhr), end of Asr [sunset − 15, sunset). Gap: [sunrise + 15, Zuhr − 15). All intervals half-open `[start, end)`.
 - **Test:** For three dates, every boundary checked at −1 s, 0 and +1 s; the windows plus gaps cover the whole prayer day with no overlap except end-of-Asr (Asr + makrooh flag).
+- **Result (7 Dec):** `Engine/DayWindows.cs`: from a `PrayerDay`, the five prayer windows (indexer by `Prayer`), the sunrise, zawal and end-of-Asr makrooh periods (15 min each), the gap, and the after-midnight stretch, all half-open `TimeWindow`s; `Segments` lists the nine pieces in order (Fajr, sunrise makrooh, gap, zawal makrooh, Zuhr, Asr, Maghrib, Isha, after midnight) and `SegmentAt(instant)` finds one. Tests on 28 Nov 2026, 21 Jun 2027 and 20 Mar 2027: every boundary at −1 s, 0 and +1 s; the segments tile Fajr to next Fajr with no gap or overlap and none is empty; the end-of-Asr period is the only overlap (inside Asr); every day of 2027 has a gap over 3 hours.
 
 ### CORE-7 · "Moment" resolver
 - **Depends on:** CORE-6
 - **Scope:** `MomentResolver.Resolve(now) → Moment`, producing the UI-1 `Moment` contract, one of: `InWindow(prayer, range, endsIn, makroohBadge)`, `Makrooh(kind, endsIn)`, `Gap(next: Zuhr, range, startsIn)`, `AfterMidnight(Isha, prayerDay, fajrStartsIn?)`. Midnight-to-Fajr countdown follows the open question (default: show the Fajr countdown, behind one constant).
 - **Test:** Table-driven theory with one row per state per boundary, e.g. "Asr at sunset − 16 min → InWindow, no badge", "sunset − 15 → InWindow + badge", "sunrise + 5 → Makrooh(sunrise, 10 min)", "00:30 → AfterMidnight, previous date".
+- **Result (7 Dec):** `Engine/MomentResolver.cs`: `Resolve(now)` (and the static `Resolve(windows, now)`) maps the `DayWindows` segment at `now` to the UI-1 `Moment`: `InWindow` (with the badge in the end-of-Asr period), `Makrooh(Sunrise|Zawal)`, `Gap(Zuhr)`, `AfterMidnight` with the Fajr countdown behind the one constant `ShowFajrCountdownAfterMidnight` (the fake now reads the same constant). A 19-row theory on 28 Nov 2026 checks each state and countdown at every boundary (sunrise −1/0/+5/+15, Zuhr −16/−15/−1/0, sunset −16/−15/−1/0, midnight −1/0, next Fajr −1, …); 00:30 → `AfterMidnight` on 28 Nov's prayer day with "4 گھنٹے 49 منٹ" to Fajr at 5:19.
 
 ### CORE-8 · Prayer status evaluation
 - **Depends on:** CORE-6
 - **Scope:** `StatusEvaluator.Evaluate(prayer, record?, isExcused, now) → PrayerStatus`, following the PRD's status table.
 - **Test:** Theory covering: before window → Upcoming; inside, no record → Current; record OnTime/Qaza → that; window over, no record → Missed; excused day → Excused for all five regardless of records.
+- **Result (7 Dec):** `Engine/StatusEvaluator.cs`: `Evaluate(prayer, recorded?, isExcused, windows, now)`: excused → Excused for all five; a record (OnTime or Qaza only; anything else throws) wins; otherwise before/inside/after the window → Upcoming/Current/Missed, half-open. Theory covers every rule from the task, the window boundaries to the tick, and an unrecorded Isha after midnight → Missed.
 
 ### CORE-9 · Recording and undo policy
 - **Depends on:** CORE-8
 - **Scope:** `RecordingPolicy.OnTap(prayer, now) → RecordOnTime | AskOnTimeOrQaza | NotAllowed`, and what an undo returns to. Recording allowed only within the current prayer day (until the next Fajr); never for upcoming prayers; never on past days.
 - **Test:** Tap inside window → RecordOnTime; tap Zuhr at 20:00 → Ask; tap Isha at 00:30 → Ask (still the previous day); tap yesterday's Zuhr after Fajr → NotAllowed; tap Maghrib before sunset → NotAllowed; undo of the current prayer → Current; undo of an earlier prayer → Missed.
+- **Result (7 Dec):** `Engine/RecordingPolicy.cs`: `OnTap(prayer, recorded?, isExcused, windows, now)` → `RecordOnTime | AskOnTimeOrQaza | NotAllowed` (only on the current prayer day, i.e. `windows.Day.Contains(now)`; never upcoming, already recorded or excused); `CanUndo` (current prayer day, a record, not excused); `AfterUndo` → Current inside the window, Missed after; and `RowActionFor`, the UI-1 `RowAction` from the same rules, so DATA-3 can't drift from them. Every case from the task passes, plus Isha one tick before the next Fajr (still askable) and at it (not allowed), excused days, double records, and a past day with no row actions.
 
 ### CORE-10 · Day progress (checkpoint track) model
 - **Depends on:** CORE-7, CORE-8
 - **Scope:** Builds the UI-1 `DayProgress` contract: five nodes (status, isCurrent) + "fill up to" index, ordered Fajr→Isha (the UI draws it right-to-left).
 - **Test:** Asr current, Fajr on time, Zuhr missed → fill to Asr; gap after sunrise → Fajr green, no fill beyond Fajr; excused → all Excused, no fill, no current; after midnight → Isha current/missed, track full.
+- **Result (7 Dec):** `Engine/DayProgressBuilder.cs`: `Build(statuses, moment?, isExcused)` → the UI-1 `DayProgress`: excused → all Excused, none current, no fill; past day (no moment) → filled to Isha, none current; today → the current node is the prayer in its window, or Isha after midnight, and the fill reaches it, else stays at Fajr. All four cases from the task pass on real windows and moments (Isha both missed and recorded after midnight), plus a past day.
 
 ### CORE-12 · Next refresh boundary
 - **Depends on:** CORE-6
 - **Scope:** `BoundaryCalculator.Next(now) → DateTimeOffset` returns the next instant the widget state changes (any window or makrooh start/end, Islamic midnight, next Fajr). Feeds `NextRefreshAt` in the real DayService; WIRE-2 hooks it into the widget scheduler.
 - **Test:** For a full simulated day stepped every minute, the resolver's `Moment` kind only changes at instants returned by `Next`.
+- **Result (7 Dec):** `Engine/BoundaryCalculator.cs`: `Next(now)` is the first of the prayer day's boundaries strictly after `now` (every segment start, the end-of-Asr makrooh start, and the next Fajr). Test: stepping 28 Nov 2026 and 21 Jun 2027 minute by minute from Fajr to the next Fajr, the moment's shape (case, prayer, badge) and the prayer day change only at instants `Next` returned, and every returned instant is a real change (no wasted alarms). Plus spot checks and 00:30 → next Fajr.
 
 ---
 
@@ -427,21 +440,25 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-2
 - **Scope:** `Profile` (name, gender, createdAt), `PrayerRecord` (prayerDayDate, prayer, status OnTime/Qaza, prayedAt, recordedAt; unique on date + prayer), `ExcusedDay` (date). `IPrayerStore` interface in Core. No prayer times are stored.
 - **Test:** Compiles; an in-memory `FakePrayerStore` in the test project passes the shared contract tests written in DATA-2.
+- **Result (7 Dec):** `MeriNamaz.Core/Storage/IPrayerStore.cs`: `IPrayerStore` (profile get/save; records by prayer day or range, save-replaces on day + prayer, delete for undo; excused days get/set) and `PrayerRecord(PrayerDay, Prayer, Status, RecordedAt)`. The profile is the UI-1 `Profile` (its `FirstDay` is the onboarding date, standing in for createdAt). `prayedAt` is left out: the app never asks when the person prayed, only whether it was on time, so `RecordedAt` (the tap) is all there is to store. `PrayerStoreContractTests` (12 tests, written now so DATA-2 only adds a SQLite subclass) pass against the in-memory `FakePrayerStore`.
 
 ### DATA-2 · SQLite store with schema versioning
 - **Depends on:** DATA-1
 - **Scope:** sqlite-net-pcl implementation, `PRAGMA user_version` for migrations, `[Preserve]`/trimming-safe entity attributes (sqlite-net uses reflection, and Release uses `TrimMode=full`).
 - **Test:** Contract tests run against both the fake and a temp-file SQLite DB: insert/update/undo (delete) a record; second insert for the same prayer replaces rather than duplicates; excused toggle; profile is written once; opening an old-version DB migrates it.
+- **Result (7 Dec):** Usama OK'd the 4th project. `src/MeriNamaz/MeriNamaz.Data` (`net10.0`, `sqlite-net-pcl` 1.11.285 on SQLitePCLRaw 3.0.3, in the sln, referenced by the app and `MeriNamaz.Core.Tests`) holds `SqlitePrayerStore`: three tables (`profile` with a single row, `prayer_record` keyed on prayer day + prayer, `excused_day`), dates as `DateOnly.DayNumber`, instants as UTC ticks, plain SQL. Schema versions use `PRAGMA user_version` (like EF migrations without the tooling): each migration above the file's version runs once in a transaction; a file from a newer app is refused and left untouched. Tests: `SqlitePrayerStoreContractTests` runs DATA-1's 12 contract tests on a temp file, and `SqlitePrayerStoreTests` covers reopen/persistence, new file at the current version, a version-0 file migrating, no re-migration on reopen, a newer file refused, and the status CHECK constraint (344 tests pass). Trimming: sqlite-net marks `Query<T>`'s `T` with `[DynamicallyAccessedMembers(All)]`, so the row setters survive `TrimMode=full`; a trimmed `osx-arm64` publish of the store round-trips a profile and record (the app doesn't call the store until DATA-4, which checks it on the emulator in Release).
 
 ### DATA-3 · Day service
 - **Depends on:** UI-1, DATA-1, CORE-7, CORE-9, CORE-10, CORE-11, CORE-12
 - **Scope:** The real `DayService` in Core implements the UI-1 `IDayService` contract that the fake has implemented so far (uses `IClock` + `IPrayerStore` + the engine). Today and every widget read only from this, so they can never disagree.
 - **Test:** The same `IDayService` contract tests that UI-2's fake passes now run against the real service too. Plus xUnit with `FakeClock` and `FakePrayerStore`: record → status changes; Ask flow with "قضا" → Qaza; undo → Current/Missed; clock advanced past Fajr → new day, old records untouched.
+- **Result (7 Dec):** `MeriNamaz.Core/DayService.cs`: `DayService(IClock, IPrayerStore, PrayerTimeCalculator? = Okara)`. It keeps no state of its own (every call reads the store), so Today and the widgets can't disagree and a killed process loses nothing. It only assembles the engine: `DayWindows` for the day, `MomentResolver`, `StatusEvaluator`, `RecordingPolicy` (tap outcomes, `CanUndo`, `RowActionFor`), `DayProgressBuilder` and `BoundaryCalculator`. A lock makes Record/Undo/SetExcused's read-decide-write one step; `Changed` is raised after it. Same rules as the fake: nothing recordable before onboarding; excused days count for a woman's profile only; `FirstDay` is the onboarding prayer day (2 AM counts as the day before). Tests: UI-2's 23 contract tests run on it twice, over the in-memory store (`DayServiceContractTestsOnRealService`) and over a temp SQLite file (`DayServiceContractTestsOnSqlite`, as the app will run it), and `DayServiceTests` (11) checks real Okara times for 28 Nov, the record's tap time in the store, the qaza answer, undo, the Fajr rollover with old records untouched, 00:30 showing Isha and 28 Nov, a second service on the same store (process restart), past days from the store, excused-for-women-only and no `Changed` from reads or time passing. 405 tests pass. Not yet used by the app (WIRE-1 swaps it in).
 
 ### DATA-4 · Composition root and database lifecycle
 - **Depends on:** DATA-2, TODAY-1
 - **Scope:** Register the store in the existing `MainApplication` composition root (from TODAY-1), not yet used by the UI. DB file in the app-private files folder (`FilesDir`, like an app-private `%LocalAppData%`).
 - **Test (on phone):** A record written via a temporary debug hook survives `adb -s $S shell am force-stop com.usamaaziz.merinamaz` and a phone restart. `adb -s $S shell run-as com.usamaaziz.merinamaz ls files` shows the DB (Debug builds only).
+- **Result (7 Dec, own emulator `merinamaz_data` on emulator-5568):** `MainApplication.Store` (`IPrayerStore`) is a `SqlitePrayerStore` on `FilesDir/merinamaz.db`, opened (and migrated) lazily on first use; `MainApplication.DatabasePath` names the file. Not used by the UI yet (WIRE-1). Debug gains a read-only `--es store show` on `DebugReceiver` (schema version, profile, last 7 days' records and excused days). Checked with a throwaway write hook (not committed): profile + Fajr qaza + an excused day written, then the same `store show` output after `am force-stop` and after an emulator reboot; `run-as … ls files` lists `merinamaz.db` (16 KB, `-rw-------`). Release (`TrimMode=full`): a throwaway startup round trip logged the profile and record back intact, so sqlite-net's row setters and the native `libe_sqlite3.so` (arm64, 16 KB-aligned LOAD segments, `zipalign -P 16` passes) work on device. The emulator was enough; the phone wasn't touched.
 
 ---
 

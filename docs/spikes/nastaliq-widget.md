@@ -60,10 +60,14 @@ One update of the main widget sends 418 KB of bitmaps (ARGB, 4 bytes a pixel), a
 - **WID-1:** a change of font size or display size doesn't send the widget an update, so the bitmaps would be stale until the next tick. The minute tick covers it; there's nothing extra to do.
 - **CLAUDE.md** is updated: widgets draw Nastaliq to bitmaps, and minSdk 26 is needed for `Resources.GetFont` (and the pin-to-home-screen API) rather than for fonts in `RemoteViews`.
 
-## Still to do on the Samsung (One UI)
+## On the Samsung (One UI), 7 Dec
 
-- Add both spike widgets on One UI's launcher (long-press the home screen → Widgets → میری نماز → "Spike 4×2" and "Spike 4×1"), screenshot at the default and the largest font size (Settings → Display → Font size and style), and note the sizes printed in the yellow line at the bottom-left.
-- Check that One UI also ignores `@font` (tap a widget to switch to the `textview` variant; tap again to go back to `bitmap`).
+![One UI: 100%; the TextView variant (Naskh); 200%](img/spk1-oneui.png)
+
+*Left: the main widget and "Spike 4×1" at 100%. Middle: the spike switched to its `textview` variant shows Naskh, so One UI's launcher ignores `@font` too. Right: 200% font size; nothing clips, the 4×1 text scales to 0.82.*
+
+- One UI gives a 4×1 widget **401 × 100 dp** (Pixel: 275 × 86) and the main 4×2 a 1127 × 635 px image. Both are roomier than the Pixel, so the drawing rarely needs to shrink.
+- An Urdu name typed in onboarding shows correctly (checked by Usama).
 
 ## The spike code
 

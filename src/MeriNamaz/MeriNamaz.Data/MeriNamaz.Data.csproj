@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+      The SQLite store behind Core's IPrayerStore (DATA-2). Plain net10.0 like Core, so xUnit
+      tests it on the Mac against a real database file; the Android app references it too.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <IsTrimmable>true</IsTrimmable>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="sqlite-net-pcl" Version="1.11.285" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\MeriNamaz.Core\MeriNamaz.Core.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="MeriNamaz.Core.Tests" />
+    </ItemGroup>
+</Project>

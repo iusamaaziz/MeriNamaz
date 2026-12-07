@@ -1,5 +1,7 @@
 using Android.Runtime;
 using MeriNamaz.Core;
+using MeriNamaz.Core.Storage;
+using MeriNamaz.Data;
 
 namespace MeriNamaz;
 
@@ -20,6 +22,25 @@ public class MainApplication : Application
     /// <summary>The screens' and widgets' only API (UI-1).</summary>
     public static IDayService DayService { get; private set; } = null!;
 
+    /// <summary>The database file's name inside the app's private files folder.</summary>
+    public const string DatabaseFileName = "merinamaz.db";
+
+    private static Lazy<SqlitePrayerStore> _store = null!;
+
+    /// <summary>
+    /// The person's data (DATA-2's SQLite store), one per process. It lives in <c>FilesDir</c>, the
+    /// app-private folder (like <c>%LocalAppData%</c> for this app only): no permission needed, other
+    /// apps can't read it, it isn't backed up (<c>allowBackup="false"</c>), and uninstalling deletes it.
+    /// Opened, and migrated if needed, on first use rather than at process start. Not used by the UI
+    /// until WIRE-1 builds the real
+    /// <c>DayService</c> on it. Never disposed: the process just ends, and SQLite's journal keeps the
+    /// file consistent even when Android kills it mid-write.
+    /// </summary>
+    public static IPrayerStore Store => _store.Value;
+
+    /// <summary>The database file's full path.</summary>
+    public static string DatabasePath { get; private set; } = "";
+
     public override void OnCreate()
     {
         base.OnCreate();
@@ -27,6 +48,9 @@ public class MainApplication : Application
         // time on the fake's fixed timetable. The fake keeps nothing, so every new process starts
         // here again until storage arrives (WIRE-1); debug scenarios switch it over adb.
         DayService = new FakeDayService();
+
+        DatabasePath = Path.Combine(FilesDir!.AbsolutePath, DatabaseFileName);
+        _store = new Lazy<SqlitePrayerStore>(() => new SqlitePrayerStore(DatabasePath));
 
         // A force-stop or a crash cancels the app's alarms; any process start books the widget
         // refresh again (it does nothing when no widget is placed).

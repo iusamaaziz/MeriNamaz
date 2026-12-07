@@ -13,10 +13,13 @@ namespace MeriNamaz;
 /// adb -s emulator-5560 shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es scenario after-midnight
 /// adb -s emulator-5560 shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es advance 10m
 /// adb -s emulator-5560 shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es excused today
+/// adb -s emulator-5560 shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es store show
 /// </code>
 /// <c>excused</c> takes <c>today</c>, <c>off</c> (clears today) or a date such as <c>2026-11-24</c>; an
 /// excused day only shows for a woman's profile. Extras can be combined; they apply in the order
-/// scenario, advance, excused. The result (or the error)
+/// scenario, advance, excused. <c>store show</c> (DATA-4) is sent on its own: it prints what the
+/// SQLite store holds (schema version, profile, the last seven prayer days' records and excused
+/// days), only reads, and works whichever day service is registered. The result (or the error)
 /// is printed by <c>am broadcast</c> as its <c>data</c> and logged under the tag
 /// <c>MeriNamaz.Debug</c>. The service raises <c>Changed</c>, which the open app and every
 /// widget listen to. The class is compiled out of Release builds, so it is not in their manifest.
@@ -31,7 +34,10 @@ public class DebugReceiver : BroadcastReceiver
         string result;
         try
         {
-            result = Apply(intent?.GetStringExtra("scenario"), intent?.GetStringExtra("advance"), intent?.GetStringExtra("excused"));
+            var store = intent?.GetStringExtra("store");
+            result = store is not null
+                ? Store(store)
+                : Apply(intent?.GetStringExtra("scenario"), intent?.GetStringExtra("advance"), intent?.GetStringExtra("excused"));
             Log.Info(Tag, result);
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException)
@@ -74,6 +80,27 @@ public class DebugReceiver : BroadcastReceiver
         }
 
         return FakeDebug.Describe(fake.GetToday());
+    }
+
+    private static string Store(string command)
+    {
+        if (command != "show")
+            throw new ArgumentException($"can't read store '{command}'; use show");
+
+        var store = MainApplication.Store;
+        var version = store is MeriNamaz.Data.SqlitePrayerStore sqlite ? sqlite.FileVersion : 0;
+        var today = Core.Engine.PrayerDay.For(DateTimeOffset.UtcNow).Date;
+        var from = today.AddDays(-6);
+
+        var profile = store.GetProfile() is { } p ? $"{p.Name} ({p.Gender}, since {p.FirstDay:yyyy-MM-dd})" : "none";
+        var records = store.GetRecords(from, today)
+            .Select(r => $"{r.PrayerDay:MM-dd} {r.Prayer}={r.Status}")
+            .DefaultIfEmpty("none");
+        var excused = Enumerable.Range(0, 7).Select(from.AddDays).Where(store.IsExcused)
+            .Select(d => d.ToString("MM-dd"))
+            .DefaultIfEmpty("none");
+
+        return $"db v{version} {MainApplication.DatabasePath} | profile: {profile} | records {from:MM-dd}..{today:MM-dd}: {string.Join(", ", records)} | excused: {string.Join(", ", excused)}";
     }
 }
 #endif

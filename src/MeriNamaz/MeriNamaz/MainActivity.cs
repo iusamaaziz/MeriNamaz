@@ -1,5 +1,6 @@
 using Android.Content;
 using Android.OS;
+using Android.Views;
 using Android.Widget;
 using MeriNamaz.Core;
 using MeriNamaz.Views;
@@ -36,9 +37,22 @@ public class MainActivity : AppActivity
         // "ہٹائیں" removes the excused mark from today (the service allows it only for a woman's profile).
         FindViewById(Resource.Id.excused_remove)!.Click += (_, _) => Days.SetExcused(false);
 
+        // Day navigation (PAST-1): arrows and a horizontal swipe anywhere on the screen.
+        FindViewById(Resource.Id.previous_day)!.Click += (_, _) => GoToDay(-1);
+        FindViewById(Resource.Id.next_day)!.Click += (_, _) => GoToDay(+1);
+        _swipe = new GestureDetector(this, new DaySwipe(this));
+
+        if (savedInstanceState?.ContainsKey(ShownDateKey) == true)
+            _shownDate = DateOnly.FromDayNumber(savedInstanceState.GetInt(ShownDateKey));
+
         // Reopen the question if the activity was recreated (rotation) while it was showing.
         if (savedInstanceState?.ContainsKey(SheetKey) == true)
             _reopenSheetFor = (Prayer)savedInstanceState.GetInt(SheetKey);
+
+        // Just after onboarding (ONB-2): offer to put the main widget on the home screen, once.
+        // Not again when Android recreates the screen, which replays the same intent.
+        if (savedInstanceState is null && Intent?.GetBooleanExtra(SuggestWidgetExtra, false) == true)
+            _suggestWidget = true;
 
         // Opened from a widget: focus its prayer once drawn. Not again when Android recreates the
         // screen (rotation), which replays the same intent.
@@ -52,6 +66,27 @@ public class MainActivity : AppActivity
         base.OnNewIntent(intent);
         Intent = intent;
         _focus = WidgetLaunch.Read(intent);
+        if (_focus is not null)
+            _shownDate = null; // a widget always opens today
+    }
+
+    /// <summary>Intent extra set by onboarding: suggest adding the widget once Today is drawn.</summary>
+    public const string SuggestWidgetExtra = "suggest_widget";
+
+    private bool _suggestWidget;
+
+    /// <summary>
+    /// Asks the launcher to place the main widget (PRD, "Onboarding": "suggests adding the
+    /// widget"). Android shows its own "Add to home screen" dialog with a preview; declining just
+    /// closes it. Skipped if the launcher can't pin widgets or one is already placed.
+    /// </summary>
+    private void SuggestMainWidget()
+    {
+        var manager = Android.Appwidget.AppWidgetManager.GetInstance(this)!;
+        var provider = new ComponentName(this, Java.Lang.Class.FromType(typeof(MainWidget)));
+        if (!manager.IsRequestPinAppWidgetSupported || manager.GetAppWidgetIds(provider)?.Length > 0)
+            return;
+        manager.RequestPinAppWidget(provider, null, null);
     }
 
     private const string SheetKey = "late_sheet_prayer";
@@ -63,6 +98,8 @@ public class MainActivity : AppActivity
         base.OnSaveInstanceState(outState);
         if (_sheet is { IsShowing: true } sheet)
             outState.PutInt(SheetKey, (int)sheet.Prayer);
+        if (_shownDate is { } date)
+            outState.PutInt(ShownDateKey, date.DayNumber);
     }
 
     protected override void OnDestroy()
@@ -81,6 +118,12 @@ public class MainActivity : AppActivity
         // the debug switch) redraw the screen at once.
         Days.Changed += OnDaysChanged;
         Render();
+
+        if (_suggestWidget)
+        {
+            _suggestWidget = false;
+            SuggestMainWidget();
+        }
 
         if (_reopenSheetFor is { } prayer)
         {
@@ -117,18 +160,92 @@ public class MainActivity : AppActivity
             Render();
     });
 
+    // ---- Past days (PAST-1) ----
+
+    private const string ShownDateKey = "shown_date";
+
+    /// <summary>The past day on screen, or null for today (the usual case).</summary>
+    private DateOnly? _shownDate;
+
+    private GestureDetector _swipe = null!;
+
+    /// <summary>The day to draw: today, or the past day the arrows moved to.</summary>
+    private DayView CurrentView()
+    {
+        if (_shownDate is { } date)
+        {
+            try
+            {
+                var past = Days.GetDay(date);
+                if (!past.IsToday)
+                    return past;
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                // Out of range now (the profile or the debug clock changed): fall back to today.
+            }
+            _shownDate = null;
+        }
+        return Days.GetToday();
+    }
+
+    /// <summary>Moves one day back (-1) or forward (+1) if the day bar's arrow that way is active.</summary>
+    private void GoToDay(int step)
+    {
+        var day = CurrentView();
+        if (step < 0 ? !day.CanGoBack : !day.CanGoForward)
+            return;
+
+        var target = day.Date.AddDays(step);
+        _shownDate = target >= Days.GetToday().Date ? null : target;
+        _sheet?.Dismiss();
+        Render();
+        FindViewById<ScrollView>(Resource.Id.today_scroll)!.ScrollTo(0, 0);
+    }
+
+    public override bool DispatchTouchEvent(MotionEvent? e)
+    {
+        // Let the swipe detector watch every touch, then deliver it as usual (taps, scrolling).
+        if (e is not null && _swipe is not null)
+            _swipe.OnTouchEvent(e);
+        return base.DispatchTouchEvent(e);
+    }
+
+    /// <summary>
+    /// A clear horizontal fling changes the day. The layout is right to left, so earlier days lie
+    /// to the right, as the previous-day arrow there shows: a finger moving left brings in the
+    /// previous day, moving right the next one.
+    /// </summary>
+    private sealed class DaySwipe(MainActivity screen) : GestureDetector.SimpleOnGestureListener
+    {
+        public override bool OnFling(MotionEvent? e1, MotionEvent e2, float velocityX, float velocityY)
+        {
+            if (e1 is null)
+                return false;
+            var dx = e2.GetX() - e1.GetX();
+            var dy = e2.GetY() - e1.GetY();
+            var minDistance = 80 * screen.Resources!.DisplayMetrics!.Density;
+            if (Math.Abs(dx) < minDistance || Math.Abs(dx) < 2 * Math.Abs(dy))
+                return false;
+
+            screen.GoToDay(dx < 0 ? -1 : +1);
+            return true;
+        }
+    }
+
     private void Render()
     {
-        var day = Days.GetToday();
+        var day = CurrentView();
 
         FindViewById<TextView>(Resource.Id.greeting)!.Text = GetString(Resource.String.greeting, new Java.Lang.String(day.Name ?? ""));
         FindViewById<TextView>(Resource.Id.day_date)!.Text =
             day.IsToday ? GetString(Resource.String.today_date, new Java.Lang.String(day.DateText)) : day.DateText;
 
-        // Arrows grey out when there is no day that way; PAST-1 makes them move between days.
+        // Arrows grey out when there is no day that way.
         FindViewById(Resource.Id.previous_day)!.Enabled = day.CanGoBack;
         FindViewById(Resource.Id.next_day)!.Enabled = day.CanGoForward;
 
+        FindViewById(Resource.Id.lock_banner)!.Visibility = day.IsToday ? ViewStates.Gone : ViewStates.Visible;
         FindViewById<HeroCardView>(Resource.Id.hero)!.Bind(day);
 
         for (var i = 0; i < _rows.Length; i++)
@@ -136,9 +253,11 @@ public class MainActivity : AppActivity
 
         // An excused day (TODAY-10): grey rows and track come from the statuses; the artboard also
         // drops the section title and adds the footer with "ہٹائیں".
-        FindViewById(Resource.Id.rows_title)!.Visibility = day.IsExcused ? Android.Views.ViewStates.Gone : Android.Views.ViewStates.Visible;
+        var rowsTitle = FindViewById<TextView>(Resource.Id.rows_title)!;
+        rowsTitle.Visibility = day.IsExcused ? ViewStates.Gone : ViewStates.Visible;
+        rowsTitle.SetText(day.IsToday ? Resource.String.section_today : Resource.String.section_past);
         FindViewById(Resource.Id.excused_footer)!.Visibility =
-            day.IsExcused && day.IsToday ? Android.Views.ViewStates.Visible : Android.Views.ViewStates.Gone;
+            day.IsExcused && day.IsToday ? ViewStates.Visible : ViewStates.Gone;
 
         ScheduleNextRedraw(day);
 

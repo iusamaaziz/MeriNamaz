@@ -20,6 +20,7 @@
     <dimen name="text_app_title">22sp</dimen>
     <dimen name="text_countdown">20sp</dimen>     <!-- countdown on the hero; sheet title -->
     <dimen name="text_row_name">17sp</dimen>
+    <dimen name="text_summary_title">18sp</dimen> <!-- "دن کا خلاصہ" -->
     <dimen name="text_section">16sp</dimen>       <!-- "آج کی نمازیں"; sheet choices -->
     <dimen name="text_body">15sp</dimen>
     <dimen name="text_button">14sp</dimen>
@@ -65,6 +66,8 @@
     <dimen name="badge_gap">8dp</dimen>
     <dimen name="chip_padding_horizontal">10dp</dimen>
     <dimen name="row_padding_horizontal">14dp</dimen>
+    <dimen name="lock_banner_padding_horizontal">12dp</dimen>
+    <dimen name="lock_banner_padding_vertical">6dp</dimen>
     <dimen name="onboarding_padding_top">72dp</dimen>
     <dimen name="onboarding_padding_horizontal">24dp</dimen>
     <dimen name="onboarding_padding_bottom">32dp</dimen>
