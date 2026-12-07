@@ -36,7 +36,12 @@ public abstract class BitmapWidget : AppWidget
     private void Render(Context context, AppWidgetManager manager, int id, DayView day)
     {
         var (width, height) = WidgetSize.Portrait(context, manager, id);
-        var bitmap = Draw(context, day, width, height, out var description);
+        // Before onboarding there is nobody to track prayers for: every widget just says
+        // "ایپ کھولیں" (open the app), and the tap opens onboarding (TASKS.md WID-9).
+        string description;
+        var bitmap = MainApplication.DayService.GetProfile() is null
+            ? WidgetPlaceholder.Draw(context, width, height, out description)
+            : Draw(context, day, width, height, out description);
 
         var views = new RemoteViews(context.PackageName, Resource.Layout.widget_bitmap);
         views.SetInt(Resource.Id.widget_root, "setBackgroundResource", Background);
@@ -44,5 +49,24 @@ public abstract class BitmapWidget : AppWidget
         views.SetContentDescription(Resource.Id.widget_image, description);
         views.SetOnClickPendingIntent(Resource.Id.widget_root, WidgetLaunch.OpenToday(context, day));
         manager.UpdateAppWidget(id, views);
+    }
+
+    /// <summary>
+    /// The widget as the picker's preview shows it: the card with this widget's corners and the
+    /// drawing on top, at <paramref name="widthDp"/> × <paramref name="heightDp"/>. Used to make the
+    /// preview images (Debug only); the picker can't run our code or use our font.
+    /// </summary>
+    public Bitmap Preview(Context context, DayView day, float widthDp, float heightDp)
+    {
+        var dp = context.Resources!.DisplayMetrics!.Density;
+        int width = (int)Math.Round(widthDp * dp), height = (int)Math.Round(heightDp * dp);
+        var preview = Bitmap.CreateBitmap(width, height, Bitmap.Config.Argb8888!)!;
+        var canvas = new Canvas(preview);
+        var card = context.GetDrawable(Background)!;
+        card.SetBounds(0, 0, width, height);
+        card.Draw(canvas);
+        using var content = Draw(context, day, width, height, out _);
+        canvas.DrawBitmap(content, 0, 0, null);
+        return preview;
     }
 }

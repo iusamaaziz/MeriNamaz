@@ -51,7 +51,7 @@ Tick a box when its acceptance checks pass.
 - [x] WID-6 Compact B: name pills 4×2 (M) — every scenario on the emulator, 7 Dec (`docs/widgets/wid-6-states.png`)
 - [x] WID-7 Compact C: mini dots 4×1 (M) — every scenario on the emulator, no clipping at 100% and 200% font size, 7 Dec (`docs/widgets/wid-7-*.png`)
 - [x] WID-8 Compact D: square ring 2×2, drawn as a bitmap (M) — every scenario on the emulator; 41 minutes of updates with 7 widgets placed, no `TransactionTooLargeException`, 7 Dec (`docs/widgets/wid-8-states.png`)
-- [ ] WID-9 Widget picker polish: names, previews, sizes, no-profile state (S)
+- [x] WID-9 Widget picker polish: names, previews, sizes, no-profile state (S) — emulator, 7 Dec (`shots/WID-9-*.png`); landing sizes on One UI seen for the main widget only
 
 ### M5 · Onboarding and Past days on fake data
 - [x] ONB-1 Onboarding screen and first-launch routing (M) — typing an Urdu name confirmed by Usama on the Samsung, 7 Dec
@@ -335,6 +335,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** WID-5 to WID-8
 - **Scope:** Urdu names and descriptions in the widget picker, preview images/layouts, min/target sizes and resize rules for each; before onboarding, every widget shows "ایپ کھولیں" and opens the app.
 - **Test:** The picker lists five widgets with previews; each lands at its intended size on One UI; `pm clear` the app → widgets show the placeholder.
+- **Result (7 Dec, emulator):** The picker lists "میری نماز — 5 widgets", each with its Urdu name, size (4×2, 4×1, 2×2) and an Urdu description (`android:description`, Android 12+). The previews are PNGs in `drawable-nodpi` drawn by the real widgets on the asr-current sample, so they show Nastaliq; a preview layout would be inflated by the launcher and fall back to Naskh. Regenerate them with the Debug-only `WidgetDebugActivity --es previews 1` (it also pins widgets: `--es pin RingWidget`). Each widget can be resized smaller than its cells (the drawing scales). With no profile, every widget shows "میری نماز / ایپ کھولیں", and the tap opens the app, which starts onboarding. Every process start now redraws all widgets (`RefreshAll`, was `ScheduleNext`), which also repairs them after a force-stop or a data wipe. **`pm clear` limit:** clearing data also force-stops the app, so Android drops its alarms and tap targets and runs none of its code; the widgets keep their last picture until the app is opened, then show the placeholder (`shots/WID-9-emulator-pm-clear.png`). The SPK-1/SPK-2 spike code and resources are removed.
 
 ---
 

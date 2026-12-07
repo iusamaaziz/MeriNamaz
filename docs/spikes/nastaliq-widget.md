@@ -71,4 +71,7 @@ One update of the main widget sends 418 KB of bitmaps (ARGB, 4 bytes a pixel), a
 
 ## The spike code
 
+Removed in WID-9; the widgets' `WidgetText` and `BitmapWidget` replaced it. Kept here for the record:
+
+
 `src/MeriNamaz/MeriNamaz/Spike/` and the `spike_*` resources. Tapping a widget switches between the `textview` and `bitmap` layouts, and `adb shell am start -n com.usamaaziz.merinamaz/.SpikePinActivity --es which main|c` asks the launcher to add one. It is throwaway: remove it, apart from what WID-2 reuses, before M5.

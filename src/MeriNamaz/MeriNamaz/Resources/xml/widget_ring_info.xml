@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Compact D, the square ring, 2x2 (WID-8). minWidth/minHeight are two cells in the
-     pre-Android 12 formula; targetCell* is what Android 12+ launchers use. WID-9 adds the preview. -->
+     pre-Android 12 formula; targetCell* is what Android 12+ launchers use.
+     Smaller sizes are allowed: the drawing scales to fit. The preview image is drawn by
+     WidgetDebugActivity (Debug) from the real widget, so it shows Nastaliq. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="110dp"
     android:minHeight="110dp"
@@ -9,4 +11,8 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="0"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
+    android:description="@string/widget_ring_description"
+    android:previewImage="@drawable/widget_preview_ring"
     android:initialLayout="@layout/widget_bitmap" />

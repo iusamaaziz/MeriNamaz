@@ -46,4 +46,7 @@ Checked with WID-1's `WidgetScheduler` (the same alarm, booked for the placed wi
 
 ## The spike code
 
+Removed in WID-9; WID-1's `WidgetScheduler` replaced it. Kept here for the record:
+
+
 `src/MeriNamaz/MeriNamaz/Spike/SpikeTicker.cs` (`SpikeTickReceiver`, and `SpikeTickActivity` to start and stop it from adb). It is throwaway: WID-1's `WidgetScheduler` replaces it. The two permissions in `AndroidManifest.xml` stay.
