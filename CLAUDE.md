@@ -41,7 +41,7 @@ GPS or other cities, azan or notifications at each prayer's start (other than M1
 
 ### Open questions
 - During Islamic midnight to Fajr, which countdown should show: "فجر شروع ہونے میں …" or none? The recommendation is the Fajr countdown, but the user hasn't confirmed it.
-- M10 notifications: open decisions 10–14 in `docs/TASKS.md` (the record button, quiet hours, reminder rules, loudness, Quran/hadith lines). 8, 9, 15 and 16 were decided 7 Dec. NTF-1 closes the rest before app code.
+- M10 notifications: open decision 12 in `docs/TASKS.md` (the four gentle-reminder rules, at most one a day; streak milestones 2, 3, 7, 10, 14, 30 are decided). The others were decided 7 Dec. Usama checks every Quran/hadith line in `docs/notifications-copy.md` before it ships.
 
 ## Planned solution structure
 

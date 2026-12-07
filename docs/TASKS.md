@@ -89,7 +89,7 @@ Tick a box when its acceptance checks pass.
 - [ ] REL-3 Full regression on the Samsung across a real prayer day (M)
 - [ ] REL-4 Install and update guide for family phones (S)
 
-### M10 · Local notifications (planned 7 Dec 2026; decisions 8, 9, 15, 16 made; 10–14 open)
+### M10 · Local notifications (planned 7 Dec 2026; decision 12 open, the rest made)
 - [ ] NTF-1 Settle the open decisions, the Urdu copy and the artboards (S)
 - [ ] NTF-2 Notification settings and sent log: types, store, schema v2 (M)
 - [ ] NTF-3 "Prayer ending soon" planner (M)
@@ -533,7 +533,7 @@ Tick a box when its acceptance checks pass.
 
 ## M10 · Local notifications
 
-> Planned 7 Dec 2026 after v1 (M0–M9). Two features: **(1) "ending soon"**: 20 minutes before a prayer's window ends, if that prayer isn't recorded; **(2) gentle reminders**: at most one a day, chosen by a small rules engine from the person's own history in SQLite. Everything is **local**: the app books `AlarmManager` alarms and posts with `NotificationManager`, like a Windows toast scheduled by the app itself. There is no server, no Firebase Cloud Messaging and no `INTERNET` permission, so nothing leaves the phone. Decisions 8–16 (below) hold the product choices; Usama made 8, 9, 15 and 16 on 7 Dec, and NTF-1 closes the rest before any app code.
+> Planned 7 Dec 2026 after v1 (M0–M9). Two features: **(1) "ending soon"**: 20 minutes before a prayer's window ends, if that prayer isn't recorded; **(2) gentle reminders**: at most one a day, chosen by a small rules engine from the person's own history in SQLite. Everything is **local**: the app books `AlarmManager` alarms and posts with `NotificationManager`, like a Windows toast scheduled by the app itself. There is no server, no Firebase Cloud Messaging and no `INTERNET` permission, so nothing leaves the phone. Decisions 8–16 (below) hold the product choices; Usama made all but 12 on 7 Dec; NTF-1 closes 12 and the copy review before any app code.
 
 **How it fits the existing code**
 
@@ -625,11 +625,11 @@ Tick a box when its acceptance checks pass.
 | 7 | Undrawn widget states (sunrise/zawal makrooh, compact variants). | Derived from the main widget; screenshots for a quick OK. |
 | 8 | M10: when is Asr's "ending soon" reminder? Its last 15 minutes are makrooh. | **Decided 7 Dec (Usama):** 20 minutes before the makrooh tail (sunset − 35 min), and the text names both times. The other four: 20 minutes before their window ends. |
 | 9 | M10: where to ask for the notification permission? | **Decided 7 Dec (Usama): the onboarding step only.** No card on Today, since nobody uses v1; Settings (NTF-11) can turn it on later. |
-| 10 | M10: a "نماز ادا کی" button on the "ending soon" notification? | Yes; it records on time like the app's button. |
-| 11 | M10: quiet hours? | Gentle reminders: none from 22:00 to 07:00, nor between Islamic midnight and Fajr. "Ending soon" ignores quiet hours, since it follows prayer times (Isha's is about 22:55 in December, Fajr's about 6:30). |
+| 10 | M10: a "نماز ادا کی" button on the "ending soon" notification? | **Decided 7 Dec (Usama):** yes; it records on time like the app's button. |
+| 11 | M10: quiet hours? | **Decided 7 Dec (Usama):** gentle reminders: none from 22:00 to 07:00, nor between Islamic midnight and Fajr. "Ending soon" ignores quiet hours, since it follows prayer times (Isha's is about 22:55 in December, Fajr's about 6:30). |
 | 12 | M10: which gentle reminder rules, and how often? Streaks are out of scope in v1. | R1–R4 (NTF-4), at most one a day, with cooldowns; streak milestones at 2, 3, 7, 10, 14 and 30 days (Usama, 7 Dec), then every 30. A streak may appear only as a reminder message ("مسلسل 7 دن…"), with no streak screen or stats. |
-| 13 | M10: how loud? (fixed once a channel is created) | "Ending soon": default importance (sound, no pop-up). Gentle reminders: low (silent, no sound). |
-| 14 | M10: Quran and hadith lines in gentle reminders? | Yes, one short line from a fixed list of five, shown as مفہوم with its reference, each checked by Usama or a scholar first (`docs/notifications-copy.md`). |
+| 13 | M10: how loud? (fixed once a channel is created) | **Decided 7 Dec (Usama):** "Ending soon": default importance with the phone's default notification sound (no pop-up). Gentle reminders: low (silent, no sound). |
+| 14 | M10: Quran and hadith lines in gentle reminders? | **Decided 7 Dec (Usama):** yes, one short line from a fixed list of five, shown as مفہوم with its reference, each checked by Usama or a scholar first (`docs/notifications-copy.md`). |
 | 15 | M10: where are the on/off switches? | **Decided 7 Dec (Usama):** in the app: bring forward the notification part of the phase-2 Settings screen (NTF-11). Android's own per-channel switches work as well. |
 | 16 | M10: notification font | **Decided 7 Dec (Usama):** the system's Urdu font (Naskh); Nastaliq isn't possible in a standard notification. |
 

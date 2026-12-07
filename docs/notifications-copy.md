@@ -8,8 +8,8 @@ Draft Urdu text for M10 (`docs/TASKS.md`, NTF-1). Nothing here is final until Us
 
 | Channel id | Name | Description | Importance (decision 13) |
 | --- | --- | --- | --- |
-| `prayer_ending` | نماز کا وقت ختم ہونے سے پہلے | جب کسی نماز کا وقت ختم ہونے میں 20 منٹ رہ جائیں اور وہ ابھی درج نہ ہو۔ | Default: sound, no pop-up |
-| `gentle_reminders` | یاد دہانیاں | آپ کے ریکارڈ کو دیکھ کر کبھی کبھار ایک یاد دہانی، دن میں ایک سے زیادہ نہیں۔ | Low: silent |
+| `prayer_ending` | نماز کا وقت ختم ہونے سے پہلے | جب کسی نماز کا وقت ختم ہونے میں 20 منٹ رہ جائیں اور وہ ابھی درج نہ ہو۔ | Default: the phone's default notification sound, no pop-up (decided 7 Dec) |
+| `gentle_reminders` | یاد دہانیاں | آپ کے ریکارڈ کو دیکھ کر کبھی کبھار ایک یاد دہانی، دن میں ایک سے زیادہ نہیں۔ | Low: silent (decided 7 Dec) |
 
 ## 1 · Ending soon (20 minutes before the window ends)
 
