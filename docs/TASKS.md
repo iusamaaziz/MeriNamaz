@@ -34,7 +34,7 @@ Tick a box when its acceptance checks pass.
 - [x] TODAY-1 App shell and launch routing (S)
 - [x] TODAY-2 Header and day bar (S)
 - [x] TODAY-3 Checkpoint track custom view (M) — the reusable custom `View`
-- [ ] TODAY-4 Hero card in every moment state (M)
+- [x] TODAY-4 Hero card in every moment state (M)
 - [ ] TODAY-5 Five prayer rows with status colours, chips and buttons (M)
 - [ ] TODAY-6 Record a prayer, including the "وقت پر پڑھی یا قضا؟" question (M)
 - [ ] TODAY-7 Undo ("واپس") (S)
@@ -247,6 +247,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** TODAY-3, UI-2
 - **Scope:** "موجودہ نماز" / "اگلی نماز" / "مکروہ وقت" states, prayer name, range, countdown, makrooh badge, track.
 - **Test:** With the debug clock at 10 times (one per Moment state, plus end-of-Asr badge and excused), screenshot each; text and colours match the PRD widget table.
+- **Result (7 Dec, emulator-5562):** `Views/HeroCardView.cs` + `layout/view_hero.xml` (`com.usamaaziz.merinamaz.HeroCardView`, `Bind(DayView)`), placed on Today. In a window: "موجودہ نماز" (or "موجودہ وقت" on an excused day), the name at 28 sp, the range, and "ختم ہونے میں" plus the countdown; the amber "مکروہ وقت" badge sits beside the name in the last 15 minutes of Asr. Undrawn states (open decision 7) follow the same pattern: sunrise/zawal show "طلوعِ آفتاب"/"زوال" over "مکروہ وقت" with the period's range; the gap shows "اگلی نماز", ظہر and "شروع ہونے میں"; after midnight shows "وقت ختم", عشاء and "فجر شروع ہونے میں". Negative margins around the title and countdown pull Nastaliq's tall line boxes closer without clipping; the hero is still about 225 dp against the artboard's ~196. The track now insets 2 dp at each end so the current node's halo isn't cut. A Debug-only `HeroGalleryActivity` shows 11 states (Fajr, sunrise makrooh, gap, zawal makrooh, Zuhr, Asr, Asr + badge, Maghrib, Isha, after midnight, excused): `shots/TODAY-4-emulator-gallery-1…5.png`, plus Today itself in `asr-makrooh`: `shots/TODAY-4-emulator-today-asr-makrooh.png`. Live countdown refresh comes in TODAY-8.
 
 ### TODAY-5 · Prayer rows
 - **Depends on:** UI-2, SET-4

@@ -1,6 +1,7 @@
 using Android.Content;
 using Android.Widget;
 using MeriNamaz.Core;
+using MeriNamaz.Views;
 
 namespace MeriNamaz;
 
@@ -66,6 +67,8 @@ public class MainActivity : AppActivity
         // Arrows grey out when there is no day that way; PAST-1 makes them move between days.
         FindViewById(Resource.Id.previous_day)!.Enabled = day.CanGoBack;
         FindViewById(Resource.Id.next_day)!.Enabled = day.CanGoForward;
+
+        FindViewById<HeroCardView>(Resource.Id.hero)!.Bind(day);
     }
 
     /// <summary>

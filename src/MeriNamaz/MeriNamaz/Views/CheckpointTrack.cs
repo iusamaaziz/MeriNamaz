@@ -91,6 +91,10 @@ public sealed class CheckpointTrackPainter
     /// </summary>
     public void Draw(Canvas canvas, DayProgress progress, float left, float top, float width, bool showLabels)
     {
+        // The current node's halo is 2 dp wider than its column; inset so it isn't cut at the ends.
+        var inset = Math.Max(0, CurrentNodeDp / 2 + HaloDp - ColumnDp / 2) * _dp;
+        left += inset;
+        width -= 2 * inset;
         var column = ColumnDp * _dp;
         var span = width - column;                       // distance from Fajr's centre to Isha's
         float CenterX(int index) => left + width - column / 2 - span * index / 4f; // Fajr on the right

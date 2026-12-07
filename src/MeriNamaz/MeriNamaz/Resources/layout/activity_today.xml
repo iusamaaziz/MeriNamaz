@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Today (and, from PAST-1, a past day). The header and day bar (TODAY-2), then containers that
-     TODAY-3 to TODAY-5 fill. -->
+<!-- Today (and, from PAST-1, a past day). The header and day bar (TODAY-2), the hero card (TODAY-4)
+     and the prayer rows (TODAY-5). -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/today_scroll"
     android:layout_width="match_parent"
@@ -102,9 +102,9 @@
                 android:tint="@color/day_arrow" />
         </LinearLayout>
 
-        <!-- Hero card (TODAY-3, TODAY-4) -->
-        <FrameLayout
-            android:id="@+id/hero_container"
+        <!-- Hero card (TODAY-4) -->
+        <com.usamaaziz.merinamaz.HeroCardView
+            android:id="@+id/hero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/section_gap" />
