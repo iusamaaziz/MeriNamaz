@@ -95,7 +95,7 @@ Tick a box when its acceptance checks pass.
 - [x] NTF-3 "Prayer ending soon" planner (M)
 - [x] NTF-4 Gentle reminder rules engine (L)
 - [x] NTF-5 Urdu notification text (S)
-- [ ] NTF-6 Channels, small icon, permission and privacy audit (S)
+- [x] NTF-6 Channels, small icon, permission and privacy audit (S)
 - [ ] NTF-7 Ask for the notification permission in onboarding (M)
 - [ ] NTF-8 Notification scheduler and debug hooks (M)
 - [ ] NTF-9 Post the "ending soon" notification: tap and "نماز ادا کی" action (M)

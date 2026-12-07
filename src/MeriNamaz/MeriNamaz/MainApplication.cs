@@ -76,6 +76,9 @@ public class MainApplication : Application
         DayService = real;
 #endif
 
+        // The two notification channels (NTF-6): creating them again is a no-op that keeps their Urdu names current.
+        Notifications.NotificationChannels.Ensure(this);
+
         // A force-stop, a crash or a data wipe cancels the app's alarms and the widgets' tap
         // targets, and a new process may have a different state (no profile after a wipe): any
         // process start redraws every placed widget and books the refresh again (it does

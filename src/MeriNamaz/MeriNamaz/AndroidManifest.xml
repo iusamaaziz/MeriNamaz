@@ -8,6 +8,10 @@
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
   <!-- Rebook the widget refresh after a restart (WID-1). -->
   <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <!-- Local notifications only (M10): "ending soon" and gentle reminders, booked by the app's own
+       alarms. Android 13+ asks the person once (in onboarding, NTF-7); below 13 it is on by default.
+       No push: there is no server and no INTERNET permission. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <application android:allowBackup="false" android:icon="@mipmap/appicon" android:label="@string/app_name" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true" android:theme="@style/Theme.MeriNamaz">
   </application>
 </manifest>

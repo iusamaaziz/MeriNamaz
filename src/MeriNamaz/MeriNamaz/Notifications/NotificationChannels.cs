@@ -1,0 +1,43 @@
+using Android.Content;
+
+namespace MeriNamaz.Notifications;
+
+/// <summary>
+/// The app's two notification channels (NTF-6, decision 13). A channel is a category of
+/// notification that the person owns in system Settings (Apps → میری نماز → Notifications): its
+/// own on/off switch and sound, like a per-category subscription the OS manages for us.
+/// <para>
+/// Creating a channel that already exists only updates its name and description, so this is safe
+/// at every process start (it also re-applies the Urdu names). The app can never change a channel's
+/// importance once created: the person's choice wins. So the importance below is final for every
+/// phone that has run this version; changing it would need a new channel id.
+/// </para>
+/// </summary>
+public static class NotificationChannels
+{
+    /// <summary>"Prayer ending soon": default importance, with the phone's default notification sound and no pop-up.</summary>
+    public const string PrayerEnding = "prayer_ending";
+
+    /// <summary>Gentle reminders: low importance, silent.</summary>
+    public const string GentleReminders = "gentle_reminders";
+
+    /// <summary>Creates or updates both channels. Notification channels exist from Android 8 (API 26), our minSdk.</summary>
+    public static void Ensure(Context context)
+    {
+        var manager = (NotificationManager)context.GetSystemService(Context.NotificationService)!;
+
+        var ending = new NotificationChannel(PrayerEnding, context.GetString(Resource.String.channel_ending_name), NotificationImportance.Default)
+        {
+            Description = context.GetString(Resource.String.channel_ending_description),
+        };
+
+        var gentle = new NotificationChannel(GentleReminders, context.GetString(Resource.String.channel_gentle_name), NotificationImportance.Low)
+        {
+            Description = context.GetString(Resource.String.channel_gentle_description),
+        };
+        gentle.SetSound(null, null);
+        gentle.EnableVibration(false);
+
+        manager.CreateNotificationChannels([ending, gentle]);
+    }
+}
