@@ -71,4 +71,10 @@
     <string name="onboarding_gender_note">یہ بعد میں تبدیل نہیں ہو سکتا</string>
     <string name="onboarding_footer">نماز کے اوقات: اوکاڑہ · جامعہ علوم اسلامیہ کراچی</string>
     <string name="onboarding_start">شروع کریں</string>
+
+    <!-- Notification channels (NTF-6): shown in Settings → Apps → میری نماز → Notifications -->
+    <string name="channel_ending_name">نماز کا وقت ختم ہونے سے پہلے</string>
+    <string name="channel_ending_description">جب کسی نماز کا وقت ختم ہونے میں 20 منٹ رہ جائیں اور وہ ابھی درج نہ ہو۔</string>
+    <string name="channel_gentle_name">یاد دہانیاں</string>
+    <string name="channel_gentle_description">آپ کے ریکارڈ کو دیکھ کر کبھی کبھار ایک یاد دہانی، دن میں ایک سے زیادہ نہیں۔</string>
 </resources>
