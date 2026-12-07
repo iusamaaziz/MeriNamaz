@@ -1,13 +1,80 @@
+using Android.Content;
+using Android.Widget;
+using MeriNamaz.Core;
+
 namespace MeriNamaz;
 
-[Activity(Label = "@string/app_name", MainLauncher = true)]
+/// <summary>
+/// Today, the screen people use every day, and the app's entry point. With no profile it hands
+/// over to onboarding; otherwise it draws <see cref="IDayService.GetToday"/>.
+/// <para>
+/// The activity keeps no state of its own: everything comes from the day service, which lives
+/// in <see cref="MainApplication"/> for the whole process. So when Android recreates the
+/// activity (rotation, coming back from another app), it just draws again from the service.
+/// </para>
+/// <para>
+/// The fixed <c>Name</c> keeps the component name stable (.NET otherwise generates a hashed
+/// <c>crc64…</c> Java name), so launcher icons and widget taps (WID-3) keep working after a refactor.
+/// </para>
+/// </summary>
+[Activity(Name = "com.usamaaziz.merinamaz.MainActivity", Label = "@string/app_name", MainLauncher = true)]
 public class MainActivity : AppActivity
 {
+    private static IDayService Days => MainApplication.DayService;
+
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
+        if (RouteToOnboardingIfNeeded())
+            return;
 
-        // Set our view from the "main" layout resource
-        SetContentView(Resource.Layout.activity_main);
+        SetContentView(Resource.Layout.activity_today);
+    }
+
+    protected override void OnResume()
+    {
+        base.OnResume();
+        if (RouteToOnboardingIfNeeded())
+            return;
+
+        // Like subscribing to an event while a page is visible: changes made elsewhere (a widget,
+        // the debug switch) redraw the screen at once.
+        Days.Changed += OnDaysChanged;
+        Render();
+    }
+
+    protected override void OnPause()
+    {
+        Days.Changed -= OnDaysChanged;
+        base.OnPause();
+    }
+
+    private void OnDaysChanged(object? sender, EventArgs e) => RunOnUiThread(() =>
+    {
+        if (!IsFinishing && !RouteToOnboardingIfNeeded())
+            Render();
+    });
+
+    private void Render()
+    {
+        var day = Days.GetToday();
+
+        FindViewById<TextView>(Resource.Id.greeting)!.Text = GetString(Resource.String.greeting, new Java.Lang.String(day.Name ?? ""));
+        FindViewById<TextView>(Resource.Id.day_date)!.Text =
+            day.IsToday ? GetString(Resource.String.today_date, new Java.Lang.String(day.DateText)) : day.DateText;
+    }
+
+    /// <summary>
+    /// Opens onboarding as a fresh task (so Back can't return here) and closes Today, when there
+    /// is no profile yet. Returns true if it did.
+    /// </summary>
+    private bool RouteToOnboardingIfNeeded()
+    {
+        if (Days.GetProfile() is not null)
+            return false;
+
+        StartActivity(new Intent(this, typeof(OnboardingActivity)).AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTask));
+        Finish();
+        return true;
     }
 }
