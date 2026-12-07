@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings' "notifications not allowed" row: the qaza amber (NTF-1 artboard 3). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/status_qaza_row_fill" />
+    <stroke android:width="@dimen/border" android:color="@color/status_qaza_row_border" />
+    <corners android:radius="@dimen/corner_row" />
+</shape>

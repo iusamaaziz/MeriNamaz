@@ -44,7 +44,8 @@ public static class NotificationPermission
     /// </summary>
     public static bool CanAsk(Activity activity)
     {
-        if (!IsRuntime)
+        // Below 13, or already granted (notifications then switched off in system Settings): no dialog can help.
+        if (!IsRuntime || activity.CheckSelfPermission(Name) == Permission.Granted)
             return false;
         var asked = activity.GetSharedPreferences(Prefs, FileCreationMode.Private)!.GetBoolean(AskedKey, false);
         return !asked || activity.ShouldShowRequestPermissionRationale(Name);

@@ -1,0 +1,83 @@
+using Android.Content.PM;
+using Android.Views;
+using Android.Widget;
+using MeriNamaz.Core.Notifications;
+using MeriNamaz.Notifications;
+
+namespace MeriNamaz;
+
+/// <summary>
+/// Settings (NTF-11, decision 15): the notification part of the phase-2 Settings screen, brought
+/// forward. Two switches, "ending soon" and gentle reminders, stored in SQLite (NTF-2); turning
+/// one off cancels what was booked. When the app may not post, a row offers "اجازت دیں": Android's
+/// dialog while it will still show, otherwise the app's page in system Settings (after two denials
+/// Android stops asking). The switches are greyed out until then.
+/// </summary>
+[Activity(Label = "@string/settings")]
+public class SettingsActivity : AppActivity
+{
+    private const int AskCode = 11;
+
+    private Switch _ending = null!, _gentle = null!;
+    private View _permissionRow = null!;
+    private bool _binding;
+
+    protected override void OnCreate(Bundle? savedInstanceState)
+    {
+        base.OnCreate(savedInstanceState);
+        SetContentView(Resource.Layout.activity_settings);
+
+        _ending = FindViewById<Switch>(Resource.Id.ending_switch)!;
+        _gentle = FindViewById<Switch>(Resource.Id.gentle_switch)!;
+        _permissionRow = FindViewById(Resource.Id.permission_row)!;
+
+        FindViewById(Resource.Id.back_button)!.Click += (_, _) => Finish();
+        FindViewById(Resource.Id.ending_row)!.Click += (_, _) => { if (_ending.Enabled) _ending.Toggle(); };
+        FindViewById(Resource.Id.gentle_row)!.Click += (_, _) => { if (_gentle.Enabled) _gentle.Toggle(); };
+        _ending.CheckedChange += (_, _) => Save();
+        _gentle.CheckedChange += (_, _) => Save();
+        FindViewById(Resource.Id.allow_button)!.Click += (_, _) => Allow();
+    }
+
+    protected override void OnResume()
+    {
+        base.OnResume();
+        Bind(); // the permission may have changed in system Settings meanwhile
+    }
+
+    public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Permission[] grantResults)
+    {
+        base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != AskCode) return;
+        Bind();
+        NotificationScheduler.Sync(this, "permission answered");
+    }
+
+    private void Bind()
+    {
+        var settings = MainApplication.NotificationStore.GetNotificationSettings();
+        var canPost = NotificationPermission.CanPost(this);
+        _binding = true;
+        _ending.Checked = settings.EndingSoon;
+        _gentle.Checked = settings.GentleReminders;
+        _binding = false;
+        _ending.Enabled = _gentle.Enabled = canPost;
+        FindViewById(Resource.Id.ending_row)!.Alpha = FindViewById(Resource.Id.gentle_row)!.Alpha = canPost ? 1f : 0.5f;
+        _permissionRow.Visibility = canPost ? ViewStates.Gone : ViewStates.Visible;
+    }
+
+    private void Save()
+    {
+        if (_binding) return;
+        MainApplication.NotificationStore.SaveNotificationSettings(new NotificationSettings(_ending.Checked, _gentle.Checked));
+        NotificationScheduler.Sync(this, "settings changed"); // books or cancels, and removes what is now off
+    }
+
+    private void Allow()
+    {
+        if (NotificationPermission.CanAsk(this))
+            NotificationPermission.Request(this, AskCode);
+        else
+            NotificationPermission.OpenSystemPage(this); // Bind runs again in OnResume on return
+    }
+}
