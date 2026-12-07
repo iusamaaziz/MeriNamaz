@@ -28,7 +28,7 @@ An Android app where each family member tracks their own five daily fard prayers
 Onboarding (name and gender, which can't be changed later), Today (one-tap record, automatic colours, undo, late-prayer question), Past days (view only), all five widgets, and the prayer-time engine for Okara (Karachi method 18°/18°, Standard Asr, Isha ending at Islamic midnight).
 
 ### Phase 2
-- Settings screen (edit name). Hide the header settings button in v1.
+- Settings screen (edit name). The header settings button opens Settings since M10 (NTF-11), which has only the notification switches until then.
 - The flow for marking a day as excused (عذر). In v1, still ask for gender and keep excused days in the data model and rendering, so phase 2 only adds UI.
 
 - The notification part of the Settings screen (two switches) comes forward into M10 (NTF-11, decided 7 Dec); editing the name stays here.

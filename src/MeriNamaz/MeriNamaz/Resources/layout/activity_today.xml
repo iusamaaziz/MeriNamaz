@@ -48,7 +48,7 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- Phase 2 (settings screen): hidden in v1. -->
+            <!-- Opens Settings (NTF-11: the notification switches; name editing is phase 2). -->
             <ImageButton
                 android:id="@+id/settings_button"
                 android:layout_width="@dimen/touch_target"
@@ -56,8 +56,7 @@
                 android:background="@drawable/bg_icon_button"
                 android:contentDescription="@string/settings"
                 android:src="@drawable/ic_settings"
-                android:tint="@color/ink"
-                android:visibility="gone" />
+                android:tint="@color/ink" />
         </LinearLayout>
 
         <!-- Day bar: previous day on the right (start), the date, next day on the left (end). -->

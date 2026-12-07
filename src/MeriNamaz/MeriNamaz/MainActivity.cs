@@ -37,6 +37,9 @@ public class MainActivity : AppActivity
         // "ہٹائیں" removes the excused mark from today (the service allows it only for a woman's profile).
         FindViewById(Resource.Id.excused_remove)!.Click += (_, _) => Days.SetExcused(false);
 
+        // Settings (NTF-11): the notification switches.
+        FindViewById(Resource.Id.settings_button)!.Click += (_, _) => StartActivity(new Intent(this, typeof(SettingsActivity)));
+
         // Day navigation (PAST-1): arrows and a horizontal swipe anywhere on the screen.
         FindViewById(Resource.Id.previous_day)!.Click += (_, _) => GoToDay(-1);
         FindViewById(Resource.Id.next_day)!.Click += (_, _) => GoToDay(+1);

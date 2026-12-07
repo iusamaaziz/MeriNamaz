@@ -90,7 +90,7 @@ Tick a box when its acceptance checks pass.
 - [ ] REL-4 Install and update guide for family phones (S)
 
 ### M10 · Local notifications (planned 7 Dec 2026; decisions 8–16 made by Usama 7 Dec)
-- [~] NTF-1 Settle the open decisions, the Urdu copy and the artboards (S) — decisions 8–16 made 7 Dec; artboards in `Notifications.dc.html` (7 Dec); left: Usama approves them and checks the five Quran/hadith lines (shipped behind a flag until then)
+- [~] NTF-1 Settle the open decisions, the Urdu copy and the artboards (S) — decisions 8–16 made 7 Dec; artboards in `Notifications.dc.html`, approved by Usama 7 Dec ("look good"); left: Usama checks the five Quran/hadith lines (they ship off until then)
 - [x] NTF-2 Notification settings and sent log: types, store, schema v2 (M)
 - [x] NTF-3 "Prayer ending soon" planner (M)
 - [x] NTF-4 Gentle reminder rules engine (L)
@@ -100,7 +100,7 @@ Tick a box when its acceptance checks pass.
 - [x] NTF-8 Notification scheduler and debug hooks (M)
 - [x] NTF-9 Post the "ending soon" notification: tap and "نماز ادا کی" action (M)
 - [x] NTF-10 Gentle reminders end to end on the emulator (M)
-- [ ] NTF-11 Settings screen with the two notification switches (M)
+- [x] NTF-11 Settings screen with the two notification switches (M)
 - [ ] NTF-12 Samsung check and notification release (S)
 
 **Total: 69 tasks in 11 milestones.** DATA-5 was folded into UI-3 and WIRE-3.

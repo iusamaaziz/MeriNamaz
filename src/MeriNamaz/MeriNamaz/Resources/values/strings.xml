@@ -87,4 +87,10 @@
     <string name="notify_allow">اجازت دیں</string>
     <string name="notify_not_now">ابھی نہیں</string>
     <string name="notify_ok">ٹھیک ہے</string>
+
+    <!-- Settings (NTF-11). The switch rows reuse the channel names and descriptions. -->
+    <string name="back">واپس</string>
+    <string name="settings_notifications">اطلاعات</string>
+    <string name="settings_blocked">اطلاعات کی اجازت نہیں</string>
+    <string name="settings_quiet_note">رات 10 سے صبح 7 بجے تک کوئی یاد دہانی نہیں آتی۔ سب کچھ اسی فون پر رہتا ہے۔</string>
 </resources>

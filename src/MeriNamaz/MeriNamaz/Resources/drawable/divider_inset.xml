@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line between the two switch rows on Settings, inset from the card's edges. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="@dimen/field_padding_horizontal" android:insetRight="@dimen/field_padding_horizontal">
+    <shape android:shape="rectangle">
+        <solid android:color="@color/card_border" />
+        <size android:height="@dimen/border" />
+    </shape>
+</inset>
