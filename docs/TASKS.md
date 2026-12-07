@@ -63,7 +63,7 @@ Tick a box when its acceptance checks pass.
 - [x] CORE-1 Decide: existing C# Adhan port or own port (S)
 - [x] CORE-3 Okara reference timetable fixtures (S)
 - [x] CORE-4 Daily prayer-time calculation (Karachi 18°/18°, Standard Asr) (L)
-- [ ] CORE-5 Islamic midnight and the Fajr-to-Fajr prayer day (M)
+- [x] CORE-5 Islamic midnight and the Fajr-to-Fajr prayer day (M)
 - [ ] CORE-6 Prayer windows, makrooh periods and the gap (M)
 - [ ] CORE-7 "Moment" resolver: what is happening now (M)
 - [ ] CORE-8 Prayer status evaluation (S)
@@ -391,6 +391,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-4
 - **Scope:** Islamic midnight = sunset + (next day's Fajr − sunset) / 2. `PrayerDay` = Fajr(date) up to Fajr(date+1), identified by `date`. `PrayerDay.For(DateTimeOffset now)`.
 - **Test:** 00:30 and 1 min before Fajr belong to the previous date's day; exactly at Fajr belongs to the new day; midnight value checked by hand for two fixture dates; 31 Dec → 1 Jan and 28 Feb → 1 Mar rollovers.
+- **Result (7 Dec):** `Engine/PrayerDay.cs`: `PrayerDay(Date, Times, NextFajr, IslamicMidnight)` with `Start`/`End`/`Contains` (half-open, Fajr to next Fajr), `PrayerDay.For(DateOnly)` and `PrayerDay.For(DateTimeOffset)` (before that date's Fajr → the previous date). Islamic midnight = sunset + half the night to the next Fajr, rounded to the nearest minute with half a minute rounding up (Adhan's "middle of the night"). Tests: 00:30 and one tick before Fajr belong to the previous date, Fajr itself to the new one; 28 Nov (23:11:30 → 23:12) and 21 Jun (23:19) worked by hand; all 17 fixture days within a minute of AlAdhan's midnight; 31 Dec → 1 Jan, 28 Feb → 1 Mar and the 2028 leap day; consecutive days of 2027 tile with no gap.
 
 ### CORE-6 · Prayer windows, makrooh periods and the gap
 - **Depends on:** CORE-5
