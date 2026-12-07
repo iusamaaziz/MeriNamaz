@@ -51,5 +51,4 @@ Shown under the body as a second line, in plain Urdu meaning (مفہوم), not a
 | Onboarding step title | یاد دہانیاں |
 | Onboarding step body | جب کسی نماز کا وقت ختم ہونے میں 20 منٹ رہ جائیں اور وہ درج نہ ہو، تو ایپ آپ کو بتا دے گی۔ کبھی کبھار ایک اور یاد دہانی بھی آ سکتی ہے۔ سب کچھ اسی فون پر رہتا ہے۔ |
 | Buttons | اجازت دیں · ابھی نہیں (below Android 13: ٹھیک ہے) |
-| Today card (phones already on v1) | یاد دہانیاں چالو کریں — نماز کا وقت ختم ہونے سے پہلے اطلاع پائیں۔ · Buttons: چالو کریں · نہیں |
 | Settings row when blocked | اطلاعات کی اجازت نہیں · Button: اجازت دیں |
