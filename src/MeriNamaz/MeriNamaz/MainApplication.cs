@@ -52,9 +52,11 @@ public class MainApplication : Application
         DatabasePath = Path.Combine(FilesDir!.AbsolutePath, DatabaseFileName);
         _store = new Lazy<SqlitePrayerStore>(() => new SqlitePrayerStore(DatabasePath));
 
-        // A force-stop or a crash cancels the app's alarms; any process start books the widget
-        // refresh again (it does nothing when no widget is placed).
-        Widgets.WidgetScheduler.ScheduleNext(this, "process start");
+        // A force-stop, a crash or a data wipe cancels the app's alarms and the widgets' tap
+        // targets, and a new process may have a different state (no profile after a wipe): any
+        // process start redraws every placed widget and books the refresh again (it does
+        // nothing when no widget is placed).
+        Widgets.WidgetScheduler.RefreshAll(this, "process start");
 
         // Anything the user or a debug scenario changes redraws every placed widget at once (WID-4).
         DayService.Changed += (_, _) => Widgets.WidgetScheduler.RefreshAll(this, "day changed");

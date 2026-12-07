@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Compact C, the mini dots, 4x1 (WID-7). minHeight 40dp is one cell in the pre-Android 12
-     formula; targetCell* is what Android 12+ launchers use. WID-9 adds the preview. -->
+     formula; targetCell* is what Android 12+ launchers use.
+     Smaller sizes are allowed: the drawing scales to fit. The preview image is drawn by
+     WidgetDebugActivity (Debug) from the real widget, so it shows Nastaliq. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="250dp"
     android:minHeight="40dp"
@@ -9,4 +11,8 @@
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="0"
+    android:minResizeWidth="180dp"
+    android:minResizeHeight="40dp"
+    android:description="@string/widget_dots_description"
+    android:previewImage="@drawable/widget_preview_dots"
     android:initialLayout="@layout/widget_bitmap" />
