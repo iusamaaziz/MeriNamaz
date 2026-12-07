@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>عذر کا دن — میری نماز</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EDEB}
+.n{font-family:Inter,system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
+button{font:inherit;cursor:pointer}
+a{color:#0F6B5C}a:hover{color:#0B5246}
+</style>
+</helmet>
+<div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;overflow:hidden;background:#F3F5F4;font-family:'Noto Nastaliq Urdu',serif;color:#16211E;padding:20px 18px;display:flex;flex-direction:column;gap:14px">
+
+<header style="display:flex;align-items:center;justify-content:space-between">
+<div style="display:flex;flex-direction:column">
+<span style="font-size:13px;line-height:1.9;color:#5B6763">السلام علیکم، عائشہ</span>
+<span style="font-size:22px;font-weight:700;line-height:1.8">میری نماز</span>
+</div>
+<button aria-label="ترتیبات" style="width:44px;height:44px;border-radius:22px;border:1px solid #DDE3E1;background:#FFFFFF;display:flex;align-items:center;justify-content:center;color:#16211E;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg></button>
+</header>
+
+<nav aria-label="دن" style="display:flex;align-items:center;justify-content:space-between;background:#FFFFFF;border:1px solid #DDE3E1;border-radius:14px;padding:2px 4px">
+<a href="PastDay.dc.html" aria-label="پچھلا دن" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#16211E"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+<span style="font-size:15px;line-height:2">ہفتہ، <span class="n">28</span> نومبر · آج</span>
+<span aria-hidden="true" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#C9D0CE"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"></path></svg></span>
+</nav>
+
+<section aria-label="موجودہ نماز" style="background:#0E4F45;border-radius:24px;padding:14px 18px 10px;color:#FFFFFF;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+<div style="display:flex;flex-direction:column">
+<span style="font-size:12px;line-height:1.9;color:#CFE6DF">موجودہ وقت</span>
+<span style="font-size:28px;font-weight:700;line-height:1.7">عصر</span>
+<span class="n" style="font-size:13px;color:#CFE6DF">2:45 – 5:03</span>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-end">
+<span style="font-size:12px;line-height:1.9;color:#CFE6DF">ختم ہونے میں</span>
+<span style="font-size:20px;font-weight:700;line-height:1.9"><span class="n">1</span> گھنٹہ <span class="n">12</span> منٹ</span>
+</div>
+</div>
+<div style="position:relative">
+<div style="position:absolute;top:22px;right:26px;left:26px;height:4px;border-radius:2px;background:rgba(255,255,255,.2)"></div>
+<div style="position:relative;display:flex;justify-content:space-between">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div style="width:52px;display:flex;flex-direction:column;align-items:center">
+<div style="height:48px;display:flex;align-items:center;justify-content:center">
+<div style="width:36px;height:36px;box-sizing:border-box;border-radius:50%;background:#8A9692;border:2px solid #0E4F45"></div>
+</div>
+<span style="font-size:12px;line-height:1.9;color:#B8CBC5">{{r.name}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:58px;box-sizing:border-box;padding:2px 14px;border-radius:16px;background:#EEF0EF;border:1px solid #DCE0DE">
+<div style="display:flex;align-items:center;gap:10px">
+<span aria-hidden="true" style="width:10px;height:10px;border-radius:5px;flex:none;background:#9AA3A0"></span>
+<div style="display:flex;flex-direction:column">
+<span style="font-size:17px;font-weight:600;line-height:1.8;color:#46524E">{{r.name}}</span>
+<span class="n" style="font-size:12px;color:#5B6763">{{r.range}}</span>
+</div>
+</div>
+<span style="font-size:12px;line-height:2;padding:0 10px;border-radius:12px;background:#E0E4E2;color:#4E5A56">عذر</span>
+</div>
+</sc-for>
+</div>
+
+<div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px">
+<span style="font-size:13px;line-height:2.1;color:#5B6763">آج کا دن عذر کے طور پر نشان زد ہے</span>
+<button style="height:44px;padding:0 12px;border-radius:22px;border:1px solid #C9D0CE;background:#FFFFFF;color:#16211E;font-size:13px;line-height:2">ہٹائیں</button>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      rows: [
+        { name: 'فجر', range: '5:22 – 6:46' },
+        { name: 'ظہر', range: '11:58 – 2:45' },
+        { name: 'عصر', range: '2:45 – 5:03' },
+        { name: 'مغرب', range: '5:03 – 6:25' },
+        { name: 'عشاء', range: '6:25 – 11:13' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

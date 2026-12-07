@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ویجیٹ — میری نماز</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EDEB}
+.n{font-family:Inter,system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
+a{color:#0F6B5C}a:hover{color:#0B5246}
+</style>
+</helmet>
+<div style="width:880px;height:640px;box-sizing:border-box;background:#DDE4E1;padding:26px 40px;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:40px;align-content:center;font-family:'Noto Nastaliq Urdu',serif">
+<sc-for list="{{widgets}}" as="w" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:10px">
+<span dir="ltr" lang="en" style="font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:600;color:#33403C">{{w.caption}}</span>
+<a href="Main.dc.html" dir="rtl" aria-label="میری نماز کھولیں" style="height:200px;box-sizing:border-box;border-radius:28px;background:#0E4F45;padding:12px 18px 8px;color:#FFFFFF;display:flex;flex-direction:column;gap:6px;text-decoration:none">
+<div style="display:flex;justify-content:space-between;align-items:flex-start">
+<div style="display:flex;flex-direction:column">
+<span style="font-size:12px;line-height:1.9;color:#CFE6DF">{{w.label}}</span>
+<div style="display:flex;align-items:center;gap:8px">
+<span style="font-size:24px;font-weight:700;line-height:1.6">{{w.title}}</span>
+<sc-if value="{{w.badge}}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;line-height:2;padding:0 10px;border-radius:12px;background:#F2C230;color:#3A2E00">مکروہ وقت</span></sc-if>
+</div>
+<span class="n" style="font-size:13px;color:#CFE6DF">{{w.range}}</span>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-end">
+<span style="font-size:12px;line-height:1.9;color:#CFE6DF">{{w.left}}</span>
+<span style="font-size:19px;font-weight:700;line-height:1.9"><sc-if value="{{w.hasA}}" hint-placeholder-val="{{ true }}"><span class="n">{{w.a}}</span> {{w.ua}} </sc-if><span class="n">{{w.b}}</span> {{w.ub}}</span>
+</div>
+</div>
+<div style="position:relative">
+<div style="position:absolute;top:22px;right:26px;left:26px;height:4px;border-radius:2px;background:rgba(255,255,255,.2)"></div>
+<div style="{{w.fillStyle}}"></div>
+<div style="position:relative;display:flex;justify-content:space-between">
+<sc-for list="{{w.nodes}}" as="r" hint-placeholder-count="5">
+<div style="width:52px;display:flex;flex-direction:column;align-items:center">
+<div style="height:48px;display:flex;align-items:center;justify-content:center">
+<div style="{{r.nodeStyle}}">
+<sc-if value="{{r.isOnTime}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></sc-if>
+<sc-if value="{{r.isMissed}}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"></path></svg></sc-if>
+<sc-if value="{{r.isCurrent}}" hint-placeholder-val="{{ false }}"><span style="width:12px;height:12px;border-radius:6px;background:#0F6B5C"></span></sc-if>
+</div>
+</div>
+<span style="{{r.labelStyle}}">{{r.name}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</a>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const names = ['فجر', 'ظہر', 'عصر', 'مغرب', 'عشاء'];
+    const C = { ontime: '#2E9E6A', missed: '#E0625C' };
+    const base = 'box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;';
+    const nodes = (sts) => sts.map((st, i) => {
+      let s = base + 'width:36px;height:36px;background:#0E4F45;border:2px solid rgba(255,255,255,.45)';
+      if (st === 'ontime' || st === 'missed') s = base + 'width:36px;height:36px;border:2px solid #0E4F45;background:' + C[st];
+      if (st === 'current') s = base + 'width:44px;height:44px;background:#FFFFFF;border:3px solid #7FD8B8;box-shadow:0 0 0 5px rgba(255,255,255,.18)';
+      if (st === 'grey') s = base + 'width:36px;height:36px;border:2px solid #0E4F45;background:#8A9692';
+      return {
+        name: names[i], nodeStyle: s,
+        isOnTime: st === 'ontime', isMissed: st === 'missed', isCurrent: st === 'current',
+        labelStyle: 'font-size:12px;line-height:1.9;color:' + (st === 'grey' ? '#B8CBC5' : '#E6F2EE')
+      };
+    });
+    const fill = (f) => 'position:absolute;top:22px;right:26px;height:4px;border-radius:2px;background:#FFFFFF;width:calc((100% - 52px) * ' + f + ')';
+    const day = ['ontime', 'missed', 'current', 'upcoming', 'upcoming'];
+    return {
+      widgets: [
+        { caption: 'Inside a prayer window: Asr', label: 'موجودہ نماز', title: 'عصر', badge: false, range: '2:45 – 5:03', left: 'ختم ہونے میں', hasA: true, a: '1', ua: 'گھنٹہ', b: '12', ub: 'منٹ', fillStyle: fill(0.5), nodes: nodes(day) },
+        { caption: 'Makrooh: last 15 min of Asr (still counts as Asr)', label: 'موجودہ نماز', title: 'عصر', badge: true, range: '2:45 – 5:03', left: 'ختم ہونے میں', hasA: false, a: '', ua: '', b: '9', ub: 'منٹ', fillStyle: fill(0.5), nodes: nodes(day) },
+        { caption: 'Gap after sunrise: counts down to Zuhr', label: 'اگلی نماز', title: 'ظہر', badge: false, range: '11:58 – 2:45', left: 'شروع ہونے میں', hasA: true, a: '3', ua: 'گھنٹے', b: '20', ub: 'منٹ', fillStyle: fill(0), nodes: nodes(['ontime', 'upcoming', 'upcoming', 'upcoming', 'upcoming']) },
+        { caption: 'Excused day: plain grey, no label', label: 'موجودہ وقت', title: 'عصر', badge: false, range: '2:45 – 5:03', left: 'ختم ہونے میں', hasA: true, a: '1', ua: 'گھنٹہ', b: '12', ub: 'منٹ', fillStyle: fill(0), nodes: nodes(['grey', 'grey', 'grey', 'grey', 'grey']) }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

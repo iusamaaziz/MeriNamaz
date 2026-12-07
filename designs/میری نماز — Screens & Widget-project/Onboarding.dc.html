@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>خوش آمدید — میری نماز</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EDEB}
+.n{font-family:Inter,system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:#0F6B5C}a:hover{color:#0B5246}
+</style>
+</helmet>
+<div dir="rtl" style="width:390px;height:844px;box-sizing:border-box;background:#F3F5F4;font-family:'Noto Nastaliq Urdu',serif;color:#16211E;padding:72px 24px 32px;display:flex;flex-direction:column;gap:28px">
+
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+<div style="width:88px;height:88px;border-radius:28px;background:#0E4F45;display:flex;align-items:center;justify-content:center">
+<svg width="56" height="24" viewBox="0 0 56 24" fill="none" aria-hidden="true"><path d="M6 12H50" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"></path><path d="M28 12H50" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"></path><circle cx="50" cy="12" r="5" fill="#2E9E6A" stroke="#0E4F45" stroke-width="2"></circle><circle cx="39" cy="12" r="5" fill="#2E9E6A" stroke="#0E4F45" stroke-width="2"></circle><circle cx="28" cy="12" r="6" fill="#FFFFFF" stroke="#7FD8B8" stroke-width="2.5"></circle><circle cx="17" cy="12" r="5" fill="#0E4F45" stroke="rgba(255,255,255,.5)" stroke-width="2"></circle><circle cx="6" cy="12" r="5" fill="#0E4F45" stroke="rgba(255,255,255,.5)" stroke-width="2"></circle></svg>
+</div>
+<h1 style="margin:12px 0 0;font-size:28px;font-weight:700;line-height:1.8">خوش آمدید</h1>
+<p style="margin:0;font-size:15px;line-height:2.1;color:#5B6763;text-align:center">شروع کرنے کے لیے صرف دو باتیں بتائیں</p>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="name" style="font-size:15px;font-weight:600;line-height:2">آپ کا نام</label>
+<input id="name" type="text" placeholder="نام لکھیں" value="{{name}}" onChange="{{typeName}}" style="height:56px;box-sizing:border-box;padding:0 16px;border-radius:14px;border:1px solid #C9D0CE;background:#FFFFFF;color:#16211E;font-size:17px;font-family:'Noto Nastaliq Urdu',serif;direction:rtl">
+</div>
+
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px">
+<legend style="padding:0;font-size:15px;font-weight:600;line-height:2;margin-bottom:8px">جنس</legend>
+<div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px">
+<button type="button" onClick="{{pickMale}}" aria-pressed="{{maleOn}}" style="{{maleStyle}}">مرد</button>
+<button type="button" onClick="{{pickFemale}}" aria-pressed="{{femaleOn}}" style="{{femaleStyle}}">عورت</button>
+</div>
+<p style="margin:4px 0 0;font-size:12px;line-height:2;color:#5B6763">یہ بعد میں تبدیل نہیں ہو سکتا</p>
+</fieldset>
+
+<div style="flex-grow:1"></div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<p style="margin:0;font-size:12px;line-height:2;color:#5B6763;text-align:center">نماز کے اوقات: اوکاڑہ · جامعہ علوم اسلامیہ کراچی</p>
+<a href="Main.dc.html" style="height:56px;border-radius:16px;background:#0F6B5C;color:#FFFFFF;font-size:17px;font-weight:600;line-height:2;display:flex;align-items:center;justify-content:center;text-decoration:none">شروع کریں</a>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { name: '', gender: 'male' };
+  }
+  renderVals() {
+    const on = 'height:56px;border-radius:14px;border:2px solid #0F6B5C;background:#E3F1ED;color:#0F6B5C;font-size:17px;font-weight:600;line-height:2;font-family:inherit';
+    const off = 'height:56px;border-radius:14px;border:1px solid #C9D0CE;background:#FFFFFF;color:#16211E;font-size:17px;line-height:2;font-family:inherit';
+    const g = this.state.gender;
+    return {
+      name: this.state.name,
+      typeName: (e) => this.setState({ name: e.target.value }),
+      maleOn: g === 'male' ? 'true' : 'false',
+      femaleOn: g === 'female' ? 'true' : 'false',
+      maleStyle: g === 'male' ? on : off,
+      femaleStyle: g === 'female' ? on : off,
+      pickMale: () => this.setState({ gender: 'male' }),
+      pickFemale: () => this.setState({ gender: 'female' })
+    };
+  }
+}
+</script>
+</body>
+</html>

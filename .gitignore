@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+
+# .NET / Android build output
+bin/
+obj/
+*.user
+*.apk
+*.aab
+
+# Rider (per-user state; shared project settings stay tracked)
+.idea/**/workspace.xml
+.idea/**/shelf/
+.idea/**/contentModel.xml
+.idea/**/modules.xml
+.idea/**/projectSettingsUpdater.xml
+.idea/**/*.iml
+.idea/**/dataSources/
+.idea/**/dataSources.local.xml
+_ReSharper.Caches/
+riderModule.iml
+
+# Claude Code per-user settings
+.claude/settings.local.json
+
+# Design export archive (the extracted folder is tracked instead)
+designs/*.zip

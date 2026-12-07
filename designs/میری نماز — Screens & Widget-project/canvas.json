@@ -1,0 +1,85 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today — tap to record",
+      "is_interactive": true
+    },
+    {
+      "file": "Onboarding.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Onboarding",
+      "is_interactive": true
+    },
+    {
+      "file": "PastDay.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Past day — view only"
+    },
+    {
+      "file": "ExcusedDay.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Excused day (women)"
+    },
+    {
+      "file": "Widget.dc.html",
+      "x": 0,
+      "y": 1258,
+      "w": 880,
+      "h": 640,
+      "title": "Home-screen widget states"
+    },
+    {
+      "file": "WidgetCompact.dc.html",
+      "x": 960,
+      "y": 1258,
+      "w": 880,
+      "h": 440,
+      "title": "Compact widget options"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "screens",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 1800,
+      "text": "App screens",
+      "kind": "title1"
+    },
+    {
+      "id": "widget",
+      "x": 0,
+      "y": 964,
+      "w": 240,
+      "maxW": 880,
+      "text": "Widget",
+      "kind": "title1"
+    },
+    {
+      "id": "sample",
+      "x": 1880,
+      "y": 0,
+      "w": 320,
+      "text": "Times shown are samples for Okara on 28 Nov. The app calculates real times (Karachi method, Standard Asr). Status colours: green on time, yellow qaza, soft red missed, grey excused.",
+      "fill": "teal"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

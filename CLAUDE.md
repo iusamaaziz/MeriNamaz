@@ -1,0 +1,72 @@
+# میری نماز (Meri Namaz)
+
+An Android app where each family member tracks their own five daily fard prayers, with a home-screen widget that shows the current prayer window, a minute countdown and the day's progress as five checkpoints. It's for one person per phone, Okara (Pakistan) only, and is installed as an APK directly (not through the Play Store). Data never leaves the phone.
+
+## Where things are
+
+- `docs/میری نماز (Meri Namaz) — Product Requirements (v1).md`: the PRD. It is the source of truth for prayer-time rules, statuses, recording rules and widget behaviour.
+- `docs/میری نماز — Design Spec (v1).md`: colours, type, shapes and per-screen layout.
+- `designs/میری نماز — Screens & Widget-project/*.dc.html`: HTML artboards (Onboarding, Main = Today, PastDay, ExcusedDay, Widget, WidgetCompact). To view them, run `python3 -m http.server` in that folder.
+- `src/MeriNamaz/`: Rider solution (`MeriNamaz.sln`). It is currently the bare `dotnet new android` template.
+
+## Decisions (these override the PRD where they differ)
+
+- **Stack:** .NET for Android (`net10.0-android`, C#). Not MAUI, and not Kotlin, Compose or Glance. Everything is built and debugged in JetBrains Rider; don't suggest Android Studio.
+- **UI:** native Android views (XML layouts plus C#), with RTL throughout (`supportsRtl`, `layoutDirection="rtl"`).
+- **Widgets:** `AppWidgetProvider` with `RemoteViews`, and Nastaliq loaded from `res/font`. Ship **all five** layouts as separate widgets: main 4×2, compact A (segmented bar, 4×2), B (name pills, 4×2), C (mini dots, 4×1) and D (square ring, 2×2). D's ring arcs are drawn to a bitmap.
+- **minSdk 26** (Android 8.0). This is required for custom fonts in `RemoteViews`.
+- **Makrooh:** one makrooh widget state ("مکروہ وقت" plus the minutes until it ends) is reused for sunrise, zawal and the last 15 minutes of Asr. During the end-of-Asr period, Asr keeps its normal state and adds the amber badge.
+- **Islamic midnight to Fajr:** the widget and Today keep showing **Isha** and the previous prayer day's date. If Isha is unrecorded it shows red and can still be recorded (the app asks "وقت پر پڑھی یا قضا؟"). Everything resets at Fajr.
+- **Countdown refresh:** a non-wakeup `AlarmManager` alarm every minute, plus alarms at each window boundary. Because the APK is sideloaded, use `USE_EXACT_ALARM`, which is granted at install with no prompt. When the screen is off, updates wait and catch up when it turns on.
+- **Privacy:** `android:allowBackup="false"`, no `INTERNET` permission, no analytics.
+
+### v1 scope
+Onboarding (name and gender, which can't be changed later), Today (one-tap record, automatic colours, undo, late-prayer question), Past days (view only), all five widgets, and the prayer-time engine for Okara (Karachi method 18°/18°, Standard Asr, Isha ending at Islamic midnight).
+
+### Phase 2
+- Settings screen (edit name). Hide the header settings button in v1.
+- The flow for marking a day as excused (عذر). In v1, still ask for gender and keep excused days in the data model and rendering, so phase 2 only adds UI.
+
+### Out of scope
+GPS or other cities, notifications or azan, Jumu'ah, sunnah or witr, stats or streaks, Hijri dates, backup, family sync.
+
+### Open questions
+- During Islamic midnight to Fajr, which countdown should show: "فجر شروع ہونے میں …" or none? The recommendation is the Fajr countdown, but the user hasn't confirmed it.
+
+## Planned solution structure
+
+- `MeriNamaz.Core` (`net10.0` class library, no Android references): prayer-time calculation, prayer-day logic (Fajr to Fajr), status and recording rules, and widget "moment" state (in window, makrooh, gap, after midnight). This is pure and deterministic; it takes the clock as input.
+- `MeriNamaz.Core.Tests` (xUnit): checks the engine against published Okara timetables and the edge cases (window boundaries, midnight to Fajr, makrooh periods, late recording until the next Fajr).
+- `MeriNamaz` (Android app): activities, widgets, alarms and the SQLite store (sqlite-net-pcl).
+
+For prayer times, evaluate existing C# ports of the open-source Adhan library. If none is maintained, port the needed parts of the algorithm into `MeriNamaz.Core`.
+
+## Build order
+
+1. **Project cleanup:**
+   - ApplicationId is `com.usamaaziz.Darzi` (copied from another project). Change it to `com.usamaaziz.merinamaz`.
+   - Set `SupportedOSPlatformVersion` to 26.
+   - Set `allowBackup="false"` and remove `INTERNET`.
+   - Set `app_name` to میری نماز.
+2. **Spike:** Nastaliq in a `RemoteViews` widget on the real phone, including the 84 px-tall 4×1 layout (C). Check that text isn't clipped.
+3. Core engine and its tests.
+4. Data model and storage.
+5. Today screen and the recording flow.
+6. Main widget, then compact widgets A–D.
+7. Onboarding and Past days.
+
+## Environment
+
+- macOS on Apple Silicon. Rider 2026.2 with JetBrains' Android plugin.
+- JDK: `/Library/Java/JavaVirtualMachines/microsoft-17.jdk/Contents/Home` (Microsoft OpenJDK 17).
+- Android SDK: `~/Library/Android/sdk` (platform 36, build-tools 36.0.0). `adb` is on the PATH.
+- **Emulator (default for on-device checks):** `scripts/emu.sh` runs a headless Android 16 (API 36, arm64, Google APIs) emulator, AVD `merinamaz_api36`, with the Samsung's screen (1080×2340 at 450 dpi), locale en-GB and time zone Asia/Karachi. Its adb serial is always `emulator-5560`. Commands: `setup` (once), `start` (boots with no window, about 30 s, and waits until installs work), `install [Debug|Release]`, `launch`, `screenshot <file.png>`, `adb <args>`, `stop`. Claude can use it without the phone.
+- **Samsung (only what the emulator can't prove):** the user's Samsung SM-S711B (Android 16, arm64, One UI), connected over wireless debugging. Use it for One UI's launcher and widget host, Samsung's battery and alarm behaviour (SPK-2, WID-1), and the final release check (REL-3). It can appear twice in `adb devices`, so use `adb -s <serial>`.
+- CLI build: `dotnet build src/MeriNamaz/MeriNamaz/MeriNamaz.csproj -f net10.0-android`.
+- Fonts to bundle (both SIL OFL): Noto Nastaliq Urdu for Urdu text and Inter for digits. Nastaliq needs a line height of about 1.8–2.1.
+
+## Working with the user
+
+- The user is a solution architect and .NET backend engineer. Explain Android-specific concepts (manifest, widgets, alarms, resources) in .NET terms where it helps.
+- Keep every workflow doable from Rider or the terminal.
+- Commit only when asked.

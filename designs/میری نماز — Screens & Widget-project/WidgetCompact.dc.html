@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>کمپیکٹ ویجیٹ — میری نماز</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9EDEB}
+.n{font-family:Inter,system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
+a{color:#0F6B5C}a:hover{color:#0B5246}
+</style>
+</helmet>
+<div style="width:880px;height:440px;box-sizing:border-box;background:#DDE4E1;padding:26px 40px;display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:40px;font-family:'Noto Nastaliq Urdu',serif">
+
+<div style="display:flex;flex-direction:column;gap:32px">
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<span dir="ltr" lang="en" style="font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:600;color:#33403C">A · Segmented bar · 4×2, 140 px tall</span>
+<a href="Main.dc.html" dir="rtl" aria-label="میری نماز کھولیں" style="height:140px;box-sizing:border-box;border-radius:24px;background:#0E4F45;padding:10px 16px 8px;color:#FFFFFF;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="display:flex;align-items:baseline;gap:8px">
+<span style="font-size:22px;font-weight:700;line-height:1.7">عصر</span>
+<span class="n" style="font-size:12px;color:#CFE6DF">2:45 – 5:03</span>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-end">
+<span style="font-size:11px;line-height:1.8;color:#CFE6DF">ختم ہونے میں</span>
+<span style="font-size:17px;font-weight:700;line-height:1.8"><span class="n">1</span> گھنٹہ <span class="n">12</span> منٹ</span>
+</div>
+</div>
+<div style="display:flex;gap:4px">
+<sc-for list="{{segs}}" as="s" hint-placeholder-count="5">
+<div style="flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:0">
+<div style="{{s.barStyle}}"></div>
+<span style="{{s.labelStyle}}">{{s.name}}</span>
+</div>
+</sc-for>
+</div>
+</a>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<span dir="ltr" lang="en" style="font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:600;color:#33403C">B · Name pills · 4×2, 128 px tall</span>
+<a href="Main.dc.html" dir="rtl" aria-label="میری نماز کھولیں" style="height:128px;box-sizing:border-box;border-radius:24px;background:#0E4F45;padding:10px 14px 12px;color:#FFFFFF;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px">
+<div style="display:flex;align-items:baseline;gap:8px">
+<span style="font-size:22px;font-weight:700;line-height:1.7">عصر</span>
+<span class="n" style="font-size:12px;color:#CFE6DF">2:45 – 5:03</span>
+</div>
+<span style="font-size:15px;font-weight:700;line-height:1.9"><span class="n">1</span> گھنٹہ <span class="n">12</span> منٹ باقی</span>
+</div>
+<div style="display:flex;gap:6px">
+<sc-for list="{{segs}}" as="s" hint-placeholder-count="5">
+<span style="{{s.pillStyle}}">{{s.name}}</span>
+</sc-for>
+</div>
+</a>
+</div>
+
+</div>
+
+<div style="display:flex;flex-direction:column;gap:32px">
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<span dir="ltr" lang="en" style="font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:600;color:#33403C">C · One row of mini dots · 4×1, 84 px tall</span>
+<a href="Main.dc.html" dir="rtl" aria-label="میری نماز کھولیں" style="height:84px;box-sizing:border-box;border-radius:24px;background:#0E4F45;padding:6px 18px;color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none">
+<div style="display:flex;flex-direction:column">
+<span style="font-size:20px;font-weight:700;line-height:1.6">عصر</span>
+<span class="n" style="font-size:11px;color:#CFE6DF">2:45 – 5:03</span>
+</div>
+<div style="position:relative;width:140px;height:20px;display:flex;align-items:center;justify-content:space-between">
+<div style="position:absolute;top:9px;right:6px;left:6px;height:2px;background:rgba(255,255,255,.25)"></div>
+<div style="position:absolute;top:9px;right:6px;width:64px;height:2px;background:#FFFFFF"></div>
+<sc-for list="{{segs}}" as="s" hint-placeholder-count="5">
+<span style="{{s.dotStyle}}"></span>
+</sc-for>
+</div>
+<div style="display:flex;flex-direction:column;align-items:flex-end">
+<span style="font-size:11px;line-height:1.8;color:#CFE6DF">ختم ہونے میں</span>
+<span style="font-size:15px;font-weight:700;line-height:1.8"><span class="n">1</span> گھنٹہ <span class="n">12</span> منٹ</span>
+</div>
+</a>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:10px">
+<span dir="ltr" lang="en" style="font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:600;color:#33403C">D · Square ring · 2×2, 170 px</span>
+<a href="Main.dc.html" dir="rtl" aria-label="میری نماز کھولیں" style="width:170px;height:170px;box-sizing:border-box;border-radius:28px;background:#0E4F45;color:#FFFFFF;position:relative;display:flex;align-items:center;justify-content:center;text-decoration:none">
+<svg width="150" height="150" viewBox="0 0 160 160" aria-hidden="true" style="position:absolute;top:10px;left:10px">
+<circle cx="80" cy="80" r="64" fill="none" stroke="#2E9E6A" stroke-width="9" stroke-linecap="round" stroke-dasharray="62 340.1" transform="rotate(-82 80 80)"></circle>
+<circle cx="80" cy="80" r="64" fill="none" stroke="#E0625C" stroke-width="9" stroke-linecap="round" stroke-dasharray="62 340.1" transform="rotate(-10 80 80)"></circle>
+<circle cx="80" cy="80" r="64" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-dasharray="62 340.1" transform="rotate(62 80 80)"></circle>
+<circle cx="80" cy="80" r="64" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9" stroke-linecap="round" stroke-dasharray="62 340.1" transform="rotate(134 80 80)"></circle>
+<circle cx="80" cy="80" r="64" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="9" stroke-linecap="round" stroke-dasharray="62 340.1" transform="rotate(206 80 80)"></circle>
+</svg>
+<div style="position:relative;display:flex;flex-direction:column;align-items:center">
+<span style="font-size:22px;font-weight:700;line-height:1.6">عصر</span>
+<span style="font-size:12px;font-weight:600;line-height:1.9"><span class="n">1</span> گھنٹہ <span class="n">12</span> منٹ</span>
+</div>
+</a>
+</div>
+
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":880,"height":440}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const names = ['فجر', 'ظہر', 'عصر', 'مغرب', 'عشاء'];
+    const sts = ['ontime', 'missed', 'current', 'upcoming', 'upcoming'];
+    const C = { ontime: '#2E9E6A', missed: '#E0625C', current: '#FFFFFF', upcoming: 'rgba(255,255,255,.2)' };
+    const P = {
+      ontime: 'background:#2E9E6A;color:#FFFFFF',
+      missed: 'background:#E0625C;color:#FFFFFF',
+      current: 'background:#FFFFFF;color:#0E4F45;font-weight:700;box-shadow:0 0 0 3px #7FD8B8',
+      upcoming: 'background:transparent;color:#CFE6DF;border:1px solid rgba(255,255,255,.35)'
+    };
+    const segs = sts.map((st, i) => ({
+      name: names[i],
+      barStyle: 'width:100%;height:' + (st === 'current' ? '10px' : '8px') + ';border-radius:5px;background:' + C[st] + (st === 'current' ? ';box-shadow:0 0 0 2px #7FD8B8' : ''),
+      labelStyle: 'font-size:11px;line-height:2;color:' + (st === 'current' ? '#FFFFFF' : '#CFE6DF') + (st === 'current' ? ';font-weight:700' : ''),
+      pillStyle: 'flex:1 1 0;box-sizing:border-box;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:2;' + P[st],
+      dotStyle: 'position:relative;box-sizing:border-box;border-radius:50%;' + (st === 'current' ? 'width:16px;height:16px;background:#FFFFFF;border:3px solid #7FD8B8' : st === 'upcoming' ? 'width:12px;height:12px;background:#0E4F45;border:2px solid rgba(255,255,255,.5)' : 'width:12px;height:12px;background:' + C[st])
+    }));
+    return { segs: segs };
+  }
+}
+</script>
+</body>
+</html>
