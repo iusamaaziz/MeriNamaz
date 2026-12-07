@@ -103,7 +103,6 @@ public sealed class StreakRule : IReminderRule
         yield return new ReminderCandidate(key, ctx.MorningSlot, evening, ctx.Today.Day.NextFajr,
             new ReminderDetail(ReminderRule.Streak, [], StreakDays: streak.Count));
     }
-
 }
 
 /// <summary>
