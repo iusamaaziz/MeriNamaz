@@ -55,7 +55,7 @@ Tick a box when its acceptance checks pass.
 
 ### M5 · Onboarding and Past days on fake data
 - [x] ONB-1 Onboarding screen and first-launch routing (M)
-- [ ] ONB-2 Suggest adding the widget after setup (S)
+- [x] ONB-2 Suggest adding the widget after setup (S)
 - [x] PAST-1 Past day screen: navigation, lock banner, summary (M)
 - [x] PAST-2 History bounds and excused past days (S)
 
@@ -349,6 +349,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** ONB-1, WID-2
 - **Scope:** After setup, offer to pin the main widget with `AppWidgetManager.RequestPinAppWidget` (Android's "add to home screen" prompt).
 - **Test:** After onboarding, the One UI pin dialog appears and adding it places the main widget; declining leaves Today working.
+- **Result (7 Dec, emulator-5562, Pixel launcher):** Onboarding hands Today a `suggest_widget` extra; Today, once drawn, calls `AppWidgetManager.RequestPinAppWidget` for `MainWidget` (skipped if the launcher can't pin or a main widget is already placed; not repeated on rotation). Checked after a fresh install: the system "Add to home screen" sheet appears; "Add" places the main widget (`dumpsys appwidget` shows it on the launcher host); "Cancel" leaves Today working and the sheet doesn't return on rotation. The sheet's preview is the app icon until WID-9 adds widget previews. One UI's version of the dialog is for the Samsung pass. Screenshots: `shots/ONB-2-emulator-*.png`.
 
 ### PAST-1 · Past day screen
 - **Depends on:** TODAY-5, UI-2
