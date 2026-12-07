@@ -14,7 +14,7 @@ using Android.Widget;
 
 namespace MeriNamaz.Spike;
 
-public abstract class SpikeWidget : AppWidgetProvider
+public abstract class SpikeWidget : Widgets.AppWidget
 {
     public const string ActionVariant = "com.usamaaziz.merinamaz.SPIKE_VARIANT";
     private const string Tag = "MeriNamaz.Spike";
@@ -26,9 +26,8 @@ public abstract class SpikeWidget : AppWidgetProvider
     /// returns the text scale it needed to fit.</summary>
     protected abstract float FillBitmaps(Context context, RemoteViews views, int widthDp, int heightDp);
 
-    public override void OnUpdate(Context? context, AppWidgetManager? manager, int[]? ids)
+    protected override void Update(Context context, AppWidgetManager manager, int[] ids)
     {
-        if (context is null || manager is null || ids is null) return;
         foreach (var id in ids) Render(context, manager, id);
     }
 

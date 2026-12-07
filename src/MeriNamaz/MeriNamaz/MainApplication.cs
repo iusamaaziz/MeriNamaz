@@ -26,5 +26,9 @@ public class MainApplication : Application
         var fake = new FakeDayService();
         fake.LoadScenario("asr-current");
         DayService = fake;
+
+        // A force-stop or a crash cancels the app's alarms; any process start books the widget
+        // refresh again (it does nothing when no widget is placed).
+        Widgets.WidgetScheduler.ScheduleNext(this, "process start");
     }
 }
