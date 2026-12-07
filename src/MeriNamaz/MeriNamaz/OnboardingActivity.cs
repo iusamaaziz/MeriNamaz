@@ -10,8 +10,9 @@ namespace MeriNamaz;
 /// First-launch setup (PRD, "Onboarding"; Onboarding artboard): the person's name and gender,
 /// asked once. "شروع کریں" is enabled only when the trimmed name is valid
 /// (<see cref="Profile.TryNormalizeName"/>) and a gender is picked; nothing is pre-selected,
-/// because gender can't be changed later. Saving opens Today in a fresh task, so Back from
-/// Today leaves the app instead of returning here.
+/// because gender can't be changed later. Saving opens step 2, the notification permission
+/// (<see cref="NotificationStepActivity"/>, NTF-7), in a fresh task, so Back never returns here;
+/// that step then opens Today.
 /// </summary>
 [Activity(Label = "@string/app_name", WindowSoftInputMode = Android.Views.SoftInput.AdjustResize)]
 public class OnboardingActivity : AppActivity
@@ -104,10 +105,12 @@ public class OnboardingActivity : AppActivity
         if (IsFinishing || Days.GetProfile() is null)
             return;
 
-        var today = new Intent(this, typeof(MainActivity)).AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTask);
-        if (_justOnboarded)
-            today.PutExtra(MainActivity.SuggestWidgetExtra, true); // ONB-2: offer the widget once
-        StartActivity(today);
+        // Just onboarded: step 2 asks for notifications, then opens Today with the widget offer.
+        // A profile set some other way (the debug switch) goes straight to Today.
+        var next = _justOnboarded
+            ? new Intent(this, typeof(NotificationStepActivity))
+            : new Intent(this, typeof(MainActivity));
+        StartActivity(next.AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTask));
         Finish();
     }
 }

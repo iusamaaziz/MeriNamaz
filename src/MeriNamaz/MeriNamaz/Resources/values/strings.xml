@@ -77,4 +77,14 @@
     <string name="channel_ending_description">جب کسی نماز کا وقت ختم ہونے میں 20 منٹ رہ جائیں اور وہ ابھی درج نہ ہو۔</string>
     <string name="channel_gentle_name">یاد دہانیاں</string>
     <string name="channel_gentle_description">آپ کے ریکارڈ کو دیکھ کر کبھی کبھار ایک یاد دہانی، دن میں ایک سے زیادہ نہیں۔</string>
+
+    <!-- Onboarding step 2: the notification permission (NTF-7) -->
+    <string name="notify_step_title">یاد دہانیاں</string>
+    <string name="notify_step_subtitle">اطلاعات کی اجازت</string>
+    <string name="notify_step_ending">جب کسی نماز کا وقت ختم ہونے میں 20 منٹ رہ جائیں اور وہ درج نہ ہو، تو ایپ آپ کو بتا دے گی۔</string>
+    <string name="notify_step_gentle">کبھی کبھار ایک اور یاد دہانی بھی آ سکتی ہے۔</string>
+    <string name="notify_step_local">سب کچھ اسی فون پر رہتا ہے۔</string>
+    <string name="notify_allow">اجازت دیں</string>
+    <string name="notify_not_now">ابھی نہیں</string>
+    <string name="notify_ok">ٹھیک ہے</string>
 </resources>

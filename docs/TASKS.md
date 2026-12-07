@@ -96,7 +96,7 @@ Tick a box when its acceptance checks pass.
 - [x] NTF-4 Gentle reminder rules engine (L)
 - [x] NTF-5 Urdu notification text (S)
 - [x] NTF-6 Channels, small icon, permission and privacy audit (S)
-- [ ] NTF-7 Ask for the notification permission in onboarding (M)
+- [x] NTF-7 Ask for the notification permission in onboarding (M)
 - [ ] NTF-8 Notification scheduler and debug hooks (M)
 - [ ] NTF-9 Post the "ending soon" notification: tap and "نماز ادا کی" action (M)
 - [ ] NTF-10 Gentle reminders end to end on the emulator (M)
@@ -583,7 +583,7 @@ Tick a box when its acceptance checks pass.
 ### NTF-7 · Ask for the notification permission
 - **Depends on:** NTF-1, NTF-6, ONB-1
 - **Scope:** Decision 9. **New installs:** onboarding gets a second step after "شروع کریں": a short screen explaining the two features with "اجازت دیں" (shows Android's dialog) and "ابھی نہیں"; then Today and the ONB-2 widget sheet as now, so two system sheets never appear at once. Below Android 13 the step shows only the explanation and "ٹھیک ہے". No card for phones already on v1: nobody uses v1 (Usama, 7 Dec), so the onboarding step is the only ask. Someone who says "ابھی نہیں" turns notifications on later from the Settings row (NTF-11); after two denials Android stops showing its dialog, so that row opens the app's system notification page instead (`ACTION_APP_NOTIFICATION_SETTINGS`).
-- **Test (emulator, API 36):** fresh install → onboarding step → allow → `dumpsys package com.usamaaziz.merinamaz | grep POST_NOTIFICATIONS` shows granted; again with "ابھی نہیں" → not granted and Today works; simulate an upgrade (install a main build, onboard, then `adb install -r` this build) → card on Today; `pm revoke` plus two denials → the card opens the system page. Screenshots of each.
+- **Test (emulator, API 36):** fresh install → onboarding step → allow → `dumpsys package com.usamaaziz.merinamaz | grep POST_NOTIFICATIONS` shows granted; again with "ابھی نہیں" → not granted and Today works; both go on to the ONB-2 widget offer. Screenshots of each. (No upgrade card, per decision 9; "two denials → system page" is the Settings row's job, tested in NTF-11.)
 
 ### NTF-8 · Notification scheduler and debug hooks
 - **Depends on:** NTF-3, NTF-4, NTF-6, WID-1
