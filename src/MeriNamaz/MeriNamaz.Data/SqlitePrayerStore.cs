@@ -1,4 +1,5 @@
 using MeriNamaz.Core;
+using MeriNamaz.Core.Notifications;
 using MeriNamaz.Core.Storage;
 using SQLite;
 
@@ -6,7 +7,7 @@ namespace MeriNamaz.Data;
 
 /// <summary>
 /// The person's data in one SQLite file in the app's private storage (DATA-2), behind
-/// <see cref="IPrayerStore"/>. Plain SQL over three tables; dates are stored as day numbers and
+/// <see cref="IPrayerStore"/> and <see cref="INotificationStore"/>. Plain SQL over a few tables; dates are stored as day numbers and
 /// instants as UTC ticks, so nothing depends on the phone's time zone or culture.
 /// <para>
 /// Schema versions use <c>PRAGMA user_version</c>, like EF Core migrations without the tooling: on
@@ -14,10 +15,10 @@ namespace MeriNamaz.Data;
 /// version. A file from a newer app version is refused rather than touched.
 /// </para>
 /// </summary>
-public sealed class SqlitePrayerStore : IPrayerStore, IDisposable
+public sealed class SqlitePrayerStore : IPrayerStore, INotificationStore, IDisposable
 {
     /// <summary>The schema version this build writes.</summary>
-    public const int SchemaVersion = 1;
+    public const int SchemaVersion = 2;
 
     /// <summary>Migration N takes the file from version N−1 to N. Never edit one that has shipped; add a new one.</summary>
     private static readonly string[][] Migrations =
@@ -47,17 +48,43 @@ public sealed class SqlitePrayerStore : IPrayerStore, IDisposable
             ) WITHOUT ROWID
             """,
         ],
+        // 2: notification switches and the sent log (NTF-2, M10).
+        [
+            """
+            CREATE TABLE setting (
+                key    TEXT PRIMARY KEY,                        -- e.g. notify.ending_soon
+                value  TEXT NOT NULL
+            ) WITHOUT ROWID
+            """,
+            """
+            CREATE TABLE notification_log (
+                kind        INTEGER NOT NULL,                   -- Core.Notifications.NotificationKind
+                key         TEXT    NOT NULL,                   -- the planner's stable key, e.g. ending:asr
+                prayer_day  INTEGER NOT NULL,                   -- DateOnly.DayNumber of the prayer day
+                sent_at     INTEGER NOT NULL                    -- UTC ticks
+            )
+            """,
+            "CREATE INDEX notification_log_day ON notification_log (prayer_day)",
+        ],
     ];
+
+    private const string EndingSoonKey = "notify.ending_soon";
+    private const string GentleKey = "notify.gentle";
 
     private readonly SQLiteConnection _db;
     private readonly Lock _gate = new();
 
     /// <summary>Opens (creating if needed) the database at <paramref name="path"/> and brings its schema up to date.</summary>
     /// <exception cref="InvalidOperationException">The file was written by a newer version of the app.</exception>
-    public SqlitePrayerStore(string path)
+    public SqlitePrayerStore(string path) : this(path, SchemaVersion)
+    {
+    }
+
+    /// <summary>Opens the file and migrates it only up to <paramref name="targetVersion"/>: for tests that build an old-version file.</summary>
+    internal SqlitePrayerStore(string path, int targetVersion)
     {
         _db = new SQLiteConnection(path, SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.FullMutex);
-        Migrate();
+        Migrate(targetVersion);
     }
 
     /// <summary>The database file's schema version.</summary>
@@ -70,7 +97,7 @@ public sealed class SqlitePrayerStore : IPrayerStore, IDisposable
         }
     }
 
-    private void Migrate()
+    private void Migrate(int targetVersion)
     {
         var version = _db.ExecuteScalar<int>("PRAGMA user_version");
         if (version > SchemaVersion)
@@ -80,7 +107,7 @@ public sealed class SqlitePrayerStore : IPrayerStore, IDisposable
                 $"The database is schema version {version}, newer than this app's {SchemaVersion}. Install the newer app.");
         }
 
-        for (var next = version + 1; next <= SchemaVersion; next++)
+        for (var next = version + 1; next <= targetVersion; next++)
         {
             var statements = Migrations[next - 1];
             _db.RunInTransaction(() =>
@@ -165,8 +192,65 @@ public sealed class SqlitePrayerStore : IPrayerStore, IDisposable
         }
     }
 
+    public NotificationSettings GetNotificationSettings()
+    {
+        lock (_gate)
+        {
+            var values = _db.Query<SettingRow>("SELECT key AS Key, value AS Value FROM setting WHERE key IN (?, ?)", EndingSoonKey, GentleKey)
+                .ToDictionary(r => r.Key, r => r.Value);
+            var defaults = NotificationSettings.Default;
+            return new NotificationSettings(
+                values.TryGetValue(EndingSoonKey, out var ending) ? ending == "1" : defaults.EndingSoon,
+                values.TryGetValue(GentleKey, out var gentle) ? gentle == "1" : defaults.GentleReminders);
+        }
+    }
+
+    public void SaveNotificationSettings(NotificationSettings settings)
+    {
+        lock (_gate)
+        {
+            _db.RunInTransaction(() =>
+            {
+                const string upsert = "INSERT INTO setting (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value";
+                _db.Execute(upsert, EndingSoonKey, settings.EndingSoon ? "1" : "0");
+                _db.Execute(upsert, GentleKey, settings.GentleReminders ? "1" : "0");
+            });
+        }
+    }
+
+    public void AppendSent(SentNotification sent)
+    {
+        lock (_gate)
+        {
+            _db.Execute(
+                "INSERT INTO notification_log (kind, key, prayer_day, sent_at) VALUES (?, ?, ?, ?)",
+                (int)sent.Kind, sent.Key, sent.PrayerDay.DayNumber, sent.SentAt.UtcTicks);
+        }
+    }
+
+    public IReadOnlyList<SentNotification> GetSent(DateOnly from, DateOnly to)
+    {
+        lock (_gate)
+        {
+            return _db.Query<SentRow>(
+                    "SELECT kind AS Kind, key AS Key, prayer_day AS PrayerDay, sent_at AS SentAt FROM notification_log " +
+                    "WHERE prayer_day BETWEEN ? AND ? ORDER BY sent_at, rowid",
+                    from.DayNumber, to.DayNumber)
+                .Select(r => new SentNotification(
+                    (NotificationKind)r.Kind, r.Key, DateOnly.FromDayNumber(r.PrayerDay), new DateTimeOffset(r.SentAt, TimeSpan.Zero)))
+                .ToList();
+        }
+    }
+
+    public int PruneSent(DateOnly keepFrom)
+    {
+        lock (_gate)
+            return _db.Execute("DELETE FROM notification_log WHERE prayer_day < ?", keepFrom.DayNumber);
+    }
+
     /// <summary>
-    /// Deletes the profile, every record and every excused day, keeping the schema: like a fresh
+    /// Deletes the profile, every record, every excused day, the notification switches and the sent
+    /// log, keeping the schema: like a fresh
     /// install, without closing the file. For the Debug-only <c>--es seed none</c> (WIRE-3).
     /// </summary>
     public void Wipe()
@@ -178,6 +262,8 @@ public sealed class SqlitePrayerStore : IPrayerStore, IDisposable
                 _db.Execute("DELETE FROM prayer_record");
                 _db.Execute("DELETE FROM excused_day");
                 _db.Execute("DELETE FROM profile");
+                _db.Execute("DELETE FROM setting");
+                _db.Execute("DELETE FROM notification_log");
             });
         }
     }
@@ -208,5 +294,21 @@ public sealed class SqlitePrayerStore : IPrayerStore, IDisposable
         public int Prayer { get; set; }
         public int Status { get; set; }
         public long RecordedAt { get; set; }
+    }
+
+    [Preserve(AllMembers = true)]
+    private sealed class SettingRow
+    {
+        public string Key { get; set; } = "";
+        public string Value { get; set; } = "";
+    }
+
+    [Preserve(AllMembers = true)]
+    private sealed class SentRow
+    {
+        public int Kind { get; set; }
+        public string Key { get; set; } = "";
+        public int PrayerDay { get; set; }
+        public long SentAt { get; set; }
     }
 }

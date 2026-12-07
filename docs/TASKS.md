@@ -91,7 +91,7 @@ Tick a box when its acceptance checks pass.
 
 ### M10 · Local notifications (planned 7 Dec 2026; decisions 8–16 made by Usama 7 Dec)
 - [~] NTF-1 Settle the open decisions, the Urdu copy and the artboards (S) — decisions 8–16 made 7 Dec; artboards in `Notifications.dc.html` (7 Dec); left: Usama approves them and checks the five Quran/hadith lines (shipped behind a flag until then)
-- [ ] NTF-2 Notification settings and sent log: types, store, schema v2 (M)
+- [x] NTF-2 Notification settings and sent log: types, store, schema v2 (M)
 - [ ] NTF-3 "Prayer ending soon" planner (M)
 - [ ] NTF-4 Gentle reminder rules engine (L)
 - [ ] NTF-5 Urdu notification text (S)
