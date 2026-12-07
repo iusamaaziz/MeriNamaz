@@ -12,8 +12,11 @@ namespace MeriNamaz;
 /// <code>
 /// adb -s emulator-5560 shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es scenario after-midnight
 /// adb -s emulator-5560 shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es advance 10m
+/// adb -s emulator-5560 shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es excused today
 /// </code>
-/// Both extras can be sent together; the scenario is applied first. The result (or the error)
+/// <c>excused</c> takes <c>today</c>, <c>off</c> (clears today) or a date such as <c>2026-11-24</c>; an
+/// excused day only shows for a woman's profile. Extras can be combined; they apply in the order
+/// scenario, advance, excused. The result (or the error)
 /// is printed by <c>am broadcast</c> as its <c>data</c> and logged under the tag
 /// <c>MeriNamaz.Debug</c>. The service raises <c>Changed</c>, which the open app and every
 /// widget listen to. The class is compiled out of Release builds, so it is not in their manifest.
@@ -28,7 +31,7 @@ public class DebugReceiver : BroadcastReceiver
         string result;
         try
         {
-            result = Apply(intent?.GetStringExtra("scenario"), intent?.GetStringExtra("advance"));
+            result = Apply(intent?.GetStringExtra("scenario"), intent?.GetStringExtra("advance"), intent?.GetStringExtra("excused"));
             Log.Info(Tag, result);
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException)
@@ -41,12 +44,12 @@ public class DebugReceiver : BroadcastReceiver
         ResultData = result;
     }
 
-    private static string Apply(string? scenario, string? advance)
+    private static string Apply(string? scenario, string? advance, string? excused)
     {
         if (MainApplication.DayService is not FakeDayService fake)
             throw new InvalidOperationException("the day service is not the fake, so scenarios don't apply");
-        if (scenario is null && advance is null)
-            throw new ArgumentException($"send --es scenario <name> and/or --es advance <10m|2h|-5m>. Scenarios: {string.Join(", ", FakeDayService.ScenarioNames)}");
+        if (scenario is null && advance is null && excused is null)
+            throw new ArgumentException($"send --es scenario <name>, --es advance <10m|2h|-5m> and/or --es excused <today|off|yyyy-MM-dd>. Scenarios: {string.Join(", ", FakeDayService.ScenarioNames)}");
 
         if (scenario is not null)
             fake.LoadScenario(scenario);
@@ -56,6 +59,18 @@ public class DebugReceiver : BroadcastReceiver
             if (!FakeDebug.TryParseDuration(advance, out var by))
                 throw new ArgumentException($"can't read advance '{advance}'; use e.g. 10m, 2h, 1h30m, -5m");
             fake.AdvanceClock(by);
+        }
+
+        if (excused is not null)
+        {
+            if (excused == "today")
+                fake.SetExcusedDay(null, true);
+            else if (excused == "off")
+                fake.SetExcusedDay(null, false);
+            else if (DateOnly.TryParseExact(excused, "yyyy-MM-dd", out var day))
+                fake.SetExcusedDay(day, true);
+            else
+                throw new ArgumentException($"can't read excused '{excused}'; use today, off or yyyy-MM-dd");
         }
 
         return FakeDebug.Describe(fake.GetToday());

@@ -40,7 +40,7 @@ Tick a box when its acceptance checks pass.
 - [x] TODAY-7 Undo ("واپس") (S)
 - [x] TODAY-8 Live refresh while open and rollover at Fajr (S)
 - [x] TODAY-9 Islamic midnight to Fajr behaviour on Today (S)
-- [ ] TODAY-10 Excused-day rendering (data only, no marking UI) (S)
+- [x] TODAY-10 Excused-day rendering (data only, no marking UI) (S)
 
 ### M4 · Widgets on fake data
 - [~] WID-1 Widget refresh scheduler (minute tick, reboot, time change; boundaries in WIRE-2) (M) — on the emulator 7 Dec: one exact alarm, a refresh every minute, rebooked on time/zone change and app update, cancelled with the last widget; a real restart is still to check on the phone
@@ -283,6 +283,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** TODAY-5
 - **Scope:** If the day is excused: grey rows, "عذر" chip, no buttons, grey track, footer line. No way to mark it in v1 (phase 2); set via a UI-3 scenario only. Never shown for a male profile.
 - **Test:** `--es excused <today>` on a female seed → matches `ExcusedDay.dc.html`; on a male seed it has no effect.
+- **Result (7 Dec, emulator-5562):** Grey rows with the "عذر" chip and no buttons, the grey track and the "موجودہ وقت" hero come from the statuses (TODAY-3…5); this adds the footer "آج کا دن عذر کے طور پر نشان زد ہے" with an outlined "ہٹائیں" (calls `SetExcused(false)`) and hides "آج کی نمازیں", as in `ExcusedDay.dc.html`. `DebugReceiver` gains `--es excused today|off|yyyy-MM-dd` (`FakeDayService.SetExcusedDay`, shown only for a woman's profile). Checked: `--es scenario asr-current --es excused today` (male) → normal Today; `--es scenario female` → the excused layout; "ہٹائیں" → back to Fajr green, Zuhr red, Asr current. Screenshots: `shots/TODAY-10-emulator-*.png`.
 
 ---
 

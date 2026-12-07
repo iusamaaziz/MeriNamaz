@@ -33,6 +33,8 @@ public class MainActivity : AppActivity
 
         SetContentView(Resource.Layout.activity_today);
         CreateRows();
+        // "ہٹائیں" removes the excused mark from today (the service allows it only for a woman's profile).
+        FindViewById(Resource.Id.excused_remove)!.Click += (_, _) => Days.SetExcused(false);
 
         // Reopen the question if the activity was recreated (rotation) while it was showing.
         if (savedInstanceState?.ContainsKey(SheetKey) == true)
@@ -131,6 +133,12 @@ public class MainActivity : AppActivity
 
         for (var i = 0; i < _rows.Length; i++)
             _rows[i].Bind(day.Rows[i], day.IsExcused);
+
+        // An excused day (TODAY-10): grey rows and track come from the statuses; the artboard also
+        // drops the section title and adds the footer with "ہٹائیں".
+        FindViewById(Resource.Id.rows_title)!.Visibility = day.IsExcused ? Android.Views.ViewStates.Gone : Android.Views.ViewStates.Visible;
+        FindViewById(Resource.Id.excused_footer)!.Visibility =
+            day.IsExcused && day.IsToday ? Android.Views.ViewStates.Visible : Android.Views.ViewStates.Gone;
 
         ScheduleNextRedraw(day);
 

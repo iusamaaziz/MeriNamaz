@@ -64,6 +64,8 @@
     <dimen name="badge_gap">8dp</dimen>
     <dimen name="chip_padding_horizontal">10dp</dimen>
     <dimen name="row_padding_horizontal">14dp</dimen>
+    <dimen name="footer_padding_horizontal">4dp</dimen>
+    <dimen name="footer_button_padding_horizontal">12dp</dimen>
     <dimen name="sheet_padding_horizontal">20dp</dimen>
     <dimen name="sheet_padding_top">14dp</dimen>
     <dimen name="sheet_padding_bottom">28dp</dimen>
