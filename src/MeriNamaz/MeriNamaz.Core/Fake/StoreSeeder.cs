@@ -1,3 +1,4 @@
+using MeriNamaz.Core.Engine;
 using MeriNamaz.Core.Storage;
 
 namespace MeriNamaz.Core;
@@ -46,5 +47,48 @@ public static class StoreSeeder
             }
         }
         store.SetExcused(first.AddDays(3), true);
+    }
+
+    /// <summary>The histories for the gentle reminder rules (NTF-10), by <c>--es seed</c> name.</summary>
+    public static IReadOnlyList<string> ReminderSeeds { get; } = ["fajr-misses", "missed-today", "streak-7", "idle"];
+
+    /// <summary>
+    /// Writes a history that makes one reminder rule fire on <paramref name="today"/> (NTF-10), after
+    /// clearing nothing: wipe the store first. Days are patterns, newest first from yesterday, as in
+    /// the rule tests: "o" on time, "q" qaza, "-" not recorded. Records are stamped 10 minutes into
+    /// their window.
+    /// <list type="bullet">
+    /// <item><c>fajr-misses</c>: Fajr missed on 3 of the last 7 days (R2, the evening slot, about 19:00); today's Fajr to Maghrib recorded, so R1 stays quiet.</item>
+    /// <item><c>missed-today</c>: a good week with no streak; today Zuhr and Maghrib not recorded (R1 with two prayers, evening slot).</item>
+    /// <item><c>streak-7</c>: seven days all on time (R3 at 08:00).</item>
+    /// <item><c>idle</c>: nothing recorded yesterday or the day before (R4 at 08:00).</item>
+    /// </list>
+    /// </summary>
+    public static void SeedReminder(IPrayerStore store, string name, DateOnly today)
+    {
+        var (days, todayPattern) = name switch
+        {
+            "fajr-misses" => (new[] { "-oooo", "ooooo", "-oooo", "ooooo", "-oooo", "ooooo", "ooooo" }, "oooo-"),
+            "missed-today" => (new[] { "ooooq", "ooooo", "ooooo", "ooooo", "ooooo", "ooooo", "ooooo" }, "o-o--"),
+            "streak-7" => (new[] { "ooooo", "ooooo", "ooooo", "ooooo", "ooooo", "ooooo", "ooooo", "oo-oo" }, "-----"),
+            "idle" => (new[] { "-----", "-----", "ooooo", "ooooo", "ooooo", "ooooo", "ooooo", "ooooo" }, "-----"),
+            _ => throw new ArgumentException($"no reminder seed '{name}'; use {string.Join(", ", ReminderSeeds)}"),
+        };
+
+        store.SaveProfile(new Profile("احمد", Gender.Male, today.AddDays(-days.Length)));
+        for (var i = 0; i < days.Length; i++)
+            WriteDay(store, today.AddDays(-(i + 1)), days[i]);
+        WriteDay(store, today, todayPattern);
+    }
+
+    private static void WriteDay(IPrayerStore store, DateOnly day, string pattern)
+    {
+        var windows = DayWindows.For(day);
+        for (var p = 0; p < 5; p++)
+        {
+            var status = pattern[p] switch { 'o' => PrayerStatus.OnTime, 'q' => PrayerStatus.Qaza, _ => (PrayerStatus?)null };
+            if (status is { } s)
+                store.SaveRecord(new PrayerRecord(day, (Prayer)p, s, windows[(Prayer)p].Start.AddMinutes(10)));
+        }
     }
 }
