@@ -85,7 +85,7 @@ Tick a box when its acceptance checks pass.
 
 ### M9 · Release and family rollout
 - [ ] REL-1 Release build: signing, trimming, version (M)
-- [ ] REL-2 Privacy audit of the release APK (S)
+- [x] REL-2 Privacy audit of the release APK (S)
 - [ ] REL-3 Full regression on the Samsung across a real prayer day (M)
 - [ ] REL-4 Install and update guide for family phones (S)
 
@@ -502,6 +502,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** REL-1
 - **Scope:** Check the release APK, not the source.
 - **Test:** `aapt2 dump permissions <apk>` lists no `INTERNET`; merged manifest has `allowBackup="false"`; no analytics/crash-reporting packages in the dependency graph; no DebugReceiver.
+- **Result (7 Dec):** `scripts/privacy-audit.sh [apk]` checks a built APK (building Release first when no path is given) and exits non-zero on any failure: no `INTERNET`, no network-state or account permission, `allowBackup=false`, not debuggable, no `DebugReceiver`/gallery/spike components, no analytics or crash-reporting classes in the dex (Firebase, Crashlytics, App Center, Sentry, Play services), no HTTP client assembly. Release APK of main (7 Dec, before REL-1's signing): all PASS. Permissions are exactly `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM` (maxSdk 32) and `RECEIVE_BOOT_COMPLETED`. Components: `MainActivity`, `OnboardingActivity`, the five widget providers, `WidgetTickReceiver` and `WidgetSystemReceiver` (not exported), and Mono's runtime provider. NuGet graph (`dotnet list package --include-transitive`): only sqlite-net-pcl, SQLitePCLRaw and SourceGear.sqlite3 (plus the build-time linker); Core has none. The only network type in the dex is a `java.net.Socket` reference in Mono's Java glue, which can't open anything without `INTERNET`. A Debug APK fails four checks, as it should (INTERNET for the debugger, debuggable, DebugReceiver, HTTP). Re-run the script on REL-1's signed APK and before every family release.
 
 ### REL-3 · Full regression across a real prayer day
 - **Depends on:** REL-1
