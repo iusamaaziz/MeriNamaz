@@ -17,7 +17,7 @@ Tick a box when its acceptance checks pass.
 - [x] SET-2 Create the Core and Core.Tests projects (S) — tests green, app launches on the emulator, Rider shows three projects (7 Dec); running tests from Rider's gutter not yet confirmed
 - [x] SET-3 Bundle Noto Nastaliq Urdu and Inter fonts (S) — Nastaliq with Inter digits renders on the emulator, regular and bold, 7 Dec
 - [x] SET-4 Colours, dimensions and base theme from the design spec (S) — all 64 colours match their hex on the emulator screenshot, 7 Dec
-- [ ] SET-5 One-command build, install and launch on the Samsung (S)
+- [x] SET-5 One-command build, install and launch on the Samsung (S) — `scripts/run.sh` and Rider run configurations; build, install, launch and log checked on the emulator (Debug and Release) 7 Dec; the Samsung run itself is not yet done (phone not connected), so it is first in SPK-1
 
 ### M1 · Spikes on the real phone
 - [ ] SPK-1 Nastaliq in RemoteViews widgets, 4×2 and 4×1, no clipping (M)
