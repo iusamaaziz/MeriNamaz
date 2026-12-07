@@ -68,7 +68,7 @@ Tick a box when its acceptance checks pass.
 - [x] CORE-7 "Moment" resolver: what is happening now (M)
 - [x] CORE-8 Prayer status evaluation (S)
 - [x] CORE-9 Recording and undo policy (M)
-- [ ] CORE-10 Day progress (checkpoint track) model (S)
+- [x] CORE-10 Day progress (checkpoint track) model (S)
 - [x] CORE-12 Next refresh boundary calculator (S)
 
 ### M7 · Data model and storage (backend)
@@ -421,6 +421,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-7, CORE-8
 - **Scope:** Builds the UI-1 `DayProgress` contract: five nodes (status, isCurrent) + "fill up to" index, ordered Fajr→Isha (the UI draws it right-to-left).
 - **Test:** Asr current, Fajr on time, Zuhr missed → fill to Asr; gap after sunrise → Fajr green, no fill beyond Fajr; excused → all Excused, no fill, no current; after midnight → Isha current/missed, track full.
+- **Result (7 Dec):** `Engine/DayProgressBuilder.cs`: `Build(statuses, moment?, isExcused)` → the UI-1 `DayProgress`: excused → all Excused, none current, no fill; past day (no moment) → filled to Isha, none current; today → the current node is the prayer in its window, or Isha after midnight, and the fill reaches it, else stays at Fajr. All four cases from the task pass on real windows and moments (Isha both missed and recorded after midnight), plus a past day.
 
 ### CORE-12 · Next refresh boundary
 - **Depends on:** CORE-6
