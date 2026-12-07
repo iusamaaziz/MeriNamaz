@@ -84,7 +84,7 @@ Tick a box when its acceptance checks pass.
 - [ ] WIRE-4 End-to-end regression on the real engine (M)
 
 ### M9 · Release and family rollout
-- [ ] REL-1 Release build: signing, trimming, version (M)
+- [~] REL-1 Release build: signing, trimming, version (M) — signing setup, versions and a trimmed Release smoke run on the emulator done 7 Dec (`docs/release.md`); waiting for Usama to create the key (`scripts/keystore.sh create`) and for WIRE-4, then the phone smoke run
 - [ ] REL-2 Privacy audit of the release APK (S)
 - [ ] REL-3 Full regression on the Samsung across a real prayer day (M)
 - [ ] REL-4 Install and update guide for family phones (S)
@@ -496,6 +496,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** WIRE-4
 - **Scope:** Keystore kept outside the repo (losing it means family phones can't update without uninstalling and losing history), `ApplicationVersion`/`ApplicationDisplayVersion`, `TrimMode=full` verified with sqlite-net.
 - **Test:** Release APK installs over a Debug-free phone and passes a smoke run (onboarding → record → widget).
+- **Progress (7 Dec):** Release signs with `~/.merinamaz/release.keystore` (password file read through `file:`, so it never appears in logs) or falls back to the SDK debug key with a build warning; `MERINAMAZ_SIGNING_DIR` moves the folder. `scripts/keystore.sh create|status|verify` for Usama to make the key himself (never replaces an existing key; writes the password twice because apksigner reads key and store passwords as consecutive lines). Checked with a throwaway key in a temp folder (signer and fingerprint match), since deleted. Release now builds only the APK (`AndroidPackageFormat=apk`, no .aab); versionCode 1, versionName 1.0.0. Trimmed Release on the emulator: onboarding → record Asr → force-stop → reopen keeps the name and the record (`shots/REL-1-emulator-release-smoke.png`). Left: Usama creates and backs up the key; after WIRE-4, the smoke run on a phone with no Debug build.
 
 ### REL-2 · Privacy audit
 - **Depends on:** REL-1
