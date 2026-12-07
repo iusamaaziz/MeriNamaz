@@ -12,7 +12,7 @@ An Android app where each family member tracks their own five daily fard prayers
 ## Decisions (these override the PRD where they differ)
 
 - **Stack:** .NET for Android (`net10.0-android`, C#). Not MAUI, and not Kotlin, Compose or Glance. Everything is built and debugged in JetBrains Rider; don't suggest Android Studio.
-- **UI:** native Android views (XML layouts plus C#), with RTL throughout (`supportsRtl`, `layoutDirection="rtl"`).
+- **UI:** native Android views (XML layouts plus C#), with RTL throughout (`supportsRtl`, `layoutDirection="rtl"`). Every activity derives from `AppActivity` (RTL window, edge to edge with insets) and uses `Theme.MeriNamaz` (light only in v1). Use `@color/...` and `@dimen/...` from `Resources/values/`, never a hex or size literal in a layout.
 - **Widgets:** `AppWidgetProvider` with `RemoteViews`, and Nastaliq loaded from `res/font`. Ship **all five** layouts as separate widgets: main 4×2, compact A (segmented bar, 4×2), B (name pills, 4×2), C (mini dots, 4×1) and D (square ring, 2×2). D's ring arcs are drawn to a bitmap.
 - **minSdk 26** (Android 8.0). This is required for custom fonts in `RemoteViews`.
 - **Makrooh:** one makrooh widget state ("مکروہ وقت" plus the minutes until it ends) is reused for sunrise, zawal and the last 15 minutes of Asr. During the end-of-Asr period, Asr keeps its normal state and adds the amber badge.

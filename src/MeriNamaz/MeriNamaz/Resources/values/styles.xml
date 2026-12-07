@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App theme. A theme is like a set of app-wide default styles (think a base CSS stylesheet):
+     every activity and view picks these values up unless a layout overrides them.
+     Light only for v1. The platform Material theme is used (no AndroidX/AppCompat package needed,
+     since minSdk is 26). Attributes newer than API 26 are simply ignored by older phones. -->
+<resources>
+
+    <style name="Theme.MeriNamaz" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <!-- No title bar: each screen draws its own header. -->
+        <item name="android:windowBackground">@color/ground</item>
+
+        <!-- Material colour roles that platform widgets use (cursor, focus, switches, ripples). -->
+        <item name="android:colorPrimary">@color/hero</item>
+        <item name="android:colorPrimaryDark">@color/hero</item>
+        <item name="android:colorAccent">@color/primary</item>
+        <item name="android:colorControlActivated">@color/primary</item>
+        <item name="android:colorControlNormal">@color/outline</item>
+        <item name="android:colorControlHighlight">@color/ripple</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/muted</item>
+        <item name="android:textColorHint">@color/muted</item>
+        <item name="android:textColorLink">@color/primary</item>
+        <item name="android:textColorHighlight">@color/text_selection</item>
+
+        <!-- Nastaliq everywhere: plain text, buttons and text fields. Nastaliq's own line height
+             is already tall (about 1.8–2.1 × the size), so no extra line spacing is set. -->
+        <item name="android:textAppearance">@style/TextAppearance.MeriNamaz</item>
+        <item name="android:textViewStyle">@style/Widget.MeriNamaz.TextView</item>
+        <item name="android:buttonStyle">@style/Widget.MeriNamaz.Button</item>
+        <item name="android:editTextStyle">@style/Widget.MeriNamaz.EditText</item>
+
+        <!-- Edge to edge: the app draws behind transparent system bars and pads its content by the
+             bars' size (AppActivity does this). Android 15+ forces this for apps targeting API 35+,
+             so the same behaviour is used on every version. Dark icons on the light ground. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/nav_bar</item>
+        <item name="android:windowLightNavigationBar">true</item> <!-- API 27+ -->
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item> <!-- API 28+: draw beside a camera cutout too -->
+    </style>
+
+    <!-- Text -->
+    <style name="TextAppearance.MeriNamaz" parent="@android:style/TextAppearance.Material">
+        <item name="android:fontFamily">@font/urdu</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+
+    <style name="TextAppearance.MeriNamaz.Button">
+        <item name="android:textSize">@dimen/text_button</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="Widget.MeriNamaz.TextView" parent="@android:style/Widget.Material.Light.TextView">
+        <item name="android:textAppearance">@style/TextAppearance.MeriNamaz</item>
+        <item name="android:fontFamily">@font/urdu</item>
+    </style>
+
+    <style name="Widget.MeriNamaz.Button" parent="@android:style/Widget.Material.Light.Button">
+        <item name="android:textAppearance">@style/TextAppearance.MeriNamaz.Button</item>
+        <item name="android:fontFamily">@font/urdu</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <!-- Nastaliq is tall: no vertical padding, or a 44 dp button clips the text. -->
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="Widget.MeriNamaz.EditText" parent="@android:style/Widget.Material.Light.EditText">
+        <item name="android:textAppearance">@style/TextAppearance.MeriNamaz</item>
+        <item name="android:fontFamily">@font/urdu</item>
+        <item name="android:textSize">@dimen/text_row_name</item>
+    </style>
+
+</resources>

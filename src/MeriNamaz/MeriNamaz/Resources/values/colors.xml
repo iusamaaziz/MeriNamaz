@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every colour in the app, from docs/میری نماز — Design Spec (v1).md and the artboards in designs/.
+     Light theme only for v1. Use these by name (@color/...), never a hex in a layout.
+     Android writes alpha first: #AARRGGBB. -->
+<resources>
+
+    <!-- Surfaces and text -->
+    <color name="ground">#F3F5F4</color>              <!-- screen background -->
+    <color name="card">#FFFFFF</color>                <!-- rows, day bar, secondary buttons -->
+    <color name="card_border">#DDE3E1</color>
+    <color name="ink">#16211E</color>                 <!-- main text -->
+    <color name="muted">#5B6763</color>               <!-- secondary text and times -->
+    <color name="outline">#C9D0CE</color>             <!-- text field and outlined button border, disabled arrow -->
+    <color name="scrim">#730A1412</color>             <!-- behind the late-prayer sheet: rgba(10,20,18,.45) -->
+
+    <!-- Hero card and widget (deep teal) -->
+    <color name="hero">#0E4F45</color>
+    <color name="on_hero">#FFFFFF</color>             <!-- prayer name, countdown -->
+    <color name="on_hero_muted">#CFE6DF</color>       <!-- "موجودہ نماز", time range, "ختم ہونے میں" -->
+    <color name="checkpoint_label">#E6F2EE</color>    <!-- prayer names under the checkpoints -->
+    <color name="checkpoint_label_excused">#B8CBC5</color>
+    <color name="track">#33FFFFFF</color>             <!-- unfilled checkpoint track: white at 20% -->
+    <color name="current_halo">#2EFFFFFF</color>      <!-- 5 px glow around the current checkpoint: white at 18% -->
+
+    <!-- Actions -->
+    <color name="primary">#0F6B5C</color>             <!-- "نماز ادا کی", "شروع کریں", links -->
+    <color name="primary_pressed">#0B5246</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_selected_fill">#E3F1ED</color> <!-- selected gender toggle on onboarding -->
+    <color name="ripple">#1F0F6B5C</color>            <!-- touch feedback: primary at 12% -->
+    <color name="text_selection">#330F6B5C</color>    <!-- selected text in a field: primary at 20% -->
+
+    <!-- Current checkpoint ring and makrooh badge -->
+    <color name="ring">#7FD8B8</color>
+    <color name="makrooh">#F2C230</color>
+    <color name="on_makrooh">#3A2E00</color>
+
+    <!-- Past-day lock banner -->
+    <color name="lock_banner_fill">#E7ECEA</color>
+    <color name="lock_banner_text">#46524E</color>
+
+    <!-- Status sets. Each status has: checkpoint (circle on the hero track), dot (row's status dot),
+         row_fill / row_border, chip_fill / chip_text. -->
+
+    <!-- On time (وقت پر) -->
+    <color name="status_ontime_checkpoint">#2E9E6A</color>
+    <color name="status_ontime_dot">#2E9E6A</color>
+    <color name="status_ontime_row_fill">#EEF8F2</color>
+    <color name="status_ontime_row_border">#CBE9D7</color>
+    <color name="status_ontime_chip_fill">#D5EFE0</color>
+    <color name="status_ontime_chip_text">#1E6E47</color>
+
+    <!-- Qaza (قضا) -->
+    <color name="status_qaza_checkpoint">#D9A400</color>
+    <color name="status_qaza_dot">#D9A400</color>
+    <color name="status_qaza_row_fill">#FDF6DE</color>
+    <color name="status_qaza_row_border">#F1DE9C</color>
+    <color name="status_qaza_chip_fill">#F8E7A8</color>
+    <color name="status_qaza_chip_text">#6E5300</color>
+
+    <!-- Missed (چھوٹ گئی) -->
+    <color name="status_missed_checkpoint">#E0625C</color>
+    <color name="status_missed_dot">#E0625C</color>
+    <color name="status_missed_row_fill">#FDF0EF</color>
+    <color name="status_missed_row_border">#F3CBC8</color>
+    <color name="status_missed_chip_fill">#F9D6D3</color>
+    <color name="status_missed_chip_text">#A1322E</color>
+
+    <!-- Current (جاری): white 44 px checkpoint with a 3 px ring, 2 px teal row border.
+         The row shows a button, not a chip; the chip colours are the artboard's, kept for completeness. -->
+    <color name="status_current_checkpoint">#FFFFFF</color>
+    <color name="status_current_dot">#0F6B5C</color>
+    <color name="status_current_row_fill">#FFFFFF</color>
+    <color name="status_current_row_border">#0F6B5C</color>
+    <color name="status_current_chip_fill">#D7ECE6</color>
+    <color name="status_current_chip_text">#0F6B5C</color>
+
+    <!-- Upcoming (باقی): checkpoint in the hero colour with a white 45% outline -->
+    <color name="status_upcoming_checkpoint">#0E4F45</color>
+    <color name="status_upcoming_checkpoint_outline">#73FFFFFF</color>
+    <color name="status_upcoming_dot">#B9C2BF</color>
+    <color name="status_upcoming_row_fill">#FFFFFF</color>
+    <color name="status_upcoming_row_border">#DDE3E1</color>
+    <color name="status_upcoming_chip_fill">#EEF1F0</color>
+    <color name="status_upcoming_chip_text">#5B6763</color>
+
+    <!-- Excused (عذر) -->
+    <color name="status_excused_checkpoint">#8A9692</color>
+    <color name="status_excused_dot">#9AA3A0</color>
+    <color name="status_excused_name">#46524E</color> <!-- prayer name in an excused row -->
+    <color name="status_excused_row_fill">#EEF0EF</color>
+    <color name="status_excused_row_border">#DCE0DE</color>
+    <color name="status_excused_chip_fill">#E0E4E2</color>
+    <color name="status_excused_chip_text">#4E5A56</color>
+
+    <!-- Navigation bar. Android 8.0 (API 26) can't draw dark navigation-bar icons, so a dark
+         see-through bar keeps its white icons readable. values-v27/colors.xml makes it transparent. -->
+    <color name="nav_bar">#801B1B1B</color>
+
+</resources>
