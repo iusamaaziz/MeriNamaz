@@ -35,7 +35,7 @@ Tick a box when its acceptance checks pass.
 - [x] TODAY-2 Header and day bar (S)
 - [x] TODAY-3 Checkpoint track custom view (M) — the reusable custom `View`
 - [x] TODAY-4 Hero card in every moment state (M)
-- [ ] TODAY-5 Five prayer rows with status colours, chips and buttons (M)
+- [x] TODAY-5 Five prayer rows with status colours, chips and buttons (M)
 - [ ] TODAY-6 Record a prayer, including the "وقت پر پڑھی یا قضا؟" question (M)
 - [ ] TODAY-7 Undo ("واپس") (S)
 - [ ] TODAY-8 Live refresh while open and rollover at Fajr (S)
@@ -253,6 +253,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** UI-2, SET-4
 - **Scope:** Five fixed rows (no RecyclerView needed for five items): status dot, name, range, and per status: Current → "نماز ادا کی" button; Missed → chip + outlined "ادا کر لی"; recorded → chip + "واپس"; Upcoming → "باقی" chip. Touch targets ≥ 44 px.
 - **Test:** After `seed week`, set the clock to show each status at least once; screenshot vs the Design Spec's status table.
+- **Result (7 Dec, emulator-5562):** `Views/PrayerRowView.cs` + `layout/view_prayer_row.xml`: status dot, name (17 sp bold) and range on the right; on the left the control `PrayerRow.Action` names: teal "نماز ادا کی" pill (44 dp), status chip + outlined "ادا کر لی" (40 dp), status chip + underlined "واپس" (44 dp touch target), or the chip alone. Row fill, border (2 dp on the current row), dot and chip colours come from each status set in `colors.xml`, drawn as shapes in code so one layout serves all six statuses; excused rows use the excused name colour and 58 dp height. "آج کی نمازیں" heads five fixed rows added in `MainActivity`. Taps raise `ActionTapped` (only for the action the row shows); TODAY-6/7 wire them. Screenshots for asr-current (on time, missed, current, upcoming), after-midnight (qaza, Isha missed and current), excused and all-done: `shots/TODAY-5-emulator-*.png`. Rows are about 80 dp tall against the artboard's 62 (Nastaliq line height again).
 
 ### TODAY-6 · Record a prayer
 - **Depends on:** TODAY-5, UI-2

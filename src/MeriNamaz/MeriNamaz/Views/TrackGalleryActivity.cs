@@ -51,12 +51,4 @@ public class TrackGalleryActivity : AppActivity
     }
 }
 
-internal static class ViewExtensions
-{
-    public static T Also<T>(this T value, Action<T> action)
-    {
-        action(value);
-        return value;
-    }
-}
 #endif
