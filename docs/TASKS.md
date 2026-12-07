@@ -67,7 +67,7 @@ Tick a box when its acceptance checks pass.
 - [x] CORE-6 Prayer windows, makrooh periods and the gap (M)
 - [x] CORE-7 "Moment" resolver: what is happening now (M)
 - [x] CORE-8 Prayer status evaluation (S)
-- [ ] CORE-9 Recording and undo policy (M)
+- [x] CORE-9 Recording and undo policy (M)
 - [ ] CORE-10 Day progress (checkpoint track) model (S)
 - [x] CORE-12 Next refresh boundary calculator (S)
 
@@ -415,6 +415,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-8
 - **Scope:** `RecordingPolicy.OnTap(prayer, now) → RecordOnTime | AskOnTimeOrQaza | NotAllowed`, and what an undo returns to. Recording allowed only within the current prayer day (until the next Fajr); never for upcoming prayers; never on past days.
 - **Test:** Tap inside window → RecordOnTime; tap Zuhr at 20:00 → Ask; tap Isha at 00:30 → Ask (still the previous day); tap yesterday's Zuhr after Fajr → NotAllowed; tap Maghrib before sunset → NotAllowed; undo of the current prayer → Current; undo of an earlier prayer → Missed.
+- **Result (7 Dec):** `Engine/RecordingPolicy.cs`: `OnTap(prayer, recorded?, isExcused, windows, now)` → `RecordOnTime | AskOnTimeOrQaza | NotAllowed` (only on the current prayer day, i.e. `windows.Day.Contains(now)`; never upcoming, already recorded or excused); `CanUndo` (current prayer day, a record, not excused); `AfterUndo` → Current inside the window, Missed after; and `RowActionFor`, the UI-1 `RowAction` from the same rules, so DATA-3 can't drift from them. Every case from the task passes, plus Isha one tick before the next Fajr (still askable) and at it (not allowed), excused days, double records, and a past day with no row actions.
 
 ### CORE-10 · Day progress (checkpoint track) model
 - **Depends on:** CORE-7, CORE-8
