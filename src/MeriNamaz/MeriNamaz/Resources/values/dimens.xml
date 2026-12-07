@@ -51,5 +51,7 @@
     <dimen name="screen_padding_vertical">20dp</dimen>
     <dimen name="section_gap">14dp</dimen>
     <dimen name="row_gap">8dp</dimen>
+    <dimen name="day_bar_padding_horizontal">4dp</dimen>
+    <dimen name="day_bar_padding_vertical">2dp</dimen>
 
 </resources>
