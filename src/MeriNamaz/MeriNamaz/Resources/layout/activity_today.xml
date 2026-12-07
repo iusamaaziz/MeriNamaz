@@ -102,6 +102,38 @@
                 android:tint="@color/day_arrow" />
         </LinearLayout>
 
+        <!-- Past days only (PAST-1): "پچھلے دن صرف دیکھے جا سکتے ہیں" -->
+        <LinearLayout
+            android:id="@+id/lock_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_gap"
+            android:background="@drawable/bg_lock_banner"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/lock_banner_padding_horizontal"
+            android:paddingEnd="@dimen/lock_banner_padding_horizontal"
+            android:paddingTop="@dimen/lock_banner_padding_vertical"
+            android:paddingBottom="@dimen/lock_banner_padding_vertical"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_lock"
+                android:tint="@color/lock_banner_text" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/badge_gap"
+                android:includeFontPadding="false"
+                android:text="@string/past_day_locked"
+                android:textColor="@color/lock_banner_text"
+                android:textSize="@dimen/text_body_small" />
+        </LinearLayout>
+
         <!-- Hero card (TODAY-4) -->
         <com.usamaaziz.merinamaz.HeroCardView
             android:id="@+id/hero"
