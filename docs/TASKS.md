@@ -61,7 +61,7 @@ Tick a box when its acceptance checks pass.
 
 ### M6 · Core engine (backend)
 - [x] CORE-1 Decide: existing C# Adhan port or own port (S)
-- [ ] CORE-3 Okara reference timetable fixtures (S)
+- [x] CORE-3 Okara reference timetable fixtures (S)
 - [ ] CORE-4 Daily prayer-time calculation (Karachi 18°/18°, Standard Asr) (L)
 - [ ] CORE-5 Islamic midnight and the Fajr-to-Fajr prayer day (M)
 - [ ] CORE-6 Prayer windows, makrooh periods and the gap (M)
@@ -379,6 +379,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-2
 - **Scope:** Expected Fajr, sunrise, Zuhr, Asr (Standard), Maghrib, Isha for Okara on at least 14 dates: both solstices, both equinoxes, the 1st of every month, and 28 Nov (design sample). Source must use Karachi 18°/18° with Standard (not Hanafi) Asr; record the source in the fixture file. Store as CSV/JSON in the test project.
 - **Test:** A test loads the fixture and asserts 14+ rows parse. Source and any known per-prayer offsets documented.
+- **Result (7 Dec):** `MeriNamaz.Core.Tests/Fixtures/okara-timetable.csv`, 17 days of 2026 (the 1st of every month, both equinoxes, both solstices, 28 Nov) with Fajr, sunrise, Dhuhr, Asr, Maghrib, Isha and Islamic midnight, from the AlAdhan API with Karachi 18°/18° (method 1), Standard Asr (school 0) and midnight halfway from sunset to Fajr (midnightMode 1) at 30.81° N, 73.45° E, Asia/Karachi. AlAdhan is PrayTimes-based, so it's independent of the Adhan code CORE-4 ports. Expected differences, documented in the file: AlAdhan's Dhuhr is solar noon while Adhan's Karachi adds 1 minute; rounding may differ by a minute. `OkaraTimetable.Load()`/`.Rows` feed CORE-4's theories. Tests: the required dates are present, and each day's times run in order. For 28 Nov the real times are Fajr 5:19, sunrise 6:43, Dhuhr 11:54, Asr 2:46, Maghrib 5:04, Isha 6:29, midnight 11:12 (the fake's sample times are close but not equal).
 
 ### CORE-4 · Daily prayer-time calculation
 - **Depends on:** CORE-1, CORE-2, CORE-3
