@@ -26,6 +26,13 @@
     <string name="action_record_late">ادا کر لی</string>
     <string name="action_undo">واپس</string>
 
+    <!-- Late-prayer sheet (TODAY-6). %1$s is the prayer, %2$s the time its window ended. -->
+    <string name="sheet_title">%1$s کب پڑھی؟</string>
+    <string name="sheet_subtitle">%1$s کا وقت %2$s پر ختم ہو گیا تھا</string>
+    <string name="answer_on_time">وقت پر پڑھی</string>
+    <string name="answer_qaza">قضا پڑھی</string>
+    <string name="cancel">منسوخ</string>
+
     <!-- Widgets (WID-2…; WID-9 polishes the picker names and descriptions) -->
     <string name="widget_main_name">میری نماز</string>
 

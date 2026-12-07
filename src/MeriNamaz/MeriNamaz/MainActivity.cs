@@ -33,6 +33,10 @@ public class MainActivity : AppActivity
         SetContentView(Resource.Layout.activity_today);
         CreateRows();
 
+        // Reopen the question if the activity was recreated (rotation) while it was showing.
+        if (savedInstanceState?.ContainsKey(SheetKey) == true)
+            _reopenSheetFor = (Prayer)savedInstanceState.GetInt(SheetKey);
+
         // Opened from a widget: focus its prayer once drawn. Not again when Android recreates the
         // screen (rotation), which replays the same intent.
         if (savedInstanceState is null)
@@ -47,6 +51,23 @@ public class MainActivity : AppActivity
         _focus = WidgetLaunch.Read(intent);
     }
 
+    private const string SheetKey = "late_sheet_prayer";
+    private LatePrayerSheet? _sheet;
+    private Prayer? _reopenSheetFor;
+
+    protected override void OnSaveInstanceState(Bundle outState)
+    {
+        base.OnSaveInstanceState(outState);
+        if (_sheet is { IsShowing: true } sheet)
+            outState.PutInt(SheetKey, (int)sheet.Prayer);
+    }
+
+    protected override void OnDestroy()
+    {
+        _sheet?.Dismiss();
+        base.OnDestroy();
+    }
+
     protected override void OnResume()
     {
         base.OnResume();
@@ -57,6 +78,12 @@ public class MainActivity : AppActivity
         // the debug switch) redraw the screen at once.
         Days.Changed += OnDaysChanged;
         Render();
+
+        if (_reopenSheetFor is { } prayer)
+        {
+            _reopenSheetFor = null;
+            AskOnTimeOrQaza(prayer);
+        }
     }
 
     protected override void OnPause()
@@ -137,9 +164,33 @@ public class MainActivity : AppActivity
         }).ToArray();
     }
 
-    /// <summary>Taps on a row's button or link. Recording and undo are wired in TODAY-6 and TODAY-7.</summary>
+    /// <summary>
+    /// Taps on a row's button or link (PRD, "Recording rules"). The service decides what a tap
+    /// means: inside the window it records on time at once; after it, the answer to
+    /// "وقت پر پڑھی یا قضا؟" is needed first. Undo is wired in TODAY-7. Every change raises
+    /// <c>Changed</c>, which redraws this screen (and, from WID-4, the widgets).
+    /// </summary>
     private void OnRowAction(Prayer prayer, RowAction action)
     {
+        switch (action)
+        {
+            case RowAction.Record:
+            case RowAction.RecordLate:
+                if (Days.Record(prayer) == RecordResult.NeedsOnTimeOrQazaAnswer)
+                    AskOnTimeOrQaza(prayer);
+                break;
+        }
+    }
+
+    private void AskOnTimeOrQaza(Prayer prayer)
+    {
+        var row = Days.GetToday().Rows[(int)prayer];
+        if (row.Action != RowAction.RecordLate)
+            return; // the day moved on (e.g. past Fajr) since the tap
+
+        _sheet?.Dismiss();
+        _sheet = new LatePrayerSheet(this, row, answer => Days.Record(prayer, answer));
+        _sheet.Show();
     }
 
     /// <summary>
