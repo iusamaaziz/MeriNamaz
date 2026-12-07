@@ -64,7 +64,7 @@ Tick a box when its acceptance checks pass.
 - [x] CORE-3 Okara reference timetable fixtures (S)
 - [x] CORE-4 Daily prayer-time calculation (Karachi 18°/18°, Standard Asr) (L)
 - [x] CORE-5 Islamic midnight and the Fajr-to-Fajr prayer day (M)
-- [ ] CORE-6 Prayer windows, makrooh periods and the gap (M)
+- [x] CORE-6 Prayer windows, makrooh periods and the gap (M)
 - [ ] CORE-7 "Moment" resolver: what is happening now (M)
 - [ ] CORE-8 Prayer status evaluation (S)
 - [ ] CORE-9 Recording and undo policy (M)
@@ -397,6 +397,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-5
 - **Scope:** Windows: Fajr [dawn, sunrise), Zuhr [zawal, Asr), Asr [Asr, sunset), Maghrib [sunset, Isha), Isha [Isha, Islamic midnight). Makrooh (15 min each): sunrise [sunrise, +15), zawal [Zuhr − 15, Zuhr), end of Asr [sunset − 15, sunset). Gap: [sunrise + 15, Zuhr − 15). All intervals half-open `[start, end)`.
 - **Test:** For three dates, every boundary checked at −1 s, 0 and +1 s; the windows plus gaps cover the whole prayer day with no overlap except end-of-Asr (Asr + makrooh flag).
+- **Result (7 Dec):** `Engine/DayWindows.cs`: from a `PrayerDay`, the five prayer windows (indexer by `Prayer`), the sunrise, zawal and end-of-Asr makrooh periods (15 min each), the gap, and the after-midnight stretch, all half-open `TimeWindow`s; `Segments` lists the nine pieces in order (Fajr, sunrise makrooh, gap, zawal makrooh, Zuhr, Asr, Maghrib, Isha, after midnight) and `SegmentAt(instant)` finds one. Tests on 28 Nov 2026, 21 Jun 2027 and 20 Mar 2027: every boundary at −1 s, 0 and +1 s; the segments tile Fajr to next Fajr with no gap or overlap and none is empty; the end-of-Asr period is the only overlap (inside Asr); every day of 2027 has a gap over 3 hours.
 
 ### CORE-7 · "Moment" resolver
 - **Depends on:** CORE-6
