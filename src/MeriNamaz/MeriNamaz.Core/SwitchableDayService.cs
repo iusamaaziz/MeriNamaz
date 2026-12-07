@@ -45,6 +45,12 @@ public sealed class SwitchableDayService : IDayService
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// Raises <see cref="Changed"/> without a change in the service, for a debug clock jump or a
+    /// debug edit made straight to the store, so screens and widgets redraw at once.
+    /// </summary>
+    public void NotifyChanged() => Changed?.Invoke(this, EventArgs.Empty);
+
     private void OnInnerChanged(object? sender, EventArgs e) => Changed?.Invoke(this, e);
 
     public Profile? GetProfile() => Current.GetProfile();

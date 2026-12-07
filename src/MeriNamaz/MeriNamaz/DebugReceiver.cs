@@ -15,8 +15,10 @@ namespace MeriNamaz;
 /// adb -s emulator-5560 shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es excused today
 /// adb -s emulator-5560 shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es store show
 /// </code>
-/// <c>excused</c> takes <c>today</c>, <c>off</c> (clears today) or a date such as <c>2026-11-24</c>; an
-/// excused day only shows for a woman's profile. Extras can be combined; they apply in the order
+/// <c>excused</c> takes <c>today</c>, <c>off</c> (clears today) or a date such as <c>2026-11-24</c>
+/// (on the real engine, a date toggles); an excused day only shows for a woman's profile. With the
+/// real engine in front, <c>--es now</c>, <c>--ez reset true</c> and <c>--es seed week|week-female|none</c>
+/// drive its clock and SQLite data (WIRE-3; see <see cref="ApplyReal"/>). Extras can be combined; they apply in the order
 /// scenario, advance, excused. <c>store show</c> (DATA-4) is sent on its own: it prints what the
 /// SQLite store holds (schema version, profile, the last seven prayer days' records and excused
 /// days), only reads, and works whichever day service is registered. The result (or the error)
@@ -35,9 +37,18 @@ public class DebugReceiver : BroadcastReceiver
         try
         {
             var store = intent?.GetStringExtra("store");
-            result = store is not null
-                ? Store(store)
-                : Apply(intent?.GetStringExtra("scenario"), intent?.GetStringExtra("advance"), intent?.GetStringExtra("excused"));
+            var now = intent?.GetStringExtra("now");
+            var seed = intent?.GetStringExtra("seed");
+            var reset = intent?.GetBooleanExtra("reset", false) ?? false;
+            var excused = intent?.GetStringExtra("excused");
+            var services = (SwitchableDayService)MainApplication.DayService;
+
+            if (store is not null)
+                result = Store(store);
+            else if (now is not null || seed is not null || reset || (excused is not null && services.Current is not FakeDayService))
+                result = ApplyReal(services, now, reset, seed, excused);
+            else
+                result = Apply(intent?.GetStringExtra("scenario"), intent?.GetStringExtra("advance"), excused);
             Log.Info(Tag, result);
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException)
@@ -60,7 +71,7 @@ public class DebugReceiver : BroadcastReceiver
         // "real" puts the real engine back (WIRE-1); any scenario puts the fake in front of it.
         if (scenario == "real")
         {
-            services.SwitchTo(Real);
+            services.SwitchTo(RealService);
             return Describe(services.GetToday()) + " | engine: real";
         }
 
@@ -102,7 +113,7 @@ public class DebugReceiver : BroadcastReceiver
     private static IDayService? _real;
     private static FakeDayService? _fake;
 
-    private static IDayService Real => _real ?? ((SwitchableDayService)MainApplication.DayService).Current;
+    private static IDayService RealService => _real ?? ((SwitchableDayService)MainApplication.DayService).Current;
 
     private static FakeDayService Fake
     {
@@ -113,6 +124,72 @@ public class DebugReceiver : BroadcastReceiver
                 _real = services.Current;
             return _fake ??= new FakeDayService();
         }
+    }
+
+    /// <summary>
+    /// The real engine's debug controls (WIRE-3), each also putting the real engine in front:
+    /// <list type="bullet">
+    /// <item><c>--es now 2026-12-08T00:30:00+05:00</c>: the engine's clock jumps to that instant and keeps ticking.</item>
+    /// <item><c>--ez reset true</c>: back to the phone's real clock.</item>
+    /// <item><c>--es seed week</c> (or <c>week-female</c>): a profile and seven days of history in SQLite,
+    /// dated back from the engine's current prayer day; <c>--es seed none</c>: wipe everything, like a fresh install.</item>
+    /// <item><c>--es excused today|off|yyyy-MM-dd</c>: mark (or with <c>off</c>, clear today's) excused day in SQLite.</item>
+    /// </list>
+    /// Applied in the order reset, now, seed, excused.
+    /// </summary>
+    private static string ApplyReal(SwitchableDayService services, string? now, bool reset, string? seed, string? excused)
+    {
+        services.SwitchTo(RealService);
+        var clock = MainApplication.DebugClock;
+
+        if (reset)
+            clock.Reset();
+
+        if (now is not null)
+        {
+            if (!DateTimeOffset.TryParse(now, System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out var instant))
+                throw new ArgumentException($"can't read now '{now}'; use e.g. 2026-12-08T00:30:00+05:00");
+            clock.Set(instant);
+        }
+
+        var store = MainApplication.Store;
+        var today = Core.Engine.PrayerDay.For(clock.UtcNow).Date;
+        switch (seed)
+        {
+            case null:
+                break;
+            case "week" or "week-female":
+                ((MeriNamaz.Data.SqlitePrayerStore)store).Wipe();
+                StoreSeeder.SeedWeek(store, today, clock.UtcNow, seed == "week" ? Gender.Male : Gender.Female);
+                break;
+            case "none":
+                ((MeriNamaz.Data.SqlitePrayerStore)store).Wipe();
+                break;
+            default:
+                throw new ArgumentException($"can't read seed '{seed}'; use week, week-female or none");
+        }
+
+        switch (excused)
+        {
+            case null:
+                break;
+            case "today":
+                store.SetExcused(today, true);
+                break;
+            case "off":
+                store.SetExcused(today, false);
+                break;
+            default:
+                if (!DateOnly.TryParseExact(excused, "yyyy-MM-dd", out var day))
+                    throw new ArgumentException($"can't read excused '{excused}'; use today, off or yyyy-MM-dd");
+                store.SetExcused(day, !store.IsExcused(day));
+                break;
+        }
+
+        services.NotifyChanged(); // the clock or the store changed under the service: redraw everything
+        var offset = clock.Offset == TimeSpan.Zero ? "real clock" : $"clock shifted {clock.Offset:c}";
+        return Describe(services.GetToday()) + $" | engine: real, {offset}";
     }
 
     private static string Store(string command)
