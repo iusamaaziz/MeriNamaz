@@ -20,6 +20,8 @@ An Android app where each family member tracks their own five daily fard prayers
 - **Countdown refresh:** a non-wakeup `AlarmManager` alarm every minute, plus alarms at each window boundary. Because the APK is sideloaded, use `USE_EXACT_ALARM`, which is granted at install with no prompt. When the screen is off, updates wait and catch up when it turns on.
 - **Privacy:** `android:allowBackup="false"`, no `INTERNET` permission, no analytics.
 
+- **Prayer-time code (CORE-1, 7 Dec 2026):** port the needed parts of **adhan-js** (batoulapps, MIT, v4.4.6, actively maintained) into `MeriNamaz.Core` instead of taking a NuGet package. The only C# port is the `Adhan` 0.9.0 package: a one-release fork (Feb 2025, 0 stars) of davidpet86/adhan-csharp, which hasn't changed since 2019; it returns UTC `DateTime`s and would tie the app's core to code nobody maintains. We need only a small part of Adhan (solar coordinates, equation of time, hour angles, Standard Asr shadow, Fajr/Isha at 18°, rounding to the minute, and the "middle of the night" for Islamic midnight), about 300 lines, which keeps Core dependency-free and safe under `TrimMode=full`. Follow adhan-js's behaviour where it matters: Karachi is 18°/18° **with Zuhr = solar noon + 1 minute** (`methodAdjustments.dhuhr = 1`, the safety offset in open decision 5, to be confirmed against CORE-3's timetable), times round to the nearest minute, and Islamic midnight is sunset + (next Fajr − sunset) / 2. Credit Adhan's MIT licence in `docs/licenses/` with the port.
+
 ### v1 scope
 Onboarding (name and gender, which can't be changed later), Today (one-tap record, automatic colours, undo, late-prayer question), Past days (view only), all five widgets, and the prayer-time engine for Okara (Karachi method 18°/18°, Standard Asr, Isha ending at Islamic midnight).
 
@@ -39,7 +41,7 @@ GPS or other cities, notifications or azan, Jumu'ah, sunnah or witr, stats or st
 - `MeriNamaz.Core.Tests` (xUnit): checks the engine against published Okara timetables and the edge cases (window boundaries, midnight to Fajr, makrooh periods, late recording until the next Fajr).
 - `MeriNamaz` (Android app): activities, widgets, alarms and the SQLite store (sqlite-net-pcl).
 
-For prayer times, evaluate existing C# ports of the open-source Adhan library. If none is maintained, port the needed parts of the algorithm into `MeriNamaz.Core`.
+For prayer times we port the needed parts of the open-source Adhan library into `MeriNamaz.Core` (decided in CORE-1, below); there is no NuGet dependency.
 
 ## Build order
 

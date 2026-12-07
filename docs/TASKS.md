@@ -60,7 +60,7 @@ Tick a box when its acceptance checks pass.
 - [x] PAST-2 History bounds and excused past days (S)
 
 ### M6 · Core engine (backend)
-- [ ] CORE-1 Decide: existing C# Adhan port or own port (S)
+- [x] CORE-1 Decide: existing C# Adhan port or own port (S)
 - [ ] CORE-3 Okara reference timetable fixtures (S)
 - [ ] CORE-4 Daily prayer-time calculation (Karachi 18°/18°, Standard Asr) (L)
 - [ ] CORE-5 Islamic midnight and the Fajr-to-Fajr prayer day (M)
@@ -373,6 +373,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** SET-2
 - **Scope:** Timeboxed (half a day). Look for maintained C# ports of Adhan; judge licence, last activity, `net10.0` compatibility, Karachi + Standard Asr support, test coverage. If none is good, port only the needed astronomy (sun declination, equation of time, hour angle) into Core.
 - **Test:** Decision written into `CLAUDE.md` → Decisions with the reason. No code yet.
+- **Result (7 Dec):** Own port, from adhan-js. Candidates checked on NuGet and GitHub: `Adhan` 0.9.0 (the only C# Adhan port: a single-release fork, Feb 2025, of davidpet86/adhan-csharp, last changed 2019; MIT; netstandard2.1; UTC `DateTime` API), `PrayerTimePlus` 0.3.0 (new, 159 downloads, one author), and several ports of praytimes.org (`PrayerTimes.Library`, `PrayTimes`, `PrayerTimesManager`), none actively maintained or tested against published timetables. adhan-js (MIT, v4.4.6, Aug 2026, commits this week) is the maintained reference and has shared test timetables. Decision and reasons in `CLAUDE.md` → Decisions. Noted for CORE-4: Karachi in Adhan adds 1 minute to Zuhr, and times round to the nearest minute.
 
 ### CORE-3 · Okara reference timetable fixtures
 - **Depends on:** CORE-2
