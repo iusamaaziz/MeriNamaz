@@ -3,6 +3,7 @@ using Android.OS;
 using Android.Widget;
 using MeriNamaz.Core;
 using MeriNamaz.Views;
+using MeriNamaz.Widgets;
 
 namespace MeriNamaz;
 
@@ -36,6 +37,19 @@ public class MainActivity : AppActivity
         // Reopen the question if the activity was recreated (rotation) while it was showing.
         if (savedInstanceState?.ContainsKey(SheetKey) == true)
             _reopenSheetFor = (Prayer)savedInstanceState.GetInt(SheetKey);
+
+        // Opened from a widget: focus its prayer once drawn. Not again when Android recreates the
+        // screen (rotation), which replays the same intent.
+        if (savedInstanceState is null)
+            _focus = WidgetLaunch.Read(Intent);
+    }
+
+    /// <summary>A widget tapped while Today is already open: Android reuses this screen and hands it the new intent.</summary>
+    protected override void OnNewIntent(Intent? intent)
+    {
+        base.OnNewIntent(intent);
+        Intent = intent;
+        _focus = WidgetLaunch.Read(intent);
     }
 
     private const string SheetKey = "late_sheet_prayer";
@@ -119,6 +133,35 @@ public class MainActivity : AppActivity
             _rows[i].Bind(day.Rows[i], day.IsExcused);
 
         ScheduleNextRedraw(day);
+
+        if (_focus is { } focus)
+        {
+            _focus = null;
+            // The day's own current row wins: the widget's extra can be up to a minute old.
+            FocusRow(day.CurrentRow?.Prayer ?? focus);
+        }
+    }
+
+    private Prayer? _focus;
+
+    /// <summary>
+    /// Scrolls the prayer's row into view and briefly flashes it (TASKS.md WID-3). The row already
+    /// shows its current-prayer border; the flash shows where the eye should go.
+    /// </summary>
+    private void FocusRow(Prayer prayer)
+    {
+        var row = _rows[(int)prayer];
+        var scroll = FindViewById<ScrollView>(Resource.Id.today_scroll)!;
+        // Wait for layout, so the row has its final position.
+        scroll.Post(() =>
+        {
+            var rect = new Android.Graphics.Rect();
+            row.GetDrawingRect(rect);
+            scroll.OffsetDescendantRectToMyCoords(row, rect);
+            scroll.SmoothScrollTo(0, Math.Max(0, rect.Top - scroll.Height / 3));
+            row.Alpha = 0.35f;
+            row.Animate()!.Alpha(1f).SetStartDelay(150).SetDuration(700).Start();
+        });
     }
 
     private PrayerRowView[] _rows = [];
