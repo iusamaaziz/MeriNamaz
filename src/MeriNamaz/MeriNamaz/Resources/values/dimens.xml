@@ -63,5 +63,12 @@
     <dimen name="hero_countdown_overlap">-4dp</dimen>
     <dimen name="badge_gap">8dp</dimen>
     <dimen name="chip_padding_horizontal">10dp</dimen>
+    <dimen name="row_padding_horizontal">14dp</dimen>
+    <dimen name="row_padding_vertical">4dp</dimen>
+    <dimen name="row_min_height_excused">58dp</dimen>
+    <dimen name="row_dot_gap">10dp</dimen>
+    <dimen name="row_control_gap">6dp</dimen>
+    <dimen name="undo_padding_horizontal">8dp</dimen>
+    <dimen name="late_button_padding_horizontal">14dp</dimen>
 
 </resources>

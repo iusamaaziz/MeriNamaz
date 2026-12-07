@@ -109,12 +109,22 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/section_gap" />
 
-        <!-- Prayer rows (TODAY-5) -->
+        <!-- Prayer rows (TODAY-5): "آج کی نمازیں" and five PrayerRowViews added in code -->
+        <TextView
+            android:id="@+id/rows_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/section_gap"
+            android:includeFontPadding="false"
+            android:text="@string/section_today"
+            android:textSize="@dimen/text_section"
+            android:textStyle="bold" />
+
         <LinearLayout
             android:id="@+id/rows_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/section_gap"
+            android:layout_marginTop="@dimen/row_gap"
             android:orientation="vertical" />
 
     </LinearLayout>

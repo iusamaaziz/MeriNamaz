@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Contents of PrayerRowView (a horizontal LinearLayout): the status dot, name and range on the
+     right, and the chip and/or button on the left. Colours are set in code from the status. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <View
+        android:id="@+id/row_dot"
+        android:layout_width="@dimen/status_dot"
+        android:layout_height="@dimen/status_dot" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/row_dot_gap"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/row_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:textSize="@dimen/text_row_name"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/row_range"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_label" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/row_chip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:includeFontPadding="false"
+        android:paddingStart="@dimen/chip_padding_horizontal"
+        android:paddingEnd="@dimen/chip_padding_horizontal"
+        android:textSize="@dimen/text_label" />
+
+    <!-- "واپس": a quiet underlined link with a full 44 dp touch target -->
+    <TextView
+        android:id="@+id/row_undo"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/touch_target"
+        android:background="?android:attr/selectableItemBackground"
+        android:gravity="center"
+        android:paddingStart="@dimen/undo_padding_horizontal"
+        android:paddingEnd="@dimen/undo_padding_horizontal"
+        android:text="@string/action_undo"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_label" />
+
+    <!-- "ادا کر لی": outlined, for a missed prayer -->
+    <Button
+        android:id="@+id/row_record_late"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/button_height_small"
+        android:layout_marginStart="@dimen/row_control_gap"
+        android:minHeight="@dimen/button_height_small"
+        android:minWidth="0dp"
+        android:paddingStart="@dimen/late_button_padding_horizontal"
+        android:paddingEnd="@dimen/late_button_padding_horizontal"
+        android:text="@string/action_record_late"
+        android:textColor="@color/status_missed_chip_text"
+        android:textSize="@dimen/text_body_small" />
+
+    <!-- "نماز ادا کی": the teal pill, for the prayer inside its window -->
+    <Button
+        android:id="@+id/row_record"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/button_height"
+        android:minWidth="0dp"
+        android:text="@string/action_record"
+        android:textColor="@color/on_primary" />
+
+</merge>
