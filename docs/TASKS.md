@@ -47,7 +47,7 @@ Tick a box when its acceptance checks pass.
 - [x] WID-2 Main widget 4×2, every state (L) — every scenario screenshotted on the emulator, 7 Dec (`docs/widgets/wid-2-states.png`); One UI look is with the phone checks
 - [x] WID-3 Widget tap opens Today focused on the current prayer (S) — emulator, 7 Dec; after a Settings force-stop the tap does nothing until the app is opened (Android behaviour)
 - [x] WID-4 App changes push to every placed widget at once (S) — emulator, 7 Dec
-- [ ] WID-5 Compact A: segmented bar 4×2 (M)
+- [x] WID-5 Compact A: segmented bar 4×2 (M) — every scenario on the emulator, 7 Dec (`docs/widgets/wid-5-states.png`)
 - [ ] WID-6 Compact B: name pills 4×2 (M)
 - [ ] WID-7 Compact C: mini dots 4×1 (M)
 - [ ] WID-8 Compact D: square ring 2×2, drawn as a bitmap (M)
@@ -321,6 +321,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** WID-2 (shared binder code), SPK-1 for C
 - **Scope:** Each a separate provider (fixed `Name`) and layout per `WidgetCompact.dc.html`, sharing one "bind from DayService view model" helper with WID-2. All states as in WID-2.
 - **Test (each):** Place on the home screen; the same 6 debug-clock states as WID-2; screenshots; no Nastaliq clipping in C at 84 px tall at default and largest font size.
+- **Result WID-5 (7 Dec, emulator):** `Widgets/SegmentWidget.cs` (`com.usamaaziz.merinamaz.SegmentWidget`, picker name "میری نماز · پٹی" until WID-9). Every widget now derives from `BitmapWidget` (one shared `widget_bitmap` layout, card colour swapped per widget, tap to Today) and the compact ones share `CompactParts`: status colours (current white, upcoming white 20%, excused grey), the title line, the caption-over-countdown block, and `Frame`, which centres the artboard-height design (140 dp here) in a taller widget or scales it down to fit. Derived where the artboard shows only Asr: the end-of-Asr "مکروہ وقت" badge takes the range's place; in the gap and after midnight the countdown keeps its caption; excused days are plain grey bars with lighter names.
 
 ### WID-8 · Compact D: square ring 2×2
 - **Depends on:** WID-2, TODAY-3

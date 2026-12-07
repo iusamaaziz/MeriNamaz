@@ -188,22 +188,24 @@ public sealed class SpikeCompactCWidget : SpikeWidget
 }
 
 /// <summary>Asks the launcher to pin a spike widget (shows the system "Add to home screen" sheet):
-/// <c>adb shell am start -n com.usamaaziz.merinamaz/.SpikePinActivity --es which main|c|main-widget</c></summary>
+/// <c>adb shell am start -n com.usamaaziz.merinamaz/.SpikePinActivity --es which main|c|com.usamaaziz.merinamaz.MainWidget</c></summary>
 [Activity(Name = "com.usamaaziz.merinamaz.SpikePinActivity", Exported = true, NoHistory = true)]
 public sealed class SpikePinActivity : Activity
 {
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
-        var which = Intent?.GetStringExtra("which") switch
+        // "main" or "c" for the spike widgets, or a provider's Java name, e.g. com.usamaaziz.merinamaz.SegmentWidget.
+        var which = Intent?.GetStringExtra("which") ?? "main";
+        var component = which switch
         {
-            "c" => typeof(SpikeCompactCWidget),
-            "main-widget" => typeof(Widgets.MainWidget),
-            _ => typeof(SpikeMainWidget),
+            "c" => new ComponentName(this, Java.Lang.Class.FromType(typeof(SpikeCompactCWidget))),
+            "main" => new ComponentName(this, Java.Lang.Class.FromType(typeof(SpikeMainWidget))),
+            _ => new ComponentName(PackageName!, which),
         };
         var manager = AppWidgetManager.GetInstance(this)!;
-        var ok = manager.IsRequestPinAppWidgetSupported && manager.RequestPinAppWidget(new ComponentName(this, Java.Lang.Class.FromType(which)), null, null);
-        Log.Info("MeriNamaz.Spike", $"pin {which.Name}: {ok}");
+        var ok = manager.IsRequestPinAppWidgetSupported && manager.RequestPinAppWidget(component, null, null);
+        Log.Info("MeriNamaz.Spike", $"pin {component.ClassName}: {ok}");
         Finish();
     }
 }
