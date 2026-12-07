@@ -9,6 +9,20 @@ public sealed class DayServiceContractTestsOnRealService : DayServiceContractTes
     protected override IDayService Create(FakeClock clock) => new DayService(clock, new FakePrayerStore());
 }
 
+/// <summary>The same contract with the real store underneath, as the app will run it (WIRE-1).</summary>
+public sealed class DayServiceContractTestsOnSqlite : DayServiceContractTests, IDisposable
+{
+    private TempDatabase? _db;
+
+    protected override IDayService Create(FakeClock clock)
+    {
+        _db = new TempDatabase();
+        return new DayService(clock, _db.Open());
+    }
+
+    public void Dispose() => _db?.Dispose();
+}
+
 /// <summary>
 /// What only the real service has to get right: real Okara times, and that every change goes to
 /// the store (and nothing else holds state), so it survives the process being killed.
