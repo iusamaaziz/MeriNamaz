@@ -75,7 +75,7 @@ Tick a box when its acceptance checks pass.
 - [x] DATA-1 Entities and store interface (S)
 - [x] DATA-2 SQLite store with schema versioning (M)
 - [x] DATA-3 Real day service behind `IDayService` (M)
-- [ ] DATA-4 Database lifecycle in the app (S)
+- [x] DATA-4 Database lifecycle in the app (S)
 
 ### M8 · Wire the backend into the UI
 - [ ] WIRE-1 Swap the fake for the real day service (S)
@@ -457,6 +457,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** DATA-2, TODAY-1
 - **Scope:** Register the store in the existing `MainApplication` composition root (from TODAY-1), not yet used by the UI. DB file in the app-private files folder (`FilesDir`, like an app-private `%LocalAppData%`).
 - **Test (on phone):** A record written via a temporary debug hook survives `adb -s $S shell am force-stop com.usamaaziz.merinamaz` and a phone restart. `adb -s $S shell run-as com.usamaaziz.merinamaz ls files` shows the DB (Debug builds only).
+- **Result (7 Dec, own emulator `merinamaz_data` on emulator-5568):** `MainApplication.Store` (`IPrayerStore`) is a `SqlitePrayerStore` on `FilesDir/merinamaz.db`, opened (and migrated) lazily on first use; `MainApplication.DatabasePath` names the file. Not used by the UI yet (WIRE-1). Debug gains a read-only `--es store show` on `DebugReceiver` (schema version, profile, last 7 days' records and excused days). Checked with a throwaway write hook (not committed): profile + Fajr qaza + an excused day written, then the same `store show` output after `am force-stop` and after an emulator reboot; `run-as … ls files` lists `merinamaz.db` (16 KB, `-rw-------`). Release (`TrimMode=full`): a throwaway startup round trip logged the profile and record back intact, so sqlite-net's row setters and the native `libe_sqlite3.so` (arm64, 16 KB-aligned LOAD segments, `zipalign -P 16` passes) work on device. The emulator was enough; the phone wasn't touched.
 
 ---
 
