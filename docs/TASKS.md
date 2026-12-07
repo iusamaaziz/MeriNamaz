@@ -49,7 +49,7 @@ Tick a box when its acceptance checks pass.
 - [x] WID-4 App changes push to every placed widget at once (S) — emulator, 7 Dec
 - [x] WID-5 Compact A: segmented bar 4×2 (M) — every scenario on the emulator, 7 Dec (`docs/widgets/wid-5-states.png`)
 - [x] WID-6 Compact B: name pills 4×2 (M) — every scenario on the emulator, 7 Dec (`docs/widgets/wid-6-states.png`)
-- [ ] WID-7 Compact C: mini dots 4×1 (M)
+- [x] WID-7 Compact C: mini dots 4×1 (M) — every scenario on the emulator, no clipping at 100% and 200% font size, 7 Dec (`docs/widgets/wid-7-*.png`)
 - [ ] WID-8 Compact D: square ring 2×2, drawn as a bitmap (M)
 - [ ] WID-9 Widget picker polish: names, previews, sizes, no-profile state (S)
 
@@ -323,6 +323,7 @@ Tick a box when its acceptance checks pass.
 - **Test (each):** Place on the home screen; the same 6 debug-clock states as WID-2; screenshots; no Nastaliq clipping in C at 84 px tall at default and largest font size.
 - **Result WID-5 (7 Dec, emulator):** `Widgets/SegmentWidget.cs` (`com.usamaaziz.merinamaz.SegmentWidget`, picker name "میری نماز · پٹی" until WID-9). Every widget now derives from `BitmapWidget` (one shared `widget_bitmap` layout, card colour swapped per widget, tap to Today) and the compact ones share `CompactParts`: status colours (current white, upcoming white 20%, excused grey), the title line, the caption-over-countdown block, and `Frame`, which centres the artboard-height design (140 dp here) in a taller widget or scales it down to fit. Derived where the artboard shows only Asr: the end-of-Asr "مکروہ وقت" badge takes the range's place; in the gap and after midnight the countdown keeps its caption; excused days are plain grey bars with lighter names.
 - **Result WID-6 (7 Dec, emulator):** `Widgets/PillsWidget.cs` (`com.usamaaziz.merinamaz.PillsWidget`, "میری نماز · نام" until WID-9). Finished prayers are pills in their status colour with white names; the current one is white with a teal bold name and a 3 dp mint ring; upcoming ones are outlined at white 35%; an excused day is all grey. The countdown ends in "باقی" while a window or makrooh period is ending; in the gap and after midnight it gets its caption instead, smaller and muted ("شروع ہونے میں 3 گھنٹے 20 منٹ"), since "باقی" would read as time left. The end-of-Asr badge takes the range's place, as on A.
+- **Result WID-7 (7 Dec, emulator):** `Widgets/DotsWidget.cs` (`com.usamaaziz.merinamaz.DotsWidget`, 4×1, "میری نماز · نقطے" until WID-9). The prayer with its range (or the end-of-Asr badge) below it on the right, the countdown under its caption on the left, and the dots in between: 12 dp in status colours, upcoming ones hero-coloured with a white-45% border, the current one 16 dp white with a 3 dp mint ring; the line fills white from Fajr to the current prayer (not on an excused day, which is all grey). The dots get at least 100 dp; on the Pixel's 275 dp-wide 4×1 that scales the drawing a little rather than squeezing them. Pixel gives the 4×1 86 dp of height (the artboard's 84); nothing clips at 100% or 200% font size, where the drawing scales down to fit (`docs/widgets/wid-7-font-200.png`).
 
 ### WID-8 · Compact D: square ring 2×2
 - **Depends on:** WID-2, TODAY-3
