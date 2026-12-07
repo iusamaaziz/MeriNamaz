@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The main 4x2 widget: the teal card and one image that MainWidgetRenderer draws everything
-     into (text, badge, checkpoint track), because widget layouts can't use our Nastaliq font. -->
+<!-- Every widget: the teal card and one image that the app draws everything into (text, badge,
+     checkpoints), because widget layouts can't use our Nastaliq font (SPK-1). BitmapWidget swaps
+     the card for the compact widgets' 24 dp corners. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"

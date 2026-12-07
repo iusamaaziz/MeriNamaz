@@ -21,32 +21,10 @@ namespace MeriNamaz.Widgets;
 [BroadcastReceiver(Name = "com.usamaaziz.merinamaz.MainWidget", Label = "@string/widget_main_name", Exported = true)]
 [IntentFilter([AppWidgetManager.ActionAppwidgetUpdate])]
 [MetaData(AppWidgetManager.MetaDataAppwidgetProvider, Resource = "@xml/widget_main_info")]
-public sealed class MainWidget : AppWidget
+public sealed class MainWidget : BitmapWidget
 {
-    protected override void Update(Context context, AppWidgetManager manager, int[] ids)
-    {
-        var day = MainApplication.DayService.GetToday();
-        foreach (var id in ids) Render(context, manager, id, day);
-    }
-
-    public override void OnAppWidgetOptionsChanged(Context? context, AppWidgetManager? manager, int appWidgetId, Bundle? newOptions)
-    {
-        // Called when the widget is resized: draw again at the new size.
-        if (context is null || manager is null) return;
-        Render(context, manager, appWidgetId, MainApplication.DayService.GetToday());
-    }
-
-    private static void Render(Context context, AppWidgetManager manager, int id, DayView day)
-    {
-        var (width, height) = WidgetSize.Portrait(context, manager, id);
-        var bitmap = MainWidgetRenderer.Render(context, day, width, height, out var description);
-
-        var views = new RemoteViews(context.PackageName, Resource.Layout.widget_main);
-        views.SetImageViewBitmap(Resource.Id.widget_image, bitmap);
-        views.SetContentDescription(Resource.Id.widget_image, description);
-        views.SetOnClickPendingIntent(Resource.Id.widget_root, WidgetLaunch.OpenToday(context, day));
-        manager.UpdateAppWidget(id, views);
-    }
+    protected override Bitmap Draw(Context context, DayView day, int width, int height, out string description) =>
+        MainWidgetRenderer.Render(context, day, width, height, out description);
 }
 
 /// <summary>The widget's size, which every widget needs to draw its bitmap.</summary>
