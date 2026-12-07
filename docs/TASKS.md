@@ -69,7 +69,7 @@ Tick a box when its acceptance checks pass.
 - [x] CORE-8 Prayer status evaluation (S)
 - [ ] CORE-9 Recording and undo policy (M)
 - [ ] CORE-10 Day progress (checkpoint track) model (S)
-- [ ] CORE-12 Next refresh boundary calculator (S)
+- [x] CORE-12 Next refresh boundary calculator (S)
 
 ### M7 · Data model and storage (backend)
 - [ ] DATA-1 Entities and store interface (S)
@@ -425,6 +425,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-6
 - **Scope:** `BoundaryCalculator.Next(now) → DateTimeOffset` returns the next instant the widget state changes (any window or makrooh start/end, Islamic midnight, next Fajr). Feeds `NextRefreshAt` in the real DayService; WIRE-2 hooks it into the widget scheduler.
 - **Test:** For a full simulated day stepped every minute, the resolver's `Moment` kind only changes at instants returned by `Next`.
+- **Result (7 Dec):** `Engine/BoundaryCalculator.cs`: `Next(now)` is the first of the prayer day's boundaries strictly after `now` (every segment start, the end-of-Asr makrooh start, and the next Fajr). Test: stepping 28 Nov 2026 and 21 Jun 2027 minute by minute from Fajr to the next Fajr, the moment's shape (case, prayer, badge) and the prayer day change only at instants `Next` returned, and every returned instant is a real change (no wasted alarms). Plus spot checks and 00:30 → next Fajr.
 
 ---
 
