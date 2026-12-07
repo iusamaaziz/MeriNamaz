@@ -31,7 +31,7 @@ Tick a box when its acceptance checks pass.
 - [x] UI-3 Debug scenario switch over adb (S)
 
 ### M3 · Today screen on fake data
-- [ ] TODAY-1 App shell and launch routing (S)
+- [x] TODAY-1 App shell and launch routing (S)
 - [ ] TODAY-2 Header and day bar (S)
 - [ ] TODAY-3 Checkpoint track custom view (M) — the reusable custom `View`
 - [ ] TODAY-4 Hero card in every moment state (M)
@@ -229,6 +229,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** UI-2, SET-4
 - **Scope:** `MainApplication : Application` is the composition root (like `Program.cs` building the DI container) and registers `FakeDayService` for now. `MainActivity` becomes the Today activity (single activity is enough for v1: Today and Past day share one layout). Launch routing: no profile → onboarding placeholder; profile → Today.
 - **Test:** With no profile, a placeholder screen shows; after `seed week`, relaunch opens Today. Rotating the phone or switching apps keeps state.
+- **Result (7 Dec, emulator):** `MainApplication` (from UI-3) holds the fake. `MainActivity` (fixed name `com.usamaaziz.merinamaz.MainActivity`) is Today: it routes to `OnboardingActivity` (a placeholder until ONB-1) in a fresh task when there's no profile, and otherwise draws a skeleton (greeting, app name, date, empty hero and rows containers for TODAY-2 to TODAY-5). Both screens listen to `Changed` while visible, so `--es scenario week` on the placeholder opens Today straight away. Checked on a second emulator (`emulator-5562`, AVD `merinamaz_ui`, because 5560 was busy): no profile → placeholder; `week` → Today with "السلام علیکم، احمد" and "ہفتہ، 28 نومبر · آج"; Back from Today leaves the app; relaunch opens Today; rotating keeps everything (the state lives in the service, not the activity). Screenshots: `shots/TODAY-1-emulator-*.png`.
 
 ### TODAY-2 · Header and day bar
 - **Depends on:** TODAY-1, CORE-11
