@@ -4,6 +4,9 @@
     <!-- Today: header and day bar. %1$s is the person's name; %1$s in today_date is "ہفتہ، 28 نومبر". -->
     <string name="greeting">السلام علیکم، %1$s</string>
     <string name="today_date">%1$s · آج</string>
+    <string name="settings">ترتیبات</string>
+    <string name="previous_day">پچھلا دن</string>
+    <string name="next_day">اگلا دن</string>
 
     <!-- Onboarding (placeholder until ONB-1) -->
     <string name="onboarding_welcome">خوش آمدید</string>

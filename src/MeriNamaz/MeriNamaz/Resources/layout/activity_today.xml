@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Today (and, from PAST-1, a past day). TODAY-1 lays out the skeleton: the header, the day bar's
-     date, and empty containers that TODAY-2 to TODAY-5 fill. -->
+<!-- Today (and, from PAST-1, a past day). The header and day bar (TODAY-2), then containers that
+     TODAY-3 to TODAY-5 fill. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/today_scroll"
     android:layout_width="match_parent"
@@ -17,30 +17,90 @@
         android:paddingTop="@dimen/screen_padding_vertical"
         android:paddingBottom="@dimen/screen_padding_vertical">
 
-        <!-- Header -->
-        <TextView
-            android:id="@+id/greeting"
+        <!-- Header: greeting and app name on the right (start), settings button on the left (end). -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/muted"
-            android:textSize="@dimen/text_body_small" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/app_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/app_name"
-            android:textSize="@dimen/text_app_title"
-            android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-        <!-- Day bar -->
-        <TextView
-            android:id="@+id/day_date"
+                <TextView
+                    android:id="@+id/greeting"
+                    android:includeFontPadding="false"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/muted"
+                    android:textSize="@dimen/text_body_small" />
+
+                <TextView
+                    android:id="@+id/app_title"
+                    android:includeFontPadding="false"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textSize="@dimen/text_app_title"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <!-- Phase 2 (settings screen): hidden in v1. -->
+            <ImageButton
+                android:id="@+id/settings_button"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:background="@drawable/bg_icon_button"
+                android:contentDescription="@string/settings"
+                android:src="@drawable/ic_settings"
+                android:tint="@color/ink"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Day bar: previous day on the right (start), the date, next day on the left (end). -->
+        <LinearLayout
+            android:id="@+id/day_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/section_gap"
-            android:gravity="center"
-            android:textSize="@dimen/text_body" />
+            android:background="@drawable/bg_day_bar"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/day_bar_padding_horizontal"
+            android:paddingEnd="@dimen/day_bar_padding_horizontal"
+            android:paddingTop="@dimen/day_bar_padding_vertical"
+            android:paddingBottom="@dimen/day_bar_padding_vertical">
+
+            <ImageButton
+                android:id="@+id/previous_day"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/previous_day"
+                android:src="@drawable/ic_chevron_right"
+                android:tint="@color/day_arrow" />
+
+            <TextView
+                android:id="@+id/day_date"
+                    android:includeFontPadding="false"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:textSize="@dimen/text_body" />
+
+            <ImageButton
+                android:id="@+id/next_day"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/next_day"
+                android:src="@drawable/ic_chevron_left"
+                android:tint="@color/day_arrow" />
+        </LinearLayout>
 
         <!-- Hero card (TODAY-3, TODAY-4) -->
         <FrameLayout

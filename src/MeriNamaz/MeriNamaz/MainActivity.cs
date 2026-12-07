@@ -62,6 +62,10 @@ public class MainActivity : AppActivity
         FindViewById<TextView>(Resource.Id.greeting)!.Text = GetString(Resource.String.greeting, new Java.Lang.String(day.Name ?? ""));
         FindViewById<TextView>(Resource.Id.day_date)!.Text =
             day.IsToday ? GetString(Resource.String.today_date, new Java.Lang.String(day.DateText)) : day.DateText;
+
+        // Arrows grey out when there is no day that way; PAST-1 makes them move between days.
+        FindViewById(Resource.Id.previous_day)!.Enabled = day.CanGoBack;
+        FindViewById(Resource.Id.next_day)!.Enabled = day.CanGoForward;
     }
 
     /// <summary>

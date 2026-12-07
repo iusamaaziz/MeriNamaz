@@ -32,7 +32,7 @@ Tick a box when its acceptance checks pass.
 
 ### M3 · Today screen on fake data
 - [x] TODAY-1 App shell and launch routing (S)
-- [ ] TODAY-2 Header and day bar (S)
+- [x] TODAY-2 Header and day bar (S)
 - [ ] TODAY-3 Checkpoint track custom view (M) — the reusable custom `View`
 - [ ] TODAY-4 Hero card in every moment state (M)
 - [ ] TODAY-5 Five prayer rows with status colours, chips and buttons (M)
@@ -235,6 +235,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** TODAY-1, CORE-11
 - **Scope:** Greeting with name, app name, settings button hidden (phase 2). Day bar: previous arrow (wired in PAST-1), date "ہفتہ، 28 نومبر · آج", next arrow greyed.
 - **Test:** Screenshot vs `Main.dc.html`; arrows point the right way in RTL; date matches the debug clock.
+- **Result (7 Dec, emulator-5562):** Header: greeting (13 sp, muted) and app name (22 sp bold) on the right; the settings button is in the layout but `gone` until phase 2. Day bar: a white card with a 1 dp border and 14 dp corners; previous-day chevron on the right pointing right, next-day chevron on the left pointing left (explicit drawables, not auto-mirrored, since the layout is always RTL); arrows are ink when enabled and `outline` grey when not, driven by `CanGoBack`/`CanGoForward`. Date "ہفتہ، 28 نومبر · آج" from the debug clock. `includeFontPadding="false"` on these Nastaliq texts brings the day bar to 48 dp (artboard 48–50) with nothing clipped; the header is still taller than the artboard (88 vs about 65 dp) because Nastaliq's own line box is taller than the CSS line-height. Screenshots: `shots/TODAY-2-emulator-week.png` (previous active), `…-first-day.png` (both grey).
 
 ### TODAY-3 · Checkpoint track custom view
 - **Depends on:** UI-1, SET-4
