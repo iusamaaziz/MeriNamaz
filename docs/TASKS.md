@@ -33,7 +33,7 @@ Tick a box when its acceptance checks pass.
 ### M3 · Today screen on fake data
 - [x] TODAY-1 App shell and launch routing (S)
 - [x] TODAY-2 Header and day bar (S)
-- [ ] TODAY-3 Checkpoint track custom view (M) — the reusable custom `View`
+- [x] TODAY-3 Checkpoint track custom view (M) — the reusable custom `View`
 - [ ] TODAY-4 Hero card in every moment state (M)
 - [ ] TODAY-5 Five prayer rows with status colours, chips and buttons (M)
 - [ ] TODAY-6 Record a prayer, including the "وقت پر پڑھی یا قضا؟" question (M)
@@ -241,6 +241,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** UI-1, SET-4
 - **Scope:** A custom `View` subclass that draws the track in `OnDraw` (like overriding `OnPaint` in WinForms), from the `DayProgress` contract (UI-1): right-to-left, 36 px nodes, current 44 px with ring, fill to current, status icons. Reused by the hero and PAST-1; WID-8 reuses its drawing code to make a bitmap.
 - **Test:** A debug gallery screen shows the five track scenarios from UI-2 (Asr current, gap, excused, after midnight, all done); screenshots match the artboards.
+- **Result (7 Dec, emulator-5562):** `Views/CheckpointTrack.cs`: `CheckpointTrackPainter` draws onto any `Canvas` (so WID-2/WID-8 can paint a bitmap with the same code), and `CheckpointTrackView` (`com.usamaaziz.merinamaz.CheckpointTrackView`, usable in XML) wraps it with `Progress` and `ShowLabels`. Geometry and colours follow the Main artboard: 52 dp columns edge to edge with Fajr on the right, a 4 dp track filled from Fajr to `FillsTo`, 36 dp nodes with a 2 dp hero-coloured border, an upcoming node with a 45% white outline, and the current node at 44 dp with a 3 dp mint ring and a 5 dp halo (white with a teal dot while Current, or its status colour and icon once recorded or missed). The tick, clock and cross icons come from the artboard's SVG paths. Excused days are all grey with no icons and dimmer names. The view leaves 3 dp above and below for the halo, which overflows as a CSS box-shadow in the artboard. A Debug-only `TrackGalleryActivity` (`am start -n com.usamaaziz.merinamaz/.TrackGalleryActivity`) shows asr-current, gap, excused, after-midnight, all-done and isha-recorded, each with and without names: `shots/TODAY-3-emulator-gallery-1.png`, `-2.png`.
 
 ### TODAY-4 · Hero card
 - **Depends on:** TODAY-3, UI-2
