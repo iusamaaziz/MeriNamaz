@@ -10,3 +10,8 @@
 Neither font declares a Reserved Font Name, so modified versions may be made. The merged font is renamed "MeriNamaz Urdu" so it can't be mistaken for the original Noto font. Each bundled font keeps its copyright and the OFL notice in its name table (IDs 0, 13 and 14), which is how the licence travels inside the APK.
 
 To rebuild the fonts, see `scripts/fonts/build_fonts.py`.
+
+## Adhan (prayer-time calculation)
+
+`src/MeriNamaz/MeriNamaz.Core/Engine/Astronomy.cs` is a port of parts of adhan-js
+(https://github.com/batoulapps/adhan-js) by Batoul Apps, under the MIT License: `Adhan-MIT.txt`.

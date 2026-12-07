@@ -62,7 +62,7 @@ Tick a box when its acceptance checks pass.
 ### M6 · Core engine (backend)
 - [x] CORE-1 Decide: existing C# Adhan port or own port (S)
 - [x] CORE-3 Okara reference timetable fixtures (S)
-- [ ] CORE-4 Daily prayer-time calculation (Karachi 18°/18°, Standard Asr) (L)
+- [x] CORE-4 Daily prayer-time calculation (Karachi 18°/18°, Standard Asr) (L)
 - [ ] CORE-5 Islamic midnight and the Fajr-to-Fajr prayer day (M)
 - [ ] CORE-6 Prayer windows, makrooh periods and the gap (M)
 - [ ] CORE-7 "Moment" resolver: what is happening now (M)
@@ -385,6 +385,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-1, CORE-2, CORE-3
 - **Scope:** `PrayerTimeCalculator.For(DateOnly date) → DailyTimes` (Fajr, sunrise, solar noon/zawal, Zuhr start, Asr, sunset/Maghrib, Isha), as `DateTimeOffset` in +05:00.
 - **Test:** Theory over every fixture row: each time within ±1 minute (±2 for Fajr/Isha if the source rounds differently; document it). Also: times strictly increase through the day for all 365 days of 2027.
+- **Result (7 Dec):** `MeriNamaz.Core/Engine/`: `Astronomy.cs` (a port of adhan-js's solar coordinates, transit, corrected hour angle and Asr; MIT notice in `docs/licenses/`) and `PrayerTimeCalculator.For(date) → DailyTimes` (Fajr, sunrise, solar noon, Zuhr = noon + 1 min, Asr, Maghrib, Isha as +05:00 instants, rounded to the minute the way Adhan does). Against the 17 reference days: Fajr, sunrise, noon, Maghrib and Isha match AlAdhan exactly on every day; Asr differs by up to 2 minutes, seasonally. A direct solution of the shadow rule (sun altitude recomputed every 5 s) agrees with the port to within 35 s on six dates, so AlAdhan is the one that drifts, and the theory allows Asr ±2 (documented in the fixture). Also: all 365 days of 2027 run in order with sane twilight and day lengths, results are whole minutes on the right date, and the machine's time zone doesn't change them. 28 Nov 2026: Fajr 5:19, sunrise 6:43, Zuhr 11:55, Asr 2:45, Maghrib 5:04, Isha 6:29.
 
 ### CORE-5 · Islamic midnight and the prayer day
 - **Depends on:** CORE-4
