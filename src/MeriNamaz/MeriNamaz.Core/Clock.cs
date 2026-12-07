@@ -35,3 +35,29 @@ public sealed class FakeClock(DateTimeOffset start) : IClock
     /// <summary>Jumps the clock to an instant.</summary>
     public void Set(DateTimeOffset instant) => _now = instant.ToUniversalTime();
 }
+
+/// <summary>
+/// A clock that runs at real speed but can be moved: "now" is the source clock plus an offset.
+/// The debug scenarios use it so a countdown set to 15:51 keeps ticking on the device
+/// (UI-2, UI-3's <c>--es advance 10m</c>, and WIRE-3's <c>--es now</c>). Over a
+/// <see cref="FakeClock"/> in tests it is fully deterministic.
+/// </summary>
+public sealed class ShiftedClock(IClock source) : IClock
+{
+    private long _offsetTicks;
+
+    public DateTimeOffset UtcNow => source.UtcNow.AddTicks(Interlocked.Read(ref _offsetTicks));
+
+    /// <summary>How far this clock is from the source clock.</summary>
+    public TimeSpan Offset => TimeSpan.FromTicks(Interlocked.Read(ref _offsetTicks));
+
+    /// <summary>Makes "now" this instant; the clock keeps running from there.</summary>
+    public void Set(DateTimeOffset instant) =>
+        Interlocked.Exchange(ref _offsetTicks, (instant - source.UtcNow).Ticks);
+
+    /// <summary>Moves "now" forward (or back, with a negative span).</summary>
+    public void Advance(TimeSpan by) => Interlocked.Add(ref _offsetTicks, by.Ticks);
+
+    /// <summary>Goes back to the source clock's time.</summary>
+    public void Reset() => Interlocked.Exchange(ref _offsetTicks, 0);
+}

@@ -27,7 +27,7 @@ Tick a box when its acceptance checks pass.
 - [x] CORE-2 Domain types, Okara constants and clock abstraction (S)
 - [x] CORE-11 Urdu formatting: countdown, times, ranges, dates (M)
 - [~] UI-1 View-model contract and `IDayService` (S)
-- [ ] UI-2 Fake day service with named scenarios (M)
+- [x] UI-2 Fake day service with named scenarios (M)
 - [ ] UI-3 Debug scenario switch over adb (S)
 
 ### M3 · Today screen on fake data
@@ -211,6 +211,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** UI-1
 - **Scope:** `FakeDayService : IDayService` (in Core, so it's testable) with hand-written scenarios that cover every state the UI must draw: `asr-current`, `asr-makrooh`, `sunrise-makrooh`, `zawal-makrooh`, `gap`, `after-midnight` (Isha red), `isha-recorded`, `all-done`, `excused`, `week` (seven past days, mixed), `no-profile`, plus `male`/`female` profiles. Record/undo/profile changes apply in memory and raise `Changed`. Its countdown ticks from a fake clock so live refresh can be seen.
 - **Test:** xUnit contract tests for `IDayService` (record inside window → on time; record missed → needs answer; undo → back to Current/Missed; `Changed` fires). The same tests run against the real service in DATA-3.
+- **Result (7 Dec):** `FakeDayService` in `MeriNamaz.Core/Fake/`, with the 13 scenarios in `FakeDayService.ScenarioNames` (documented on the property). Every day uses the same hand-written Okara times (`FakeTimetable`, 28 Nov: Fajr 5:12, sunrise 6:38, Zuhr 11:58, Asr 2:45, Maghrib 5:03, Isha 6:29, Islamic midnight 11:07), so the artboards' sample texts come out exactly ("1 گھنٹہ 12 منٹ", "3 گھنٹے 20 منٹ", "9 منٹ"). Its clock is a new `ShiftedClock` (real time plus an offset): a scenario jumps it to 15:51 and it keeps ticking, and UI-3 and WIRE-3 can reuse it. `male`/`female` change only the profile; excused days only show for a woman (so `week` stores 24 Nov as excused but it shows only after `female`). Contract tests: `DayServiceContractTests` (23 tests) take their windows from the service's own rows, so DATA-3 only adds a subclass for the real service; plus 17 scenario tests. 136 tests pass.
 
 ### UI-3 · Debug scenario switch over adb
 - **Depends on:** UI-2
