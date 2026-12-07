@@ -26,6 +26,9 @@
     <string name="action_record_late">ادا کر لی</string>
     <string name="action_undo">واپس</string>
 
+    <!-- Widgets (WID-2…; WID-9 polishes the picker names and descriptions) -->
+    <string name="widget_main_name">میری نماز</string>
+
     <!-- Onboarding (placeholder until ONB-1) -->
     <string name="onboarding_welcome">خوش آمدید</string>
     <string name="onboarding_placeholder">نام اور جنس یہاں پوچھے جائیں گے</string>
