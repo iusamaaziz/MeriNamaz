@@ -172,7 +172,9 @@ public sealed class SqlitePrayerStore : IPrayerStore, IDisposable
     }
 
     // Row shapes for sqlite-net's Query<T>, which fills properties by column name using reflection.
-    // [Preserve] keeps the linker (TrimMode=full in Release) from removing the setters it needs.
+    // Trimming (TrimMode=full in Release) keeps their setters because sqlite-net marks Query<T>'s T with
+    // [DynamicallyAccessedMembers(All)], like a [DynamicDependency] on every row type it is called with;
+    // checked with a trimmed publish of the store (DATA-2). [Preserve] is sqlite-net's own extra marker.
 
     [Preserve(AllMembers = true)]
     private sealed class ProfileRow
