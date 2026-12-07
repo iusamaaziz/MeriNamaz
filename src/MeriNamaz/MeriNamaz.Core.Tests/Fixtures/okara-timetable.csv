@@ -8,6 +8,8 @@
 # checks the port rather than repeating it. Known differences to expect in CORE-4:
 #   - Dhuhr: AlAdhan gives solar noon; Adhan's Karachi method adds 1 minute (open decision 5).
 #   - Rounding: both round to the minute but may differ by 1 minute at a half-minute boundary.
+#   - Asr: AlAdhan drifts by up to 2 minutes with the season (CORE-4 found this; solving the shadow
+#     rule directly agrees with the Adhan port to the half minute), so CORE-4 allows Asr +-2.
 # Times are 24-hour Pakistan Standard Time (UTC+05:00). Maghrib = sunset.
 date,fajr,sunrise,dhuhr,asr,maghrib,isha,midnight
 2026-01-01,05:38,07:04,12:10,14:56,17:16,18:42,23:27
