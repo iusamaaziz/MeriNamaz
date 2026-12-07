@@ -72,7 +72,7 @@ Tick a box when its acceptance checks pass.
 - [x] CORE-12 Next refresh boundary calculator (S)
 
 ### M7 · Data model and storage (backend)
-- [ ] DATA-1 Entities and store interface (S)
+- [x] DATA-1 Entities and store interface (S)
 - [ ] DATA-2 SQLite store with schema versioning (M)
 - [ ] DATA-3 Real day service behind `IDayService` (M)
 - [ ] DATA-4 Database lifecycle in the app (S)
@@ -439,6 +439,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-2
 - **Scope:** `Profile` (name, gender, createdAt), `PrayerRecord` (prayerDayDate, prayer, status OnTime/Qaza, prayedAt, recordedAt; unique on date + prayer), `ExcusedDay` (date). `IPrayerStore` interface in Core. No prayer times are stored.
 - **Test:** Compiles; an in-memory `FakePrayerStore` in the test project passes the shared contract tests written in DATA-2.
+- **Result (7 Dec):** `MeriNamaz.Core/Storage/IPrayerStore.cs`: `IPrayerStore` (profile get/save; records by prayer day or range, save-replaces on day + prayer, delete for undo; excused days get/set) and `PrayerRecord(PrayerDay, Prayer, Status, RecordedAt)`. The profile is the UI-1 `Profile` (its `FirstDay` is the onboarding date, standing in for createdAt). `prayedAt` is left out: the app never asks when the person prayed, only whether it was on time, so `RecordedAt` (the tap) is all there is to store. `PrayerStoreContractTests` (12 tests, written now so DATA-2 only adds a SQLite subclass) pass against the in-memory `FakePrayerStore`.
 
 ### DATA-2 · SQLite store with schema versioning
 - **Depends on:** DATA-1
