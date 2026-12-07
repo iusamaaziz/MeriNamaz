@@ -66,7 +66,7 @@ Tick a box when its acceptance checks pass.
 - [x] CORE-5 Islamic midnight and the Fajr-to-Fajr prayer day (M)
 - [x] CORE-6 Prayer windows, makrooh periods and the gap (M)
 - [x] CORE-7 "Moment" resolver: what is happening now (M)
-- [ ] CORE-8 Prayer status evaluation (S)
+- [x] CORE-8 Prayer status evaluation (S)
 - [ ] CORE-9 Recording and undo policy (M)
 - [ ] CORE-10 Day progress (checkpoint track) model (S)
 - [ ] CORE-12 Next refresh boundary calculator (S)
@@ -409,6 +409,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-6
 - **Scope:** `StatusEvaluator.Evaluate(prayer, record?, isExcused, now) → PrayerStatus`, following the PRD's status table.
 - **Test:** Theory covering: before window → Upcoming; inside, no record → Current; record OnTime/Qaza → that; window over, no record → Missed; excused day → Excused for all five regardless of records.
+- **Result (7 Dec):** `Engine/StatusEvaluator.cs`: `Evaluate(prayer, recorded?, isExcused, windows, now)`: excused → Excused for all five; a record (OnTime or Qaza only; anything else throws) wins; otherwise before/inside/after the window → Upcoming/Current/Missed, half-open. Theory covers every rule from the task, the window boundaries to the tick, and an unrecorded Isha after midnight → Missed.
 
 ### CORE-9 · Recording and undo policy
 - **Depends on:** CORE-8
