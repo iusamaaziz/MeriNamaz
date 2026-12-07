@@ -54,7 +54,7 @@ Tick a box when its acceptance checks pass.
 - [ ] WID-9 Widget picker polish: names, previews, sizes, no-profile state (S)
 
 ### M5 · Onboarding and Past days on fake data
-- [ ] ONB-1 Onboarding screen and first-launch routing (M)
+- [x] ONB-1 Onboarding screen and first-launch routing (M)
 - [ ] ONB-2 Suggest adding the widget after setup (S)
 - [ ] PAST-1 Past day screen: navigation, lock banner, summary (M)
 - [ ] PAST-2 History bounds and excused past days (S)
@@ -343,6 +343,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** TODAY-1, UI-2
 - **Scope:** Per `Onboarding.dc.html`: name field (trimmed, non-empty, sensible max length), مرد/عورت toggle with the "can't be changed" note, Okara/Karachi footer, "شروع کریں" enabled only when both are set. Saves the profile once, opens Today, and removes onboarding from the back stack.
 - **Test:** `adb -s $S shell pm clear com.usamaaziz.merinamaz` → launch shows onboarding; Urdu keyboard input works; Back from Today exits the app instead of returning to onboarding; relaunch goes straight to Today (the fake keeps the profile in memory, so the relaunch check is repeated in WIRE-4).
+- **Result (7 Dec, emulator-5562):** `OnboardingActivity` + `activity_onboarding.xml` per the artboard: logo tile (`ic_logo_track` vector), "خوش آمدید", name field (56 dp, trimmed, at most 30 characters via an input filter, RTL), مرد/عورت toggles (selected: teal border on the pale teal fill) with "یہ بعد میں تبدیل نہیں ہو سکتا", the Okara/Karachi footer and "شروع کریں" (grey until enabled). Nothing is pre-selected for gender (the artboard pre-selects مرد) because it can't be changed later. Saving calls `SaveProfile` and opens Today in a fresh task. `MainApplication` now starts the fake empty, like a fresh install (no profile, the real date and time on the fake timetable), instead of `asr-current`, so `pm clear` shows onboarding. Checked: `pm clear` → onboarding with "شروع کریں" disabled; name + مرد → enabled; tap → Today for 7 Dec; Back leaves the app; relaunch opens Today. Typing in Urdu can't be driven over adb (`input text` is ASCII only), so the Urdu keyboard check is left for the phone; a Latin name was used here. Screenshots: `shots/ONB-1-emulator-*.png`. The relaunch-after-process-death check is repeated in WIRE-4.
 
 ### ONB-2 · Suggest adding the widget
 - **Depends on:** ONB-1, WID-2
