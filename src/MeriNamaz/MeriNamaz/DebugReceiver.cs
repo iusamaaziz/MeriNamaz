@@ -179,8 +179,13 @@ public class DebugReceiver : BroadcastReceiver
             case "none":
                 ((MeriNamaz.Data.SqlitePrayerStore)store).Wipe();
                 break;
+            case var name when StoreSeeder.ReminderSeeds.Contains(name):
+                // A history that makes one gentle reminder rule fire today (NTF-10).
+                ((MeriNamaz.Data.SqlitePrayerStore)store).Wipe();
+                StoreSeeder.SeedReminder(store, name, today);
+                break;
             default:
-                throw new ArgumentException($"can't read seed '{seed}'; use week, week-female or none");
+                throw new ArgumentException($"can't read seed '{seed}'; use week, week-female, none, {string.Join(", ", StoreSeeder.ReminderSeeds)}");
         }
 
         switch (excused)

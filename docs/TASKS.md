@@ -99,7 +99,7 @@ Tick a box when its acceptance checks pass.
 - [x] NTF-7 Ask for the notification permission in onboarding (M)
 - [x] NTF-8 Notification scheduler and debug hooks (M)
 - [x] NTF-9 Post the "ending soon" notification: tap and "نماز ادا کی" action (M)
-- [ ] NTF-10 Gentle reminders end to end on the emulator (M)
+- [x] NTF-10 Gentle reminders end to end on the emulator (M)
 - [ ] NTF-11 Settings screen with the two notification switches (M)
 - [ ] NTF-12 Samsung check and notification release (S)
 
