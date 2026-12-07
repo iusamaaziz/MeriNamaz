@@ -63,7 +63,7 @@ For prayer times, evaluate existing C# ports of the open-source Adhan library. I
 - **Emulator (default for on-device checks):** `scripts/emu.sh` runs a headless Android 16 (API 36, arm64, Google APIs) emulator, AVD `merinamaz_api36`, with the Samsung's screen (1080×2340 at 450 dpi), locale en-GB and time zone Asia/Karachi. Its adb serial is always `emulator-5560`. Commands: `setup` (once), `start` (boots with no window, about 30 s, and waits until installs work), `install [Debug|Release]`, `launch`, `screenshot <file.png>`, `adb <args>`, `stop`. Claude can use it without the phone.
 - **Samsung (only what the emulator can't prove):** the user's Samsung SM-S711B (Android 16, arm64, One UI), connected over wireless debugging. Use it for One UI's launcher and widget host, Samsung's battery and alarm behaviour (SPK-2, WID-1), and the final release check (REL-3). It can appear twice in `adb devices`, so use `adb -s <serial>`.
 - CLI build: `dotnet build src/MeriNamaz/MeriNamaz/MeriNamaz.csproj -f net10.0-android`.
-- Fonts to bundle (both SIL OFL): Noto Nastaliq Urdu for Urdu text and Inter for digits. Nastaliq needs a line height of about 1.8–2.1.
+- Fonts (both SIL OFL, licences in `docs/licenses/`): `@font/urdu` is Noto Nastaliq Urdu with Inter's digits merged in, so one `android:fontFamily` gives the design's mix, in widgets too. `@font/inter` is an Inter subset for numbers-only views. Regular and bold only. Rebuild with `scripts/fonts/build_fonts.py`. Nastaliq needs a line height of about 1.8–2.1.
 
 ## Working with the user
 

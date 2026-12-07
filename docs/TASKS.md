@@ -13,7 +13,7 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 ### M0 · Project setup and cleanup (build step 1)
 - [x] SET-1 Fix app identity, minSdk and privacy flags (S) — Release manifest checks and the install check (on the emulator) pass 7 Dec
 - [ ] SET-2 Create the Core and Core.Tests projects (S)
-- [ ] SET-3 Bundle Noto Nastaliq Urdu and Inter fonts (S)
+- [x] SET-3 Bundle Noto Nastaliq Urdu and Inter fonts (S) — Nastaliq with Inter digits renders on the emulator, regular and bold, 7 Dec
 - [ ] SET-4 Colours, dimensions and base theme from the design spec (S)
 - [ ] SET-5 One-command build, install and launch on the Samsung (S)
 
@@ -129,6 +129,12 @@ Milestones follow the build order in `CLAUDE.md` (steps 1–7), plus M7 for rele
 - **Depends on:** SET-1
 - **Scope:** Font files in `Resources/font/` (lowercase, underscores), font-family XML if needed, OFL licence texts in `docs/licenses/`.
 - **Test:** A temporary TextView with "ختم ہونے میں 1 گھنٹہ 22 منٹ" renders in Nastaliq with Inter digits on the phone (screenshot). APK size increase noted.
+- **Result (7 Dec, emulator):**
+  - Android 8 can't mix two fonts inside one TextView glyph by glyph, and widgets (RemoteViews) can't carry custom spans. So `scripts/fonts/build_fonts.py` builds one font, "MeriNamaz Urdu": Noto Nastaliq Urdu v4.000 with its digits 0–9, colon and en dash replaced by Inter 4.1's, scaled so they match the artboards. Use `android:fontFamily="@font/urdu"` everywhere (add `textStyle="bold"` for the 700 face). `@font/inter` is a small Inter subset for views that show only numbers, where Nastaliq's tall line height isn't wanted. Both come in regular (400) and bold (700) only: Android 8 offers just those two through font-family XML, and Nastaliq ships no static SemiBold.
+  - A temporary layout showed the countdown line in regular and bold, a range with a date, the Inter subset and Roboto for comparison (`shots/SET-3-emulator-fonts.png`); it was removed after. The time range only kept its "3:20 – 5:03" order because it was wrapped in LTR isolates (U+2066…U+2069), which confirms CORE-11's plan.
+  - APK size: +568 KB of font files, +273 KB inside the APK after compression (Nastaliq 241 KB of that, Inter 32 KB).
+  - Licences: `docs/licenses/` (OFL texts and what was changed). Neither font has a Reserved Font Name, so the merge is allowed; each font file also keeps its copyright and OFL notice in its name table.
+  - For SET-4: with the template theme on Android 16 (target SDK 36, edge to edge), the action bar covers the top of the content, so the theme work needs to handle insets.
 
 ### SET-4 · Colours, dimensions and base theme
 - **Depends on:** SET-1

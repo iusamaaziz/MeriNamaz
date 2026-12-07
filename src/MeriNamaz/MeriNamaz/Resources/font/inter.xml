@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Numbers-only text (times, dates as figures): an Inter subset with Basic Latin
+     and a few signs, with normal line height (built by scripts/fonts/build_fonts.py). -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font android:font="@font/inter_regular" android:fontStyle="normal" android:fontWeight="400" />
+    <font android:font="@font/inter_bold" android:fontStyle="normal" android:fontWeight="700" />
+</font-family>
