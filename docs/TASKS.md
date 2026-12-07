@@ -81,7 +81,7 @@ Tick a box when its acceptance checks pass.
 - [x] WIRE-1 Swap the fake for the real day service (S)
 - [x] WIRE-2 Boundary alarms for widgets (S)
 - [x] WIRE-3 Debug clock and seeding for the real engine (M)
-- [ ] WIRE-4 End-to-end regression on the real engine (M)
+- [x] WIRE-4 End-to-end regression on the real engine (M)
 
 ### M9 · Release and family rollout
 - [ ] REL-1 Release build: signing, trimming, version (M)
@@ -487,6 +487,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** WIRE-2, WIRE-3
 - **Scope:** Replay every UI-2 scenario with the real engine by setting the debug clock to a matching real time, and redo the checks that needed storage: recording and undo survive force-stop, onboarding is shown only once, past days come from SQLite.
 - **Test:** Screenshots for every scenario match the fake-data screenshots taken in M3–M5 (differences only in the actual times); all persistence checks pass.
+- **Result (7 Dec, emulator-5562, real engine + SQLite):** Every UI-2 scenario replayed on the real engine with the WIRE-3 debug clock on 7 Dec (Fajr 5:25, sunrise 6:51, Zuhr 11:59, Asr 2:46, Maghrib 5:04, Isha 6:30, midnight 11:15), after `--es seed week`, recording through the UI: sunrise makrooh 06:56, gap 08:39, zawal makrooh 11:51, asr-current 15:51 (Fajr on time, Zuhr missed), asr-makrooh 16:55 (badge, 9 min), after-midnight 00:30 on 8 Dec (Zuhr qaza, Asr/Maghrib on time, Isha red, "فجر شروع ہونے میں 4 گھنٹے 56 منٹ"), isha-recorded, all-done 21:00, excused (`seed week-female` + `excused today`), past days (6 Dec 5/5, 3 Dec male = 1 on time, 3 Dec female = excused with "عذر"), no-profile → onboarding. Each matches its fake-data screenshot apart from the actual times: `shots/WIRE-4/*.png`. Persistence: recording survives `am force-stop` (WIRE-1), and so does undo (Isha undone at 21:00, force-stop, relaunch: still unrecorded, `--es store show` agrees); onboarding is shown once (onboard, force-stop, relaunch twice → Today); past days come from SQLite (the seeded week). With WIRE-2, the widgets are checked on the real engine too.
 
 ---
 
