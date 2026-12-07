@@ -65,7 +65,7 @@ Tick a box when its acceptance checks pass.
 - [x] CORE-4 Daily prayer-time calculation (Karachi 18°/18°, Standard Asr) (L)
 - [x] CORE-5 Islamic midnight and the Fajr-to-Fajr prayer day (M)
 - [x] CORE-6 Prayer windows, makrooh periods and the gap (M)
-- [ ] CORE-7 "Moment" resolver: what is happening now (M)
+- [x] CORE-7 "Moment" resolver: what is happening now (M)
 - [ ] CORE-8 Prayer status evaluation (S)
 - [ ] CORE-9 Recording and undo policy (M)
 - [ ] CORE-10 Day progress (checkpoint track) model (S)
@@ -403,6 +403,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** CORE-6
 - **Scope:** `MomentResolver.Resolve(now) → Moment`, producing the UI-1 `Moment` contract, one of: `InWindow(prayer, range, endsIn, makroohBadge)`, `Makrooh(kind, endsIn)`, `Gap(next: Zuhr, range, startsIn)`, `AfterMidnight(Isha, prayerDay, fajrStartsIn?)`. Midnight-to-Fajr countdown follows the open question (default: show the Fajr countdown, behind one constant).
 - **Test:** Table-driven theory with one row per state per boundary, e.g. "Asr at sunset − 16 min → InWindow, no badge", "sunset − 15 → InWindow + badge", "sunrise + 5 → Makrooh(sunrise, 10 min)", "00:30 → AfterMidnight, previous date".
+- **Result (7 Dec):** `Engine/MomentResolver.cs`: `Resolve(now)` (and the static `Resolve(windows, now)`) maps the `DayWindows` segment at `now` to the UI-1 `Moment`: `InWindow` (with the badge in the end-of-Asr period), `Makrooh(Sunrise|Zawal)`, `Gap(Zuhr)`, `AfterMidnight` with the Fajr countdown behind the one constant `ShowFajrCountdownAfterMidnight` (the fake now reads the same constant). A 19-row theory on 28 Nov 2026 checks each state and countdown at every boundary (sunrise −1/0/+5/+15, Zuhr −16/−15/−1/0, sunset −16/−15/−1/0, midnight −1/0, next Fajr −1, …); 00:30 → `AfterMidnight` on 28 Nov's prayer day with "4 گھنٹے 49 منٹ" to Fajr at 5:19.
 
 ### CORE-8 · Prayer status evaluation
 - **Depends on:** CORE-6
