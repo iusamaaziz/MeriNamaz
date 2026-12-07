@@ -41,6 +41,17 @@ public sealed partial class FakeDayService : IDayService
 
     public event EventHandler? Changed;
 
+    /// <summary>
+    /// Moves the clock by <paramref name="by"/> (UI-3's <c>--es advance 10m</c>) and raises
+    /// <see cref="Changed"/>. Time passing on its own never raises it; a debug jump does, so every
+    /// screen and widget redraws at once.
+    /// </summary>
+    public void AdvanceClock(TimeSpan by)
+    {
+        Clock.Advance(by);
+        RaiseChanged();
+    }
+
     public Profile? GetProfile()
     {
         lock (_gate)
