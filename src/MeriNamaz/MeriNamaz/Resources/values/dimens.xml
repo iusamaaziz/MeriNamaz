@@ -88,4 +88,9 @@
     <dimen name="undo_padding_horizontal">8dp</dimen>
     <dimen name="late_button_padding_horizontal">14dp</dimen>
 
+    <!-- Notification step and Settings (NTF-7, NTF-11) -->
+    <dimen name="icon_circle">32dp</dimen>
+    <dimen name="card_icon_gap">12dp</dimen>
+    <dimen name="card_gap">12dp</dimen>
+    <dimen name="card_padding_vertical">12dp</dimen>
 </resources>

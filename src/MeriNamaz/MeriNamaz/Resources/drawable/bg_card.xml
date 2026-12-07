@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A white card with a light border and row corners (notification step, Settings). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/card" />
+    <stroke android:width="@dimen/border" android:color="@color/card_border" />
+    <corners android:radius="@dimen/corner_row" />
+</shape>
