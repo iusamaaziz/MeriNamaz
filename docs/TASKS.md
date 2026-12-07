@@ -24,7 +24,7 @@ Tick a box when its acceptance checks pass.
 - [ ] SPK-2 Per-minute non-wakeup alarm with USE_EXACT_ALARM on One UI (M)
 
 ### M2 · UI contract and fake data
-- [ ] CORE-2 Domain types, Okara constants and clock abstraction (S)
+- [x] CORE-2 Domain types, Okara constants and clock abstraction (S)
 - [ ] CORE-11 Urdu formatting: countdown, times, ranges, dates (M)
 - [ ] UI-1 View-model contract and `IDayService` (S)
 - [ ] UI-2 Fake day service with named scenarios (M)
