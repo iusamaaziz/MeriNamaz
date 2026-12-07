@@ -6,9 +6,9 @@ using MeriNamaz.Core;
 namespace MeriNamaz;
 
 /// <summary>
-/// Debug builds only: switches the fake day service's scenario or moves its clock from adb, so
-/// every screen and widget state can be checked without waiting for real prayer times
-/// (TASKS.md UI-3). Think of it as a debug-only HTTP endpoint, reached with <c>am broadcast</c>:
+/// Debug builds only: puts the fake day service's scenarios in front of the real engine (and back
+/// with <c>--es scenario real</c>), moves the fake's clock, from adb, so every screen and widget
+/// state can be checked without waiting for real prayer times (TASKS.md UI-3, WIRE-1). Think of it as a debug-only HTTP endpoint, reached with <c>am broadcast</c>:
 /// <code>
 /// adb -s emulator-5560 shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es scenario after-midnight
 /// adb -s emulator-5560 shell am broadcast -n com.usamaaziz.merinamaz/.DebugReceiver --es advance 10m
@@ -52,13 +52,26 @@ public class DebugReceiver : BroadcastReceiver
 
     private static string Apply(string? scenario, string? advance, string? excused)
     {
-        if (MainApplication.DayService is not FakeDayService fake)
-            throw new InvalidOperationException("the day service is not the fake, so scenarios don't apply");
+        if (MainApplication.DayService is not SwitchableDayService services)
+            throw new InvalidOperationException("the day service can't be switched in this build");
         if (scenario is null && advance is null && excused is null)
-            throw new ArgumentException($"send --es scenario <name>, --es advance <10m|2h|-5m> and/or --es excused <today|off|yyyy-MM-dd>. Scenarios: {string.Join(", ", FakeDayService.ScenarioNames)}");
+            throw new ArgumentException($"send --es scenario <name|real>, --es advance <10m|2h|-5m> and/or --es excused <today|off|yyyy-MM-dd>. Scenarios: {string.Join(", ", FakeDayService.ScenarioNames)}");
+
+        // "real" puts the real engine back (WIRE-1); any scenario puts the fake in front of it.
+        if (scenario == "real")
+        {
+            services.SwitchTo(Real);
+            return Describe(services.GetToday()) + " | engine: real";
+        }
 
         if (scenario is not null)
-            fake.LoadScenario(scenario);
+        {
+            Fake.LoadScenario(scenario);
+            services.SwitchTo(Fake);
+        }
+
+        if (services.Current is not FakeDayService fake)
+            throw new InvalidOperationException("the real engine is in front; send --es scenario <name> first (advance and excused act on the fake)");
 
         if (advance is not null)
         {
@@ -79,7 +92,27 @@ public class DebugReceiver : BroadcastReceiver
                 throw new ArgumentException($"can't read excused '{excused}'; use today, off or yyyy-MM-dd");
         }
 
-        return FakeDebug.Describe(fake.GetToday());
+        return Describe(fake.GetToday()) + " | engine: fake";
+    }
+
+    private static string Describe(DayView day) => FakeDebug.Describe(day);
+
+    // The real engine, captured the first time the fake is put in front of it, and the one fake
+    // instance the scenarios run on (so `advance` keeps acting on the scenario that was loaded).
+    private static IDayService? _real;
+    private static FakeDayService? _fake;
+
+    private static IDayService Real => _real ?? ((SwitchableDayService)MainApplication.DayService).Current;
+
+    private static FakeDayService Fake
+    {
+        get
+        {
+            var services = (SwitchableDayService)MainApplication.DayService;
+            if (_real is null && services.Current is not FakeDayService)
+                _real = services.Current;
+            return _fake ??= new FakeDayService();
+        }
     }
 
     private static string Store(string command)
