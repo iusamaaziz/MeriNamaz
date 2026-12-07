@@ -81,11 +81,11 @@ Tick a box when its acceptance checks pass.
 - [x] WIRE-1 Swap the fake for the real day service (S)
 - [x] WIRE-2 Boundary alarms for widgets (S)
 - [x] WIRE-3 Debug clock and seeding for the real engine (M)
-- [ ] WIRE-4 End-to-end regression on the real engine (M)
+- [x] WIRE-4 End-to-end regression on the real engine (M)
 
 ### M9 · Release and family rollout
 - [~] REL-1 Release build: signing, trimming, version (M) — signing setup, versions and a trimmed Release smoke run on the emulator done 7 Dec (`docs/release.md`); waiting for Usama to create the key (`scripts/keystore.sh create`) and for WIRE-4, then the phone smoke run
-- [ ] REL-2 Privacy audit of the release APK (S)
+- [x] REL-2 Privacy audit of the release APK (S)
 - [ ] REL-3 Full regression on the Samsung across a real prayer day (M)
 - [ ] REL-4 Install and update guide for family phones (S)
 
@@ -487,6 +487,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** WIRE-2, WIRE-3
 - **Scope:** Replay every UI-2 scenario with the real engine by setting the debug clock to a matching real time, and redo the checks that needed storage: recording and undo survive force-stop, onboarding is shown only once, past days come from SQLite.
 - **Test:** Screenshots for every scenario match the fake-data screenshots taken in M3–M5 (differences only in the actual times); all persistence checks pass.
+- **Result (7 Dec, emulator-5562, real engine + SQLite):** Every UI-2 scenario replayed on the real engine with the WIRE-3 debug clock on 7 Dec (Fajr 5:25, sunrise 6:51, Zuhr 11:59, Asr 2:46, Maghrib 5:04, Isha 6:30, midnight 11:15), after `--es seed week`, recording through the UI: sunrise makrooh 06:56, gap 08:39, zawal makrooh 11:51, asr-current 15:51 (Fajr on time, Zuhr missed), asr-makrooh 16:55 (badge, 9 min), after-midnight 00:30 on 8 Dec (Zuhr qaza, Asr/Maghrib on time, Isha red, "فجر شروع ہونے میں 4 گھنٹے 56 منٹ"), isha-recorded, all-done 21:00, excused (`seed week-female` + `excused today`), past days (6 Dec 5/5, 3 Dec male = 1 on time, 3 Dec female = excused with "عذر"), no-profile → onboarding. Each matches its fake-data screenshot apart from the actual times: `shots/WIRE-4/*.png`. Persistence: recording survives `am force-stop` (WIRE-1), and so does undo (Isha undone at 21:00, force-stop, relaunch: still unrecorded, `--es store show` agrees); onboarding is shown once (onboard, force-stop, relaunch twice → Today); past days come from SQLite (the seeded week). With WIRE-2, the widgets are checked on the real engine too.
 
 ---
 
@@ -502,6 +503,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** REL-1
 - **Scope:** Check the release APK, not the source.
 - **Test:** `aapt2 dump permissions <apk>` lists no `INTERNET`; merged manifest has `allowBackup="false"`; no analytics/crash-reporting packages in the dependency graph; no DebugReceiver.
+- **Result (7 Dec):** `scripts/privacy-audit.sh [apk]` checks a built APK (building Release first when no path is given) and exits non-zero on any failure: no `INTERNET`, no network-state or account permission, `allowBackup=false`, not debuggable, no `DebugReceiver`/gallery/spike components, no analytics or crash-reporting classes in the dex (Firebase, Crashlytics, App Center, Sentry, Play services), no HTTP client assembly. Release APK of main (7 Dec, before REL-1's signing): all PASS. Permissions are exactly `USE_EXACT_ALARM`, `SCHEDULE_EXACT_ALARM` (maxSdk 32) and `RECEIVE_BOOT_COMPLETED`. Components: `MainActivity`, `OnboardingActivity`, the five widget providers, `WidgetTickReceiver` and `WidgetSystemReceiver` (not exported), and Mono's runtime provider. NuGet graph (`dotnet list package --include-transitive`): only sqlite-net-pcl, SQLitePCLRaw and SourceGear.sqlite3 (plus the build-time linker); Core has none. The only network type in the dex is a `java.net.Socket` reference in Mono's Java glue, which can't open anything without `INTERNET`. A Debug APK fails four checks, as it should (INTERNET for the debugger, debuggable, DebugReceiver, HTTP). Re-run the script on REL-1's signed APK and before every family release.
 
 ### REL-3 · Full regression across a real prayer day
 - **Depends on:** REL-1
