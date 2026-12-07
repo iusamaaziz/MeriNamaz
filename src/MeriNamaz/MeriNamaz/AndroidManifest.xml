@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <!-- Privacy: no backup and no network permission. Debug builds get the network permission added by the .NET Android SDK so the debugger can attach; Release must stay clean. -->
+  <!-- Exact alarms for the widget's minute countdown and window boundaries. USE_EXACT_ALARM
+       (Android 13+) is granted at install with no prompt; Android 12 and 12L need
+       SCHEDULE_EXACT_ALARM, which they grant by default. Below 12 no permission is needed. -->
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
   <application android:allowBackup="false" android:icon="@mipmap/appicon" android:label="@string/app_name" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true" android:theme="@style/Theme.MeriNamaz">
   </application>
 </manifest>
