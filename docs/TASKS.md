@@ -43,7 +43,7 @@ Tick a box when its acceptance checks pass.
 - [ ] TODAY-10 Excused-day rendering (data only, no marking UI) (S)
 
 ### M4 · Widgets on fake data
-- [ ] WID-1 Widget refresh scheduler (minute tick, reboot, time change; boundaries in WIRE-2) (M)
+- [~] WID-1 Widget refresh scheduler (minute tick, reboot, time change; boundaries in WIRE-2) (M) — on the emulator 7 Dec: one exact alarm, a refresh every minute, rebooked on time/zone change and app update, cancelled with the last widget; a real restart is still to check on the phone
 - [ ] WID-2 Main widget 4×2, every state (L)
 - [ ] WID-3 Widget tap opens Today focused on the current prayer (S)
 - [ ] WID-4 App changes push to every placed widget at once (S)
@@ -289,6 +289,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** SPK-2, UI-2
 - **Scope:** `WidgetScheduler`: one non-wakeup exact alarm at the next minute or at the view model's `NextRefreshAt`, whichever comes first (the fake supplies it now; the real boundary calculator arrives in WIRE-2); each firing updates every placed widget and reschedules. Reschedule on `BOOT_COMPLETED`, `TIME_SET`, `TIMEZONE_CHANGED`, `MY_PACKAGE_REPLACED`, and when the first widget is added; cancel when the last is removed.
 - **Test (on phone):** `dumpsys alarm` shows exactly one pending alarm for the app; restart the phone → alarm present again without opening the app; change the phone time manually → widget corrects within a minute; screen off 10 min, then on → widget current within seconds.
+- **Result (7 Dec, emulator):** `Widgets/WidgetScheduler.cs`: `RefreshAll` sends every placed widget (found with `GetInstalledProvidersForPackage`, so new widget classes need no list) the launcher's own update broadcast, then `ScheduleNext` books one `SetExact(Rtc)` at "real now + `WidgetRefresh.DelayAfter(view)`" (Core, unit-tested: next whole minute or `NextRefreshAt`, measured on the service's clock so debug clock shifts work). Triggers: the tick, `BOOT_COMPLETED`, `TIME_SET`, `TIMEZONE_CHANGED`, `MY_PACKAGE_REPLACED`, a widget kind's first add (`OnEnabled`) and last removal (`OnDisabled`), and every process start (a force-stop cancels alarms). Every widget derives from `AppWidget`. Checked: one pending alarm with `exactAllowReason=policy_permission`; a refresh each minute; `cmd alarm set-time` ±2.5 h and `set-timezone` rebook at once; `adb install -r` rebooks via `MY_PACKAGE_REPLACED`; removing one of two widgets keeps the alarm, removing the last cancels it; adding one books it. `BOOT_COMPLETED` was seen once (Android 15+ sends it when an app leaves the stopped state) but not after a real restart, which is left for the phone. Screen-off behaviour is SPK-2's.
 
 ### WID-2 · Main widget 4×2
 - **Depends on:** SPK-1, WID-1, UI-2
