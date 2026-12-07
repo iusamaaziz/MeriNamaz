@@ -1,0 +1,12 @@
+# Third-party licences
+
+## Fonts (SIL Open Font License 1.1)
+
+| Bundled file (`src/MeriNamaz/MeriNamaz/Resources/font/`) | Source | Licence |
+| --- | --- | --- |
+| `urdu_regular.ttf`, `urdu_bold.ttf` ("MeriNamaz Urdu") | Noto Nastaliq Urdu v4.000 (hinted TTF), with the digits 0–9, colon and en dash taken from Inter 4.1 | [NotoNastaliqUrdu-OFL.txt](NotoNastaliqUrdu-OFL.txt), [Inter-OFL.txt](Inter-OFL.txt) |
+| `inter_regular.ttf`, `inter_bold.ttf` | Inter 4.1, subset to Basic Latin and a few signs | [Inter-OFL.txt](Inter-OFL.txt) |
+
+Neither font declares a Reserved Font Name, so modified versions may be made. The merged font is renamed "MeriNamaz Urdu" so it can't be mistaken for the original Noto font. Each bundled font keeps its copyright and the OFL notice in its name table (IDs 0, 13 and 14), which is how the licence travels inside the APK.
+
+To rebuild the fonts, see `scripts/fonts/build_fonts.py`.
