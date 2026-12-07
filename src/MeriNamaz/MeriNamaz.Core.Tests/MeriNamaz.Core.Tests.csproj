@@ -16,4 +16,8 @@
     <ItemGroup>
         <Using Include="Xunit" />
     </ItemGroup>
+    <ItemGroup>
+        <!-- Reference timetables (CORE-3), read by the tests at run time. -->
+        <None Include="Fixtures\**" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
 </Project>
