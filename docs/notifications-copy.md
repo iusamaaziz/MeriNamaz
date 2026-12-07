@@ -29,7 +29,7 @@ Draft Urdu text for M10 (`docs/TASKS.md`, NTF-1). Nothing here is final until Us
 | R1 Missed today, still recordable | Isha start + 30 min | One: آج کی {ظہر} درج نہیں ہوئی · Several: آج کی {2} نمازیں درج نہیں ہوئیں | اگر رہ گئی ہوں تو فجر سے پہلے قضا پڑھ کر یہاں درج کی جا سکتی ہیں۔ | Q1 |
 | R2 Fajr often missed | The evening before, Isha start + 30 min | کل کی فجر | کل فجر کا وقت {5:25} سے {6:51} تک ہے۔ اللہ آسانی فرمائے۔ | Q2 |
 | R2 Another prayer often missed | Its window start + 5 min | {ظہر} کا وقت شروع ہو گیا ہے | {ظہر} کا وقت {2:46} تک ہے۔ | Q3 |
-| R3 Consistency (3, 7, 14, 30, then every 30 days) | 08:00 the next morning | ماشاءاللہ | مسلسل {7} دن پانچوں نمازیں وقت پر۔ اللہ قبول فرمائے۔ | Q4 |
+| R3 Consistency (2, 3, 7, 10, 14, 30 days, then every 30) | 08:00 the next morning | ماشاءاللہ | مسلسل {7} دن پانچوں نمازیں وقت پر۔ اللہ قبول فرمائے۔ | Q4 |
 | R4 Nothing recorded for 2 days | 08:00 | {نام}، السلام علیکم | کچھ دنوں سے کوئی نماز درج نہیں ہوئی۔ آج کی نمازیں درج کرتے رہیں تو حساب رکھنا آسان رہے گا۔ | Q5 |
 
 ## Reference lines (decision 14) — CHECK EACH BEFORE APPROVAL
