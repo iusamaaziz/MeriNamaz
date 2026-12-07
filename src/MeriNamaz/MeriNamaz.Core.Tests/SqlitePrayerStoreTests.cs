@@ -131,4 +131,23 @@ public sealed class SqlitePrayerStoreTests : IDisposable
         Assert.Throws<SQLiteException>(() =>
             raw.Execute("INSERT INTO prayer_record (prayer_day, prayer, status, recorded_at) VALUES (1, 0, 4, 0)"));
     }
+
+    [Fact]
+    public void Wipe_empties_the_store_but_keeps_it_usable()
+    {
+        using var store = new SqlitePrayerStore(_db.Path);
+        var day = new DateOnly(2026, 12, 7);
+        store.SaveProfile(new Profile("احمد", Gender.Male, day));
+        store.SaveRecord(new Storage.PrayerRecord(day, Prayer.Asr, PrayerStatus.OnTime, DateTimeOffset.UnixEpoch));
+        store.SetExcused(day, true);
+
+        store.Wipe();
+
+        Assert.Null(store.GetProfile());
+        Assert.Empty(store.GetRecords(day));
+        Assert.False(store.IsExcused(day));
+        Assert.Equal(SqlitePrayerStore.SchemaVersion, store.FileVersion);
+        store.SaveProfile(new Profile("عائشہ", Gender.Female, day));
+        Assert.Equal("عائشہ", store.GetProfile()?.Name);
+    }
 }

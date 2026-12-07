@@ -22,6 +22,11 @@ public class MainApplication : Application
     /// <summary>The screens' and widgets' only API (UI-1).</summary>
     public static IDayService DayService { get; private set; } = null!;
 
+#if DEBUG
+    /// <summary>Debug only: the real engine's clock, which <c>--es now</c> moves (WIRE-3).</summary>
+    public static ShiftedClock DebugClock { get; private set; } = null!;
+#endif
+
     /// <summary>The database file's name inside the app's private files folder.</summary>
     public const string DatabaseFileName = "merinamaz.db";
 
@@ -61,10 +66,13 @@ public class MainApplication : Application
 
         // The real engine on the phone's clock and the SQLite store (WIRE-1). Debug builds wrap it
         // in a switch so the adb receiver can put the fake scenarios (UI-2) in front of it and back.
-        IDayService real = new DayService(SystemClock.Instance, new LazyStore());
 #if DEBUG
-        DayService = new SwitchableDayService(real);
+        // Debug: the real engine runs on a clock the adb receiver can move (`--es now`, WIRE-3);
+        // it follows the phone's clock until then.
+        DebugClock = new ShiftedClock(SystemClock.Instance);
+        DayService = new SwitchableDayService(new DayService(DebugClock, new LazyStore()));
 #else
+        IDayService real = new DayService(SystemClock.Instance, new LazyStore());
         DayService = real;
 #endif
 
