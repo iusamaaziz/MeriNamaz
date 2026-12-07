@@ -1,5 +1,6 @@
 using Android.Runtime;
 using MeriNamaz.Core;
+using MeriNamaz.Core.Notifications;
 using MeriNamaz.Core.Storage;
 using MeriNamaz.Data;
 
@@ -42,6 +43,15 @@ public class MainApplication : Application
     /// </summary>
     public static IPrayerStore Store => _store.Value;
 
+    /// <summary>The notification switches and sent log (NTF-2): the same SQLite file as <see cref="Store"/>.</summary>
+    public static INotificationStore NotificationStore => _store.Value;
+
+    /// <summary>
+    /// The clock the day service runs on: the phone's, or in Debug builds the one <c>--es now</c>
+    /// moves. The notification scheduler uses it too, so the debug clock drives notifications.
+    /// </summary>
+    public static IClock Clock { get; private set; } = SystemClock.Instance;
+
     /// <summary>Defers opening the database until the day service first needs it.</summary>
     private sealed class LazyStore : IPrayerStore
     {
@@ -70,6 +80,7 @@ public class MainApplication : Application
         // Debug: the real engine runs on a clock the adb receiver can move (`--es now`, WIRE-3);
         // it follows the phone's clock until then.
         DebugClock = new ShiftedClock(SystemClock.Instance);
+        Clock = DebugClock;
         DayService = new SwitchableDayService(new DayService(DebugClock, new LazyStore()));
 #else
         IDayService real = new DayService(SystemClock.Instance, new LazyStore());
@@ -85,7 +96,16 @@ public class MainApplication : Application
         // nothing when no widget is placed).
         Widgets.WidgetScheduler.RefreshAll(this, "process start");
 
-        // Anything the user or a debug scenario changes redraws every placed widget at once (WID-4).
-        DayService.Changed += (_, _) => Widgets.WidgetScheduler.RefreshAll(this, "day changed");
+        // Book the next notification (NTF-8): a process start follows a boot, an update, a force-stop
+        // or a crash, any of which may have dropped the alarm.
+        Notifications.NotificationScheduler.Sync(this, "process start");
+
+        // Anything the user or a debug scenario changes redraws every placed widget at once (WID-4),
+        // and replans notifications: a record removes its "ending soon" and may change the reminder.
+        DayService.Changed += (_, _) =>
+        {
+            Widgets.WidgetScheduler.RefreshAll(this, "day changed");
+            Notifications.NotificationScheduler.Sync(this, "day changed");
+        };
     }
 }

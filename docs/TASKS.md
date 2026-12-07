@@ -97,7 +97,7 @@ Tick a box when its acceptance checks pass.
 - [x] NTF-5 Urdu notification text (S)
 - [x] NTF-6 Channels, small icon, permission and privacy audit (S)
 - [x] NTF-7 Ask for the notification permission in onboarding (M)
-- [ ] NTF-8 Notification scheduler and debug hooks (M)
+- [x] NTF-8 Notification scheduler and debug hooks (M)
 - [ ] NTF-9 Post the "ending soon" notification: tap and "نماز ادا کی" action (M)
 - [ ] NTF-10 Gentle reminders end to end on the emulator (M)
 - [ ] NTF-11 Settings screen with the two notification switches (M)
@@ -587,7 +587,7 @@ Tick a box when its acceptance checks pass.
 
 ### NTF-8 · Notification scheduler and debug hooks
 - **Depends on:** NTF-3, NTF-4, NTF-6, WID-1
-- **Scope:** `Notifications/NotificationScheduler.cs`: `Sync(context, reason)` asks both planners for the earliest item due, books one `SetExactAndAllowWhileIdle(RtcWakeup)` alarm on its own `PendingIntent` (request code distinct from the widget tick) and cancels it when nothing is due or posting is off (permission denied, both switches off, channel blocked). The fired receiver (fixed `Name`, not exported) re-checks with `ShouldPost`, posts, writes the sent log and calls `Sync` again. Triggers: the same system receiver and process start as `WidgetScheduler`, plus `DayService.Changed`, which also **cancels a posted "ending soon" notification** whose prayer was just recorded (in the app, the widget or the notification). Debug-only `DebugReceiver` additions: `--es notify plan` prints today's plan and the next gentle reminder; `--es notify post <kind>[:<prayer>]` posts one now (for copy review); `--es notify log` prints the sent log.
+- **Scope:** `Notifications/NotificationScheduler.cs`: `Sync(context, reason)` asks both planners for the earliest item due, books one `SetExactAndAllowWhileIdle(RtcWakeup)` alarm on its own `PendingIntent` (request code distinct from the widget tick) and cancels it when nothing is due or posting is off (permission denied, both switches off, channel blocked). The fired receiver (fixed `Name`, not exported) re-checks with `ShouldPost`, posts, writes the sent log and calls `Sync` again. Triggers: the same system receiver and process start as `WidgetScheduler`, plus `DayService.Changed`, which also **cancels a posted "ending soon" notification** whose prayer was just recorded (in the app, the widget or the notification). Debug-only `DebugReceiver` additions: `--es notify plan` prints today's plan and the next gentle reminder; `--es notify post:ending:<prayer>` or `post:gentle:<r1|r1x|r2|r2f|r3|r4>` posts one now with sample data (for copy review); `--es notify log` prints the sent log; `--es notify sync` books again.
 - **Test (emulator):** `--es now` to sunset − 36 min on a seeded day with Asr unrecorded → Asr's notification posts within a minute of sunset − 35 (`adb shell dumpsys notification --noredact | grep -A5 merinamaz`); `dumpsys alarm` shows exactly one app wakeup alarm for notifications plus the widget's non-wakeup one; record Asr in the app → the notification is gone and `notify plan` drops it; `adb reboot` → the alarm is booked again without opening the app; screen off with the alarm due → it still posts on time (wakeup).
 
 ### NTF-9 · Post the "ending soon" notification
