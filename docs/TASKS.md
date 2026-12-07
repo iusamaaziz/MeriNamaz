@@ -57,7 +57,7 @@ Tick a box when its acceptance checks pass.
 - [x] ONB-1 Onboarding screen and first-launch routing (M)
 - [ ] ONB-2 Suggest adding the widget after setup (S)
 - [x] PAST-1 Past day screen: navigation, lock banner, summary (M)
-- [ ] PAST-2 History bounds and excused past days (S)
+- [x] PAST-2 History bounds and excused past days (S)
 
 ### M6 · Core engine (backend)
 - [ ] CORE-1 Decide: existing C# Adhan port or own port (S)
@@ -360,6 +360,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** PAST-1, TODAY-10
 - **Scope:** Can't go earlier than the onboarding date (proposal). Excused past days render grey.
 - **Test:** The previous arrow is disabled on the first day; an excused day in the scenario shows grey with the عذر chip.
+- **Result (7 Dec, emulator-5562):** The bound is the profile's `FirstDay` (open decision 6), enforced by the service (`CanGoBack`, `GetDay` throws before it) and shown by the greyed previous arrow (checked in PAST-1 on 21 Nov). An excused past day renders like an excused today minus the footer: grey rows with "عذر" chips, a grey track, and the summary reads "عذر" instead of "5 میں سے 0 وقت پر". Checked: `week` + `female`, back to 24 Nov → excused layout; `male` on the same day → normal day, "5 میں سے 1 وقت پر". Screenshots: `shots/PAST-2-emulator-*.png`.
 
 ---
 
