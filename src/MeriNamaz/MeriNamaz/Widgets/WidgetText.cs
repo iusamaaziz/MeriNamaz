@@ -42,6 +42,18 @@ public static class WidgetText
     /// <summary>The advance width of <paramref name="text"/> in px.</summary>
     public static float Width(Paint paint, string text) => paint.MeasureText(Rlm + text);
 
+    /// <summary>
+    /// The width of the text's ink in px, which in Nastaliq can be wider than its advance
+    /// (swashes reach past the word's ends).
+    /// </summary>
+    public static float InkWidth(Paint paint, string text)
+    {
+        var s = Rlm + text;
+        var bounds = new Rect();
+        paint.GetTextBounds(s, 0, s.Length, bounds);
+        return Math.Max(bounds.Width(), paint.MeasureText(s));
+    }
+
     /// <summary>Draws one line with its left edge at <paramref name="x"/> (RTL text is shaped and ordered by the paint).</summary>
     public static void Draw(Canvas canvas, Paint paint, string text, float x, float baseline) =>
         canvas.DrawText(Rlm + text, x, baseline, paint);

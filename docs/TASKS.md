@@ -50,7 +50,7 @@ Tick a box when its acceptance checks pass.
 - [x] WID-5 Compact A: segmented bar 4×2 (M) — every scenario on the emulator, 7 Dec (`docs/widgets/wid-5-states.png`)
 - [x] WID-6 Compact B: name pills 4×2 (M) — every scenario on the emulator, 7 Dec (`docs/widgets/wid-6-states.png`)
 - [x] WID-7 Compact C: mini dots 4×1 (M) — every scenario on the emulator, no clipping at 100% and 200% font size, 7 Dec (`docs/widgets/wid-7-*.png`)
-- [ ] WID-8 Compact D: square ring 2×2, drawn as a bitmap (M)
+- [x] WID-8 Compact D: square ring 2×2, drawn as a bitmap (M) — every scenario on the emulator; 41 minutes of updates with 7 widgets placed, no `TransactionTooLargeException`, 7 Dec (`docs/widgets/wid-8-states.png`)
 - [ ] WID-9 Widget picker polish: names, previews, sizes, no-profile state (S)
 
 ### M5 · Onboarding and Past days on fake data
@@ -329,6 +329,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** WID-2, TODAY-3
 - **Scope:** Ring arcs drawn to a `Bitmap` with the TODAY-3 drawing code and set via `SetImageViewBitmap`; keep the bitmap small (RemoteViews are sent across processes and have a size limit). Prayer name and countdown in the centre as text.
 - **Test:** Same 6 states; the current arc is white; no crash after 30 minutes of updates (check logcat for `TransactionTooLargeException`).
+- **Result (7 Dec, emulator):** `Widgets/RingWidget.cs` (`com.usamaaziz.merinamaz.RingWidget`, 2×2, "میری نماز · دائرہ" until WID-9). The arcs are the artboard's SVG geometry drawn with `Canvas.DrawArc` (r 64 in a 160 viewBox at 150 dp, 9-unit round caps, 62-unit arcs starting at −82°, −10°, 62°, 134°, 206°), coloured like the other compact widgets: current white, upcoming white 20%, excused all grey. TODAY-3's painter draws a straight track, so it isn't reused here. The prayer and countdown sit in the centre; each line shrinks to the hole's chord at its height (measured by ink, since Nastaliq swashes go past the advance), which matters for "مکروہ وقت". Derived: the current arc is amber in the last 15 minutes of Asr; in the gap and after midnight a small caption sits above the countdown. The bitmap is square (the design's size), about 0.5 MB on the emulator. 41 minutes of minute ticks with seven widgets placed (all five kinds plus spikes): no `TransactionTooLargeException`, no crash.
 
 ### WID-9 · Widget picker polish
 - **Depends on:** WID-5 to WID-8
