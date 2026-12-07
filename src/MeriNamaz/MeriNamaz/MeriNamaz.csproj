@@ -11,8 +11,21 @@
           To learn more, see: https://learn.microsoft.com/dotnet/core/deploying/trimming/trimming-options#trimming-granularity
         -->
         <TrimMode>full</TrimMode>
+        <!--
+          Put the .NET assemblies inside the APK in Debug too (Release always does).
+          Without this, Debug uses "fast deployment": the APK holds only the native host, and the
+          install pushes MeriNamaz.dll and the whole runtime (System.Private.CoreLib and ~180 more)
+          into the app's private data folder (files/.__override__). Anything that wipes app data,
+          such as Clear storage on the phone or `adb shell pm clear` before an onboarding check,
+          deletes them, and every launch then aborts in native code before any C# runs:
+          "No assemblies found in .../files/.__override__/arm64-v8a ... Fast Deployment. Exiting".
+          Opening the app while the push is still running fails the same way ("condition `corlib'
+          not met"). Embedding makes a Debug install slower but self-contained.
+        -->
+        <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     </PropertyGroup>
     <ItemGroup>
         <ProjectReference Include="..\MeriNamaz.Core\MeriNamaz.Core.csproj" />
+        <ProjectReference Include="..\MeriNamaz.Data\MeriNamaz.Data.csproj" />
     </ItemGroup>
 </Project>
