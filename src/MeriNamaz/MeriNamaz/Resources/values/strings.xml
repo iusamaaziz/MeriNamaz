@@ -20,6 +20,12 @@
     <string name="starts_in">شروع ہونے میں</string>
     <string name="fajr_starts_in">فجر شروع ہونے میں</string>
 
+    <!-- Prayer rows (TODAY-5) -->
+    <string name="section_today">آج کی نمازیں</string>
+    <string name="action_record">نماز ادا کی</string>
+    <string name="action_record_late">ادا کر لی</string>
+    <string name="action_undo">واپس</string>
+
     <!-- Widgets (WID-2…; WID-9 polishes the picker names and descriptions) -->
     <string name="widget_main_name">میری نماز</string>
 

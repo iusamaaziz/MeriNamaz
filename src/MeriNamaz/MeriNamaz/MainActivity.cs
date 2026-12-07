@@ -30,6 +30,7 @@ public class MainActivity : AppActivity
             return;
 
         SetContentView(Resource.Layout.activity_today);
+        CreateRows();
     }
 
     protected override void OnResume()
@@ -69,6 +70,33 @@ public class MainActivity : AppActivity
         FindViewById(Resource.Id.next_day)!.Enabled = day.CanGoForward;
 
         FindViewById<HeroCardView>(Resource.Id.hero)!.Bind(day);
+
+        for (var i = 0; i < _rows.Length; i++)
+            _rows[i].Bind(day.Rows[i], day.IsExcused);
+    }
+
+    private PrayerRowView[] _rows = [];
+
+    /// <summary>Five fixed rows, Fajr at the top; no list adapter is needed for five items.</summary>
+    private void CreateRows()
+    {
+        var container = FindViewById<LinearLayout>(Resource.Id.rows_container)!;
+        var gap = Resources!.GetDimensionPixelSize(Resource.Dimension.row_gap);
+        _rows = Enum.GetValues<Prayer>().Select(_ =>
+        {
+            var row = new PrayerRowView(this);
+            row.ActionTapped += OnRowAction;
+            container.AddView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MatchParent, LinearLayout.LayoutParams.WrapContent)
+            {
+                BottomMargin = gap,
+            });
+            return row;
+        }).ToArray();
+    }
+
+    /// <summary>Taps on a row's button or link. Recording and undo are wired in TODAY-6 and TODAY-7.</summary>
+    private void OnRowAction(Prayer prayer, RowAction action)
+    {
     }
 
     /// <summary>
