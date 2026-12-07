@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPK-1 spike (throwaway): main 4x2 widget with every piece of text drawn to a bitmap in
+     Nastaliq by the app (RemoteViews can't use a bundled font). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/spike_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/spike_widget_bg"
+    android:layoutDirection="rtl">
+    <LinearLayout
+        android:id="@+id/spike_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingEnd="18dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="8dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                <ImageView android:id="@+id/spike_label" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                    <ImageView android:id="@+id/spike_title" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    <ImageView android:id="@+id/spike_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:paddingStart="10dp" android:paddingEnd="10dp" android:background="@drawable/spike_badge_bg" />
+                </LinearLayout>
+                <ImageView android:id="@+id/spike_range" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end">
+                <ImageView android:id="@+id/spike_left_label" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <ImageView android:id="@+id/spike_countdown" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </LinearLayout>
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="6dp">
+            <ImageView android:layout_width="match_parent" android:layout_height="4dp" android:layout_gravity="center_vertical" android:layout_marginStart="26dp" android:layout_marginEnd="26dp" android:src="@drawable/spike_track" android:scaleType="fitXY" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal">
+                <FrameLayout android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1">
+                    <ImageView android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:src="@drawable/spike_node_ontime" />
+                </FrameLayout>
+                <FrameLayout android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1">
+                    <ImageView android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:src="@drawable/spike_node_missed" />
+                </FrameLayout>
+                <FrameLayout android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1">
+                    <ImageView android:layout_width="44dp" android:layout_height="44dp" android:layout_gravity="center" android:src="@drawable/spike_node_current" />
+                </FrameLayout>
+                <FrameLayout android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1">
+                    <ImageView android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:src="@drawable/spike_node_upcoming" />
+                </FrameLayout>
+                <FrameLayout android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1">
+                    <ImageView android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center" android:src="@drawable/spike_node_upcoming" />
+                </FrameLayout>
+            </LinearLayout>
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+                <ImageView android:id="@+id/spike_n0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+                <ImageView android:id="@+id/spike_n1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+                <ImageView android:id="@+id/spike_n2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+                <ImageView android:id="@+id/spike_n3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" />
+            </FrameLayout>
+            <FrameLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1">
+                <ImageView android:id="@+id/spike_n4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView
+        android:id="@+id/spike_tag"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|left"
+        android:includeFontPadding="false"
+        android:textColor="@color/makrooh"
+        android:textSize="9dp"
+        android:textDirection="ltr"
+        android:text="variant" />
+</FrameLayout>
