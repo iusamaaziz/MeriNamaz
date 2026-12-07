@@ -124,7 +124,7 @@ public class MainActivity : AppActivity
     /// <summary>
     /// Taps on a row's button or link (PRD, "Recording rules"). The service decides what a tap
     /// means: inside the window it records on time at once; after it, the answer to
-    /// "وقت پر پڑھی یا قضا؟" is needed first. Undo is wired in TODAY-7. Every change raises
+    /// "وقت پر پڑھی یا قضا؟" is needed first; "واپس" undoes a record. Every change raises
     /// <c>Changed</c>, which redraws this screen (and, from WID-4, the widgets).
     /// </summary>
     private void OnRowAction(Prayer prayer, RowAction action)
@@ -135,6 +135,12 @@ public class MainActivity : AppActivity
             case RowAction.RecordLate:
                 if (Days.Record(prayer) == RecordResult.NeedsOnTimeOrQazaAnswer)
                     AskOnTimeOrQaza(prayer);
+                break;
+            case RowAction.Undo:
+                // "واپس" fixes a mis-tap: the prayer goes back to Current inside its window, or
+                // to Missed after it. No confirmation, as in the artboard: the button is right
+                // there to record it again.
+                Days.Undo(prayer);
                 break;
         }
     }
