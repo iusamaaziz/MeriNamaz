@@ -68,7 +68,10 @@ public class HeroCardView : LinearLayout
         _track.Progress = day.Progress;
         _badge.Visibility = ViewStates.Gone;
         _summary.Visibility = day.Moment is null ? ViewStates.Visible : ViewStates.Gone;
-        _summaryCount.Text = Context!.GetString(Resource.String.day_summary_count, Java.Lang.Integer.ValueOf(day.OnTimeCount));
+        // An excused past day has no count to show (every prayer is excused): just "عذر" (PAST-2).
+        _summaryCount.Text = day.IsExcused
+            ? UrduFormat.Name(PrayerStatus.Excused)
+            : Context!.GetString(Resource.String.day_summary_count, Java.Lang.Integer.ValueOf(day.OnTimeCount));
 
         string? label, title, range, caption;
         switch (day.Moment)
