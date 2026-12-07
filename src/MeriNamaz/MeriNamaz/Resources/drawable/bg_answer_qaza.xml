@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An answer button on the late-prayer sheet, in the qaza status colours. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/ripple">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/status_qaza_row_fill" />
+            <stroke android:width="@dimen/border" android:color="@color/status_qaza_row_border" />
+            <corners android:radius="@dimen/corner_field" />
+        </shape>
+    </item>
+</ripple>

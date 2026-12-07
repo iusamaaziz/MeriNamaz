@@ -36,7 +36,7 @@ Tick a box when its acceptance checks pass.
 - [x] TODAY-3 Checkpoint track custom view (M) — the reusable custom `View`
 - [x] TODAY-4 Hero card in every moment state (M)
 - [x] TODAY-5 Five prayer rows with status colours, chips and buttons (M)
-- [ ] TODAY-6 Record a prayer, including the "وقت پر پڑھی یا قضا؟" question (M)
+- [x] TODAY-6 Record a prayer, including the "وقت پر پڑھی یا قضا؟" question (M)
 - [ ] TODAY-7 Undo ("واپس") (S)
 - [ ] TODAY-8 Live refresh while open and rollover at Fajr (S)
 - [ ] TODAY-9 Islamic midnight to Fajr behaviour on Today (S)
@@ -259,6 +259,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** TODAY-5, UI-2
 - **Scope:** Tap on Current → OnTime instantly. Tap "ادا کر لی" on Missed → dialog "وقت پر پڑھی یا قضا؟" → OnTime or Qaza. Saved via `IDayService` (in memory in the fake until WIRE-1); hero, rows and widgets refresh.
 - **Test (on phone):** Inside Asr, tap → green, no dialog. Clock at 20:00, tap missed Zuhr → dialog → "قضا" → yellow. (Surviving a force-stop is checked in WIRE-4, once storage exists.) Upcoming rows do nothing.
+- **Result (7 Dec, emulator-5562):** Row taps call `IDayService.Record(prayer)`; when it answers `NeedsOnTimeOrQazaAnswer` the screen shows `LatePrayerSheet` (a bottom-pinned platform `Dialog` over a 45% scrim, per the artboard: "{نماز} کب پڑھی؟", "{نماز} کا وقت {end} پر ختم ہو گیا تھا", "وقت پر پڑھی" / "قضا پڑھی" / "منسوخ") and records with the answer. `Changed` redraws hero and rows. The sheet reopens after rotation. Checked: asr-current, tap "نماز ادا کی" on Asr → green with "واپس", no sheet; `advance 4h9m` to 20:00, tap "ادا کر لی" on Zuhr → sheet → "قضا پڑھی" → yellow. Upcoming rows have no control. Font finding: the bundled bold Nastaliq leaves a wide gap inside "پڑھی" (between ڑ and ھی) while regular shapes it correctly, so the sheet title is regular weight for now. Screenshots: `shots/TODAY-6-emulator-*.png`. Surviving a force-stop waits for storage (WIRE-4).
 
 ### TODAY-7 · Undo
 - **Depends on:** TODAY-6
