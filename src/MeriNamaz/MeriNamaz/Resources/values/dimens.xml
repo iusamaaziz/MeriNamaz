@@ -11,6 +11,7 @@
     <dimen name="corner_row">16dp</dimen>
     <dimen name="corner_field">14dp</dimen>       <!-- day bar, text field, toggles, sheet buttons -->
     <dimen name="corner_chip">12dp</dimen>
+    <dimen name="corner_primary_button">16dp</dimen>  <!-- "شروع کریں" -->
     <dimen name="corner_pill_button">22dp</dimen> <!-- 44 dp tall round-ended buttons -->
 
     <!-- Text sizes -->
@@ -64,6 +65,13 @@
     <dimen name="badge_gap">8dp</dimen>
     <dimen name="chip_padding_horizontal">10dp</dimen>
     <dimen name="row_padding_horizontal">14dp</dimen>
+    <dimen name="onboarding_padding_top">72dp</dimen>
+    <dimen name="onboarding_padding_horizontal">24dp</dimen>
+    <dimen name="onboarding_padding_bottom">32dp</dimen>
+    <dimen name="onboarding_section_gap">28dp</dimen>
+    <dimen name="logo_tile">88dp</dimen>
+    <dimen name="field_padding_horizontal">16dp</dimen>
+    <dimen name="toggle_gap">10dp</dimen>
     <dimen name="footer_padding_horizontal">4dp</dimen>
     <dimen name="footer_button_padding_horizontal">12dp</dimen>
     <dimen name="sheet_padding_horizontal">20dp</dimen>

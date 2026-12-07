@@ -1,22 +1,63 @@
 using Android.Content;
+using Android.Text;
+using Android.Views.InputMethods;
+using Android.Widget;
 using MeriNamaz.Core;
 
 namespace MeriNamaz;
 
 /// <summary>
-/// Placeholder for onboarding (ONB-1 builds the real screen). Shown when there is no profile.
-/// As soon as a profile exists (for now only through the debug switch, e.g. <c>--es scenario week</c>)
-/// it opens Today in a fresh task, so Back from Today leaves the app instead of returning here.
+/// First-launch setup (PRD, "Onboarding"; Onboarding artboard): the person's name and gender,
+/// asked once. "شروع کریں" is enabled only when the trimmed name is valid
+/// (<see cref="Profile.TryNormalizeName"/>) and a gender is picked; nothing is pre-selected,
+/// because gender can't be changed later. Saving opens Today in a fresh task, so Back from
+/// Today leaves the app instead of returning here.
 /// </summary>
-[Activity(Label = "@string/app_name")]
+[Activity(Label = "@string/app_name", WindowSoftInputMode = Android.Views.SoftInput.AdjustResize)]
 public class OnboardingActivity : AppActivity
 {
+    private const string GenderKey = "gender";
+
     private static IDayService Days => MainApplication.DayService;
+
+    private EditText _name = null!;
+    private Button _male = null!, _female = null!, _start = null!;
+    private Gender? _gender;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
         SetContentView(Resource.Layout.activity_onboarding);
+
+        _name = FindViewById<EditText>(Resource.Id.name_field)!;
+        _male = FindViewById<Button>(Resource.Id.gender_male)!;
+        _female = FindViewById<Button>(Resource.Id.gender_female)!;
+        _start = FindViewById<Button>(Resource.Id.start_button)!;
+
+        _name.SetFilters([new InputFilterLengthFilter(Profile.MaxNameLength)]);
+        _name.TextChanged += (_, _) => UpdateStart();
+        _name.EditorAction += (_, e) =>
+        {
+            // "Done" on the keyboard just closes it; the person still picks a gender.
+            e.Handled = e.ActionId == ImeAction.Done;
+            if (e.Handled)
+                ((InputMethodManager)GetSystemService(InputMethodService)!).HideSoftInputFromWindow(_name.WindowToken, 0);
+        };
+        _male.Click += (_, _) => Pick(Gender.Male);
+        _female.Click += (_, _) => Pick(Gender.Female);
+        _start.Click += (_, _) => Start();
+
+        // The typed name survives rotation by itself (the field has an id); the toggle needs help.
+        if (savedInstanceState?.ContainsKey(GenderKey) == true)
+            _gender = (Gender)savedInstanceState.GetInt(GenderKey);
+        Pick(_gender);
+    }
+
+    protected override void OnSaveInstanceState(Bundle outState)
+    {
+        base.OnSaveInstanceState(outState);
+        if (_gender is { } gender)
+            outState.PutInt(GenderKey, (int)gender);
     }
 
     protected override void OnResume()
@@ -32,8 +73,30 @@ public class OnboardingActivity : AppActivity
         base.OnPause();
     }
 
+    private void Pick(Gender? gender)
+    {
+        _gender = gender;
+        _male.Selected = gender == Gender.Male;
+        _female.Selected = gender == Gender.Female;
+        UpdateStart();
+    }
+
+    private void UpdateStart() =>
+        _start.Enabled = _gender is not null && Profile.TryNormalizeName(_name.Text, out _);
+
+    private void Start()
+    {
+        if (_gender is not { } gender || !Profile.TryNormalizeName(_name.Text, out var name))
+            return;
+
+        _start.Enabled = false; // one save, even on a double tap
+        Days.SaveProfile(name, gender); // raises Changed, which opens Today
+        OpenTodayIfOnboarded();
+    }
+
     private void OnDaysChanged(object? sender, EventArgs e) => RunOnUiThread(OpenTodayIfOnboarded);
 
+    /// <summary>Opens Today in a fresh task as soon as a profile exists (also when set from the debug switch).</summary>
     private void OpenTodayIfOnboarded()
     {
         if (IsFinishing || Days.GetProfile() is null)

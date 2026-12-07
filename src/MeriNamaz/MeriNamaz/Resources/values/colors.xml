@@ -31,6 +31,8 @@
     <color name="text_selection">#330F6B5C</color>    <!-- selected text in a field: primary at 20% -->
 
     <!-- Current checkpoint ring and makrooh badge -->
+    <color name="logo_track">#59FFFFFF</color>         <!-- onboarding logo: unfilled track, white at 35% -->
+    <color name="logo_outline">#80FFFFFF</color>       <!-- onboarding logo: upcoming node outline, white at 50% -->
     <color name="ring">#7FD8B8</color>
     <color name="makrooh">#F2C230</color>
     <color name="on_makrooh">#3A2E00</color>
