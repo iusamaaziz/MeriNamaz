@@ -21,6 +21,7 @@ public class SettingsActivity : AppActivity
     private Switch _ending = null!, _gentle = null!;
     private View _permissionRow = null!;
     private bool _binding;
+    private bool _couldPost;
 
     protected override void OnCreate(Bundle? savedInstanceState)
     {
@@ -42,7 +43,10 @@ public class SettingsActivity : AppActivity
     protected override void OnResume()
     {
         base.OnResume();
+        var before = _couldPost;
         Bind(); // the permission may have changed in system Settings meanwhile
+        if (_couldPost != before)
+            NotificationScheduler.Sync(this, "notification permission changed");
     }
 
     public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Permission[] grantResults)
@@ -57,6 +61,7 @@ public class SettingsActivity : AppActivity
     {
         var settings = MainApplication.NotificationStore.GetNotificationSettings();
         var canPost = NotificationPermission.CanPost(this);
+        _couldPost = canPost;
         _binding = true;
         _ending.Checked = settings.EndingSoon;
         _gentle.Checked = settings.GentleReminders;

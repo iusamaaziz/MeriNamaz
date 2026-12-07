@@ -48,8 +48,10 @@ public class NotificationStepActivity : AppActivity
     public override void OnRequestPermissionsResult(int requestCode, string[] permissions, Permission[] grantResults)
     {
         base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == AskCode)
-            OpenToday(); // allowed or not, onboarding goes on
+        if (requestCode != AskCode) return;
+        // Allowed: book today's notifications now, not at the next app start.
+        Notifications.NotificationScheduler.Sync(this, "permission answered in onboarding");
+        OpenToday(); // allowed or not, onboarding goes on
     }
 
 #pragma warning disable CS0672, CA1422 // OnBackPressed is obsolete from API 33, where the callback above is used
