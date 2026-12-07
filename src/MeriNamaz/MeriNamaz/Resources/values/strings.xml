@@ -47,6 +47,7 @@
     <string name="widget_main_name">میری نماز</string>
     <string name="widget_segment_name">میری نماز · پٹی</string>
     <string name="widget_pills_name">میری نماز · نام</string>
+    <string name="widget_dots_name">میری نماز · نقطے</string>
     <!-- After a countdown on compact B: "1 گھنٹہ 12 منٹ باقی" -->
     <string name="remaining">باقی</string>
 
