@@ -165,6 +165,23 @@ public sealed class SqlitePrayerStore : IPrayerStore, IDisposable
         }
     }
 
+    /// <summary>
+    /// Deletes the profile, every record and every excused day, keeping the schema: like a fresh
+    /// install, without closing the file. For the Debug-only <c>--es seed none</c> (WIRE-3).
+    /// </summary>
+    public void Wipe()
+    {
+        lock (_gate)
+        {
+            _db.RunInTransaction(() =>
+            {
+                _db.Execute("DELETE FROM prayer_record");
+                _db.Execute("DELETE FROM excused_day");
+                _db.Execute("DELETE FROM profile");
+            });
+        }
+    }
+
     public void Dispose()
     {
         lock (_gate)

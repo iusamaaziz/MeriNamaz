@@ -80,7 +80,7 @@ Tick a box when its acceptance checks pass.
 ### M8 · Wire the backend into the UI
 - [x] WIRE-1 Swap the fake for the real day service (S)
 - [ ] WIRE-2 Boundary alarms for widgets (S)
-- [ ] WIRE-3 Debug clock and seeding for the real engine (M)
+- [x] WIRE-3 Debug clock and seeding for the real engine (M)
 - [ ] WIRE-4 End-to-end regression on the real engine (M)
 
 ### M9 · Release and family rollout
@@ -479,6 +479,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** WIRE-1, UI-3
 - **Scope:** Extend `DebugReceiver` (Debug builds only): `--es now 2026-12-07T16:50:00+05:00` → real engine runs on a fake clock from that instant (it keeps ticking); `--ez reset true` → real clock; `--es seed week` → profile and 7 days of history in SQLite; `--es excused <date>` toggles an excused day; `--es seed none` wipes data. (Replaces the old DATA-5.)
 - **Test:** `--es now 2026-12-08T00:30:00+05:00` makes Today and widgets show Isha and the previous date from the real engine. Release manifest still has no `DebugReceiver`.
+- **Result (7 Dec, emulator-5562):** Debug builds run the real `DayService` on `MainApplication.DebugClock`, a `ShiftedClock` over the phone's clock. `DebugReceiver` adds, each putting the real engine in front: `--es now <ISO>` (jump, keeps ticking), `--ez reset true`, `--es seed week|week-female` (`StoreSeeder`, Core, tested: profile from 7 days back, the fake `week`'s history dated back from the engine's prayer day, the 4th day excused), `--es seed none` (`SqlitePrayerStore.Wipe()`, tested), and `--es excused today|off|<date>` on SQLite (a date toggles); `SwitchableDayService.NotifyChanged()` redraws everything after a clock or store edit. Checked: `--es now 2026-12-08T00:30:00+05:00` → Today and the main widget show "وقت ختم · عشاء" 6:30–11:15 with "فجر شروع ہونے میں 4 گھنٹے 56 منٹ" and the date 7 Dec, from the real engine (`shots/WIRE-3-emulator-*-0030-real.png`); reset, seed week (`--es store show` lists 7 days and the excused 3 Dec), excused today/off, a bad `now` → a clear error, seed none → no profile. Release manifest: no `DebugReceiver`. Seen in passing: Pixel launcher can drop a placed widget's view after an `adb install -r` until a widget is pinned again; the binding itself survives (`dumpsys appwidget`).
 
 ### WIRE-4 · End-to-end regression on the real engine
 - **Depends on:** WIRE-2, WIRE-3
