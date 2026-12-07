@@ -73,7 +73,7 @@ Tick a box when its acceptance checks pass.
 
 ### M7 · Data model and storage (backend)
 - [x] DATA-1 Entities and store interface (S)
-- [ ] DATA-2 SQLite store with schema versioning (M)
+- [x] DATA-2 SQLite store with schema versioning (M)
 - [ ] DATA-3 Real day service behind `IDayService` (M)
 - [ ] DATA-4 Database lifecycle in the app (S)
 
@@ -445,6 +445,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** DATA-1
 - **Scope:** sqlite-net-pcl implementation, `PRAGMA user_version` for migrations, `[Preserve]`/trimming-safe entity attributes (sqlite-net uses reflection, and Release uses `TrimMode=full`).
 - **Test:** Contract tests run against both the fake and a temp-file SQLite DB: insert/update/undo (delete) a record; second insert for the same prayer replaces rather than duplicates; excused toggle; profile is written once; opening an old-version DB migrates it.
+- **Result (7 Dec):** Usama OK'd the 4th project. `src/MeriNamaz/MeriNamaz.Data` (`net10.0`, `sqlite-net-pcl` 1.11.285 on SQLitePCLRaw 3.0.3, in the sln, referenced by the app and `MeriNamaz.Core.Tests`) holds `SqlitePrayerStore`: three tables (`profile` with a single row, `prayer_record` keyed on prayer day + prayer, `excused_day`), dates as `DateOnly.DayNumber`, instants as UTC ticks, plain SQL. Schema versions use `PRAGMA user_version` (like EF migrations without the tooling): each migration above the file's version runs once in a transaction; a file from a newer app is refused and left untouched. Tests: `SqlitePrayerStoreContractTests` runs DATA-1's 12 contract tests on a temp file, and `SqlitePrayerStoreTests` covers reopen/persistence, new file at the current version, a version-0 file migrating, no re-migration on reopen, a newer file refused, and the status CHECK constraint (344 tests pass). Trimming: sqlite-net marks `Query<T>`'s `T` with `[DynamicallyAccessedMembers(All)]`, so the row setters survive `TrimMode=full`; a trimmed `osx-arm64` publish of the store round-trips a profile and record (the app doesn't call the store until DATA-4, which checks it on the emulator in Release).
 
 ### DATA-3 · Day service
 - **Depends on:** UI-1, DATA-1, CORE-7, CORE-9, CORE-10, CORE-11, CORE-12
