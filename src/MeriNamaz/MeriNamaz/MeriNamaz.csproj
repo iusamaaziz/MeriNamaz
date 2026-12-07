@@ -4,8 +4,13 @@
         <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
         <OutputType>Exe</OutputType>
         <ApplicationId>com.usamaaziz.merinamaz</ApplicationId>
+        <!--
+          Version (docs/release.md): ApplicationVersion is Android's versionCode, a whole number
+          that must go up by one for every APK given to the family, or a phone refuses to install
+          it over the old one. ApplicationDisplayVersion is the "1.0.0" people see in Settings.
+        -->
         <ApplicationVersion>1</ApplicationVersion>
-        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
         <!--
           Enables trim analyzers and full trimming during Release mode.
           To learn more, see: https://learn.microsoft.com/dotnet/core/deploying/trimming/trimming-options#trimming-granularity
@@ -24,6 +29,35 @@
         -->
         <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
     </PropertyGroup>
+
+    <!--
+      Release signing (REL-1, docs/release.md). The release key never lives in the repo: it is
+      ~/.merinamaz/release.keystore with its password in ~/.merinamaz/keystore.pass (both made by
+      scripts/keystore.sh, which Usama runs himself). Every update must be signed with the same key,
+      or Android refuses to install it over the old app, and the only way back is uninstalling,
+      which deletes the person's prayer history. Like a code-signing certificate, but the app's
+      identity for good. MERINAMAZ_SIGNING_DIR moves the folder (e.g. to an encrypted volume).
+      Without the key, Release falls back to the SDK's debug key, with a warning: fine for the
+      emulator, never for family phones.
+    -->
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <MeriNamazSigningDir Condition="'$(MeriNamazSigningDir)' == ''">$(MERINAMAZ_SIGNING_DIR)</MeriNamazSigningDir>
+        <MeriNamazSigningDir Condition="'$(MeriNamazSigningDir)' == ''">$(HOME)/.merinamaz</MeriNamazSigningDir>
+        <!-- Sideloaded only, so build the APK, not the Play Store bundle (.aab). -->
+        <AndroidPackageFormat>apk</AndroidPackageFormat>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Configuration)' == 'Release' And Exists('$(MeriNamazSigningDir)/release.keystore')">
+        <AndroidKeyStore>true</AndroidKeyStore>
+        <AndroidSigningKeyStore>$(MeriNamazSigningDir)/release.keystore</AndroidSigningKeyStore>
+        <AndroidSigningKeyAlias>merinamaz</AndroidSigningKeyAlias>
+        <!-- file: makes the build read the password from that file; it never appears in the build log. -->
+        <AndroidSigningStorePass>file:$(MeriNamazSigningDir)/keystore.pass</AndroidSigningStorePass>
+        <AndroidSigningKeyPass>file:$(MeriNamazSigningDir)/keystore.pass</AndroidSigningKeyPass>
+    </PropertyGroup>
+    <Target Name="WarnDebugSignedRelease" BeforeTargets="Build" Condition="'$(Configuration)' == 'Release' And '$(AndroidKeyStore)' != 'true'">
+        <Warning Text="Release is signed with the SDK debug key because $(MeriNamazSigningDir)/release.keystore doesn't exist. Fine for the emulator; don't give this APK to family phones. Create the key with scripts/keystore.sh (docs/release.md)." />
+    </Target>
+
     <ItemGroup>
         <ProjectReference Include="..\MeriNamaz.Core\MeriNamaz.Core.csproj" />
         <ProjectReference Include="..\MeriNamaz.Data\MeriNamaz.Data.csproj" />

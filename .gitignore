@@ -25,3 +25,8 @@ riderModule.iml
 
 # Design export archive (the extracted folder is tracked instead)
 designs/*.zip
+
+# Release signing key and its password live in ~/.merinamaz, never here (docs/release.md)
+*.keystore
+*.jks
+keystore.pass
