@@ -112,8 +112,9 @@ public sealed class WidgetTickReceiver : BroadcastReceiver
 }
 
 /// <summary>
-/// Rebooks the refresh after events that drop or invalidate it: a restart (alarms don't survive
-/// one), the user changing the time or time zone, and an app update (which cancels the app's alarms).
+/// Rebooks the refresh, and the notification alarm, after events that drop or invalidate them: a
+/// restart (alarms don't survive one), the user changing the time or time zone, and an app update
+/// (which cancels the app's alarms).
 /// These are system broadcasts, so the receiver needn't be exported.
 /// </summary>
 [BroadcastReceiver(Name = "com.usamaaziz.merinamaz.WidgetSystemReceiver", Exported = false)]
@@ -125,7 +126,10 @@ public sealed class WidgetSystemReceiver : BroadcastReceiver
 {
     public override void OnReceive(Context? context, Intent? intent)
     {
-        if (context is not null) WidgetScheduler.RefreshAll(context, intent?.Action ?? "system");
+        if (context is null) return;
+        WidgetScheduler.RefreshAll(context, intent?.Action ?? "system");
+        // The notification alarm is dropped by the same events (NTF-8).
+        Notifications.NotificationScheduler.Sync(context, intent?.Action ?? "system");
     }
 }
 

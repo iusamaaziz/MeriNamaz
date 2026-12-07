@@ -2,6 +2,10 @@
 using Android.Content;
 using Android.Util;
 using MeriNamaz.Core;
+using MeriNamaz.Core.Engine;
+using MeriNamaz.Core.Notifications;
+using MeriNamaz.Core.Reminders;
+using MeriNamaz.Notifications;
 
 namespace MeriNamaz;
 
@@ -25,6 +29,12 @@ namespace MeriNamaz;
 /// is printed by <c>am broadcast</c> as its <c>data</c> and logged under the tag
 /// <c>MeriNamaz.Debug</c>. The service raises <c>Changed</c>, which the open app and every
 /// widget listen to. The class is compiled out of Release builds, so it is not in their manifest.
+/// <para>
+/// Notifications (NTF-8), sent on their own: <c>--es notify plan</c> prints today's "ending soon"
+/// plan and the next gentle reminder (on the real engine's clock); <c>--es notify log</c> prints the
+/// sent log; <c>--es notify post:ending:asr</c> or <c>post:gentle:r1|r1x|r2|r2f|r3|r4</c> posts one
+/// now with sample data, for copy review (not logged); <c>--es notify sync</c> books the alarm again.
+/// </para>
 /// </summary>
 [BroadcastReceiver(Name = "com.usamaaziz.merinamaz.DebugReceiver", Exported = true)]
 public class DebugReceiver : BroadcastReceiver
@@ -43,7 +53,10 @@ public class DebugReceiver : BroadcastReceiver
             var excused = intent?.GetStringExtra("excused");
             var services = (SwitchableDayService)MainApplication.DayService;
 
-            if (store is not null)
+            var notify = intent?.GetStringExtra("notify");
+            if (notify is not null && context is not null)
+                result = Notify(context, notify);
+            else if (store is not null)
                 result = Store(store);
             else if (now is not null || seed is not null || reset || (excused is not null && services.Current is not FakeDayService))
                 result = ApplyReal(services, now, reset, seed, excused);
@@ -190,6 +203,76 @@ public class DebugReceiver : BroadcastReceiver
         services.NotifyChanged(); // the clock or the store changed under the service: redraw everything
         var offset = clock.Offset == TimeSpan.Zero ? "real clock" : $"clock shifted {clock.Offset:c}";
         return Describe(services.GetToday()) + $" | engine: real, {offset}";
+    }
+
+    private static string Notify(Context context, string command)
+    {
+        var now = MainApplication.Clock.UtcNow;
+        string Hm(DateTimeOffset t) => PakistanTime.ToLocal(t).ToString("HH:mm");
+
+        if (command == "plan")
+        {
+            var (ending, gentle) = NotificationScheduler.Plan(now);
+            var settings = MainApplication.NotificationStore.GetNotificationSettings();
+            var allowed = NotificationPermission.CanPost(context) ? "allowed" : "NOT ALLOWED";
+            var endingText = ending.Count == 0 ? "none" : string.Join(", ", ending.Select(p => $"{p.Prayer} {Hm(p.FireAt)}"));
+            var gentleText = gentle is null ? "none" : $"{gentle.Key} {Hm(gentle.FireAt)}";
+            return $"now {Hm(now)} | {allowed}, ending soon {(settings.EndingSoon ? "on" : "off")}, gentle {(settings.GentleReminders ? "on" : "off")} | ending soon: {endingText} | gentle: {gentleText}";
+        }
+
+        if (command == "log")
+        {
+            var today = PrayerDay.For(now).Date;
+            var log = MainApplication.NotificationStore.GetSent(today.AddDays(-13), today);
+            return log.Count == 0 ? "sent log: none" : "sent log: " + string.Join(", ", log.Select(s => $"{s.PrayerDay:MM-dd} {s.Key} {Hm(s.SentAt)}"));
+        }
+
+        if (command == "sync")
+        {
+            NotificationScheduler.Sync(context, "debug");
+            return "synced (see logcat tag " + NotificationScheduler.Tag + ")";
+        }
+
+        if (command.StartsWith("post:", StringComparison.Ordinal))
+        {
+            var windows = DayWindows.At(now);
+            var profile = MainApplication.Store.GetProfile() ?? new Profile("احمد", Gender.Male, windows.Day.Date);
+            var planned = SamplePlanned(command["post:".Length..], windows, now);
+            var content = NotificationText.For(planned, windows, profile, now);
+            NotificationPoster.Post(context, planned, content, now);
+            return $"posted {planned.Key}: {content.Title} | {content.Body}";
+        }
+
+        throw new ArgumentException("send --es notify plan|log|sync|post:ending:<prayer>|post:gentle:<r1|r1x|r2|r2f|r3|r4>");
+    }
+
+    /// <summary>A notification of the given kind with sample data, posted as if due now (copy review).</summary>
+    private static PlannedNotification SamplePlanned(string what, DayWindows w, DateTimeOffset now)
+    {
+        var parts = what.Split(':');
+        if (parts is ["ending", var name] && Enum.TryParse<Prayer>(name, ignoreCase: true, out var prayer))
+        {
+            var countdownTo = now + NotificationSettings.EndingSoonLead;
+            return new PlannedNotification(NotificationKind.EndingSoon, EndingSoonPlanner.KeyFor(prayer), w.Day.Date, now, countdownTo)
+            {
+                Prayer = prayer,
+                CountdownTo = countdownTo,
+            };
+        }
+
+        ReminderDetail? detail = parts switch
+        {
+            ["gentle", "r1"] => new(ReminderRule.MissedToday, [Prayer.Zuhr]),
+            ["gentle", "r1x"] => new(ReminderRule.MissedToday, [Prayer.Zuhr, Prayer.Maghrib]),
+            ["gentle", "r2"] => new(ReminderRule.OftenMissed, [Prayer.Zuhr], w.Zuhr),
+            ["gentle", "r2f"] => new(ReminderRule.OftenMissed, [Prayer.Fajr], DayWindows.For(w.Day.Date.AddDays(1)).Fajr),
+            ["gentle", "r3"] => new(ReminderRule.Streak, [], StreakDays: 7),
+            ["gentle", "r4"] => new(ReminderRule.Idle, []),
+            _ => null,
+        };
+        if (detail is null)
+            throw new ArgumentException($"can't read post '{what}'; use ending:<fajr|zuhr|asr|maghrib|isha> or gentle:<r1|r1x|r2|r2f|r3|r4>");
+        return new PlannedNotification(NotificationKind.Gentle, "sample:" + parts[1], w.Day.Date, now, now.AddHours(1)) { Reminder = detail };
     }
 
     private static string Store(string command)
