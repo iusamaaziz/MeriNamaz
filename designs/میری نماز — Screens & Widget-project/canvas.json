@@ -57,6 +57,14 @@
       "w": 2110,
       "h": 920,
       "title": "Notifications (M10): permission step, Settings, shade"
+    },
+    {
+      "file": "WidgetSmall.dc.html",
+      "x": 1920,
+      "y": 1258,
+      "w": 880,
+      "h": 1120,
+      "title": "Small widget options: 1×1 and 2×1"
     }
   ],
   "annotations": [

@@ -17,6 +17,9 @@ public abstract class BitmapWidget : AppWidget
     /// <summary>The card behind the image: <c>bg_widget</c> (28 dp corners) or <c>bg_widget_compact</c> (24 dp).</summary>
     protected virtual int Background => Resource.Drawable.bg_widget;
 
+    /// <summary>The card behind the "ایپ کھولیں" placeholder, which draws only text: <see cref="Background"/> unless that is clear.</summary>
+    protected virtual int PlaceholderBackground => Background;
+
     /// <summary>Draws the whole card's content for <paramref name="day"/> into a bitmap of the given size in px.</summary>
     protected abstract Bitmap Draw(Context context, DayView day, int width, int height, out string description);
 
@@ -39,12 +42,13 @@ public abstract class BitmapWidget : AppWidget
         // Before onboarding there is nobody to track prayers for: every widget just says
         // "ایپ کھولیں" (open the app), and the tap opens onboarding (TASKS.md WID-9).
         string description;
-        var bitmap = MainApplication.DayService.GetProfile() is null
+        var placeholder = MainApplication.DayService.GetProfile() is null;
+        var bitmap = placeholder
             ? WidgetPlaceholder.Draw(context, width, height, out description)
             : Draw(context, day, width, height, out description);
 
         var views = new RemoteViews(context.PackageName, Resource.Layout.widget_bitmap);
-        views.SetInt(Resource.Id.widget_root, "setBackgroundResource", Background);
+        views.SetInt(Resource.Id.widget_root, "setBackgroundResource", placeholder ? PlaceholderBackground : Background);
         views.SetImageViewBitmap(Resource.Id.widget_image, bitmap);
         views.SetContentDescription(Resource.Id.widget_image, description);
         views.SetOnClickPendingIntent(Resource.Id.widget_root, WidgetLaunch.OpenToday(context, day));

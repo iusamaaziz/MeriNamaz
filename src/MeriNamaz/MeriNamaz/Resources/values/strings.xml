@@ -49,12 +49,14 @@
     <string name="widget_pills_name">میری نماز · نام</string>
     <string name="widget_dots_name">میری نماز · نقطے</string>
     <string name="widget_ring_name">میری نماز · دائرہ</string>
+    <string name="widget_time_left_name">میری نماز · باقی وقت</string>
     <!-- Shown under each widget's name in the widget picker (Android 12+) -->
     <string name="widget_main_description">موجودہ نماز، باقی وقت اور آج کی پانچوں نمازیں</string>
     <string name="widget_segment_description">موجودہ نماز، باقی وقت اور پانچ رنگین پٹیاں</string>
     <string name="widget_pills_description">موجودہ نماز، باقی وقت اور نمازوں کے نام</string>
     <string name="widget_dots_description">ایک قطار میں نماز، باقی وقت اور پانچ نقطے</string>
     <string name="widget_ring_description">دائرے میں آج کی نمازیں اور باقی وقت</string>
+    <string name="widget_time_left_description">موجودہ نماز اور گھٹتے دائرے میں اس کا باقی وقت</string>
     <!-- Every widget before onboarding -->
     <string name="widget_open_app">ایپ کھولیں</string>
     <!-- After a countdown on compact B: "1 گھنٹہ 12 منٹ باقی" -->

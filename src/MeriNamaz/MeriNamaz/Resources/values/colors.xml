@@ -42,6 +42,7 @@
     <color name="pill_upcoming_outline">#59FFFFFF</color> <!-- compact B upcoming pill: white at 35% -->
     <color name="makrooh">#F2C230</color>
     <color name="on_makrooh">#3A2E00</color>
+    <color name="widget_title_missed">#FFB3AE</color> <!-- 1x1 widget: عشاء after midnight when missed; missed red lightened for the teal card -->
 
     <!-- Past-day lock banner -->
     <color name="lock_banner_fill">#E7ECEA</color>

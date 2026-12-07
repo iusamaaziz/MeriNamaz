@@ -36,6 +36,25 @@ public class UrduFormatTests
     }
 
     [Theory]
+    [InlineData("01:12:00", "1:12")]
+    [InlineData("01:00:00", "1:00")]
+    [InlineData("00:59:01", "1:00")]
+    [InlineData("04:05:00", "4:05")]
+    [InlineData("00:09:00", "9 منٹ")]
+    [InlineData("00:00:20", "1 منٹ")]
+    [InlineData("00:00:00", "1 منٹ")]
+    public void ShortCountdown_is_hours_colon_minutes_or_minutes_under_an_hour(string remaining, string expected)
+    {
+        Assert.Equal(expected, UrduFormat.ShortCountdown(TimeSpan.Parse(remaining, CultureInfo.InvariantCulture)));
+    }
+
+    [Fact]
+    public void ShortCountdown_refuses_a_boundary_that_has_passed()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => UrduFormat.ShortCountdown(TimeSpan.FromSeconds(-1)));
+    }
+
+    [Theory]
     [InlineData(13, 5, "1:05")]
     [InlineData(5, 12, "5:12")]
     [InlineData(17, 3, "5:03")]
