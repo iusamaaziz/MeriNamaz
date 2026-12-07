@@ -72,6 +72,21 @@ public class ContractTypeTests
     }
 
     [Fact]
+    public void Moment_fraction_left_is_the_share_of_the_running_window_or_period()
+    {
+        var asr = new TimeWindow(At(14, 45), At(17, 3));      // 138 minutes
+        var sunrise = new TimeWindow(At(6, 51), At(7, 6));    // 15 minutes
+
+        Assert.Equal(72.0 / 138, new Moment.InWindow(Prayer.Asr, asr, TimeSpan.FromMinutes(72), false).FractionLeft!.Value, 6);
+        Assert.Equal(1.0, new Moment.InWindow(Prayer.Asr, asr, TimeSpan.FromMinutes(138), false).FractionLeft);
+        Assert.Equal(0.0, new Moment.InWindow(Prayer.Asr, asr, TimeSpan.Zero, true).FractionLeft);
+        Assert.Equal(1.0, new Moment.InWindow(Prayer.Asr, asr, TimeSpan.FromMinutes(500), false).FractionLeft);
+        Assert.Equal(5.0 / 15, new Moment.Makrooh(MakroohKind.Sunrise, sunrise, TimeSpan.FromMinutes(5)).FractionLeft!.Value, 6);
+        Assert.Null(new Moment.Gap(Prayer.Zuhr, asr, TimeSpan.FromMinutes(200)).FractionLeft);
+        Assert.Null(new Moment.AfterMidnight(asr, TimeSpan.FromHours(4)).FractionLeft);
+    }
+
+    [Fact]
     public void DayView_derives_its_texts_from_the_data()
     {
         PrayerStatus[] statuses = [PrayerStatus.OnTime, PrayerStatus.Missed, PrayerStatus.OnTime, PrayerStatus.Qaza, PrayerStatus.OnTime];

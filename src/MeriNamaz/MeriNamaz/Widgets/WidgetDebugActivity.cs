@@ -31,6 +31,7 @@ public sealed class WidgetDebugActivity : Activity
         (() => new PillsWidget(), "pills", 380, 128),
         (() => new DotsWidget(), "dots", 380, 84),
         (() => new RingWidget(), "ring", 170, 170),
+        (() => new TimeLeftWidget(), "time_left", 84, 84),
     ];
 
     protected override void OnCreate(Bundle? savedInstanceState)

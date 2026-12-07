@@ -20,6 +20,24 @@ public abstract record Moment
     public string? CountdownText => Countdown is { } left ? UrduFormat.Countdown(left) : null;
 
     /// <summary>
+    /// How much of the running window or makrooh period is left, from 1 (just started) to 0 (over),
+    /// for the 1×1 widget's time-left ring (TASKS.md WID-10). Null when nothing is running out: in
+    /// the gap and after midnight the countdown is to a start, not an end.
+    /// </summary>
+    public double? FractionLeft => this switch
+    {
+        InWindow w => Fraction(w.EndsIn, w.Window),
+        Makrooh m => Fraction(m.EndsIn, m.Period),
+        _ => null,
+    };
+
+    private static double Fraction(TimeSpan left, TimeWindow window)
+    {
+        var length = window.End - window.Start;
+        return length <= TimeSpan.Zero ? 0 : Math.Clamp(left / length, 0, 1);
+    }
+
+    /// <summary>
     /// Inside a prayer's window: "موجودہ نماز", the name, the range and "ختم ہونے میں …".
     /// In the last 15 minutes of Asr, <paramref name="MakroohBadge"/> is true and the amber
     /// "مکروہ وقت" badge shows; it still counts as on-time Asr (CLAUDE.md, "Makrooh").

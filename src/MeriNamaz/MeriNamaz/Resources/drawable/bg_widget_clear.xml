@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A clear widget background, for the 1x1 time-left ring (WID-10), which draws its own square
+     card into its bitmap so a non-square cell doesn't stretch the card. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@android:color/transparent" />
+</shape>

@@ -64,6 +64,25 @@ public static class UrduFormat
         return minutes == 0 ? hourText : $"{hourText} {Number(minutes)} {Minutes}";
     }
 
+    /// <summary>
+    /// The countdown for a widget too small for <see cref="Countdown"/> (the 1×1, TASKS.md WID-10):
+    /// "1:12" (hours:minutes) from an hour up, and "45 منٹ" under an hour. Rounds up to the next
+    /// whole minute like <see cref="Countdown"/>, so the two always agree.
+    /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">The boundary has already passed.</exception>
+    public static string ShortCountdown(TimeSpan remaining)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(remaining, TimeSpan.Zero);
+
+        var totalMinutes = Math.Max(1, (remaining.Ticks + TimeSpan.TicksPerMinute - 1) / TimeSpan.TicksPerMinute);
+        var hours = totalMinutes / 60;
+        var minutes = totalMinutes % 60;
+
+        return hours == 0
+            ? $"{Number(minutes)} {Minutes}"
+            : $"{Number(hours)}:{minutes.ToString("00", CultureInfo.InvariantCulture)}";
+    }
+
     /// <summary>A 12-hour time with no AM/PM: 13:05 → "1:05", 00:30 → "12:30". Seconds are dropped.</summary>
     public static string Time(TimeOnly time)
     {
