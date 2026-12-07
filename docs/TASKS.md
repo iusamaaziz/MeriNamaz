@@ -98,7 +98,7 @@ Tick a box when its acceptance checks pass.
 - [x] NTF-6 Channels, small icon, permission and privacy audit (S)
 - [x] NTF-7 Ask for the notification permission in onboarding (M)
 - [x] NTF-8 Notification scheduler and debug hooks (M)
-- [ ] NTF-9 Post the "ending soon" notification: tap and "نماز ادا کی" action (M)
+- [x] NTF-9 Post the "ending soon" notification: tap and "نماز ادا کی" action (M)
 - [ ] NTF-10 Gentle reminders end to end on the emulator (M)
 - [ ] NTF-11 Settings screen with the two notification switches (M)
 - [ ] NTF-12 Samsung check and notification release (S)
@@ -592,7 +592,7 @@ Tick a box when its acceptance checks pass.
 
 ### NTF-9 · Post the "ending soon" notification
 - **Depends on:** NTF-5, NTF-8, WID-3, TODAY-6
-- **Scope:** The notification: channel `prayer_ending`, small icon, title and body from NTF-5, `BigTextStyle`, and `SetTimeoutAfter` so it removes itself when the window ends. Tap: opens Today focused on that prayer (reuses `WidgetLaunch`; the `PendingIntent` starts the activity directly, since Android 12+ blocks opening an activity from a receiver after a notification tap). Action **"نماز ادا کی"** (decision 10): a broadcast to `NotificationActionReceiver` (fixed name, not exported) that calls `DayService.Record(prayer)`, removes the notification (no confirmation message, Usama 7 Dec), and lets `Changed` refresh Today and the widgets. If the window ended in between (`NeedsOnTimeOrQazaAnswer`), it opens Today with the "وقت پر پڑھی یا قضا؟" sheet instead of guessing. One notification id per prayer, so a rebook replaces rather than stacks.
+- **Scope:** The notification: channel `prayer_ending`, small icon, title and body from NTF-5, `BigTextStyle`, and `SetTimeoutAfter` so it removes itself when the window ends. Tap: opens Today focused on that prayer (reuses `WidgetLaunch`; the `PendingIntent` starts the activity directly, since Android 12+ blocks opening an activity from a receiver after a notification tap). Action **"نماز ادا کی"** (decision 10): a broadcast to `NotificationActionReceiver` (fixed name, not exported) that calls `DayService.Record(prayer)`, removes the notification (no confirmation message, Usama 7 Dec), and lets `Changed` refresh Today and the widgets. If the window ended in between (`NeedsOnTimeOrQazaAnswer`), it opens Today with the "وقت پر پڑھی یا قضا؟" sheet instead of guessing. *(Built 7 Dec: Android 12+ blocks opening an activity from a receiver after a notification button, so the notification is replaced by "… کب پڑھی؟" with "وقت پر پڑھی" and "قضا پڑھی" buttons, and tapping it opens Today with the sheet.)* One notification id per prayer, so a rebook replaces rather than stacks.
 - **Test (emulator, en-GB like the Samsung):** screenshot of the shade with Asr's notification: Urdu text right-aligned, the time range in order (LTR isolates); tap → Today on Asr's row; "نماز ادا کی" → `--es store show` lists Asr on time, the widget turns green at once, the notification is gone; left alone, it disappears at sunset; the race case opens the sheet.
 
 ### NTF-10 · Gentle reminders end to end

@@ -58,6 +58,10 @@ public class MainActivity : AppActivity
         // screen (rotation), which replays the same intent.
         if (savedInstanceState is null)
             _focus = WidgetLaunch.Read(Intent);
+
+        // Opened from the late-prayer question on a notification (NTF-9): ask it here too.
+        if (savedInstanceState is null && ReadAskLate(Intent) is { } ask)
+            _reopenSheetFor = ask;
     }
 
     /// <summary>A widget tapped while Today is already open: Android reuses this screen and hands it the new intent.</summary>
@@ -68,6 +72,17 @@ public class MainActivity : AppActivity
         _focus = WidgetLaunch.Read(intent);
         if (_focus is not null)
             _shownDate = null; // a widget always opens today
+        if (ReadAskLate(intent) is { } ask)
+            _reopenSheetFor = ask;
+    }
+
+    /// <summary>Intent extra set by a notification's late-prayer question: open Today asking "وقت پر پڑھی یا قضا؟" for that prayer.</summary>
+    public const string AskLateExtra = "ask_late";
+
+    private static Prayer? ReadAskLate(Intent? intent)
+    {
+        var value = intent?.GetIntExtra(AskLateExtra, -1) ?? -1;
+        return Enum.IsDefined(typeof(Prayer), value) ? (Prayer)value : null;
     }
 
     /// <summary>Intent extra set by onboarding: suggest adding the widget once Today is drawn.</summary>
