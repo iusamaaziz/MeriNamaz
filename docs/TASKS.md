@@ -445,6 +445,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** DATA-1
 - **Scope:** sqlite-net-pcl implementation, `PRAGMA user_version` for migrations, `[Preserve]`/trimming-safe entity attributes (sqlite-net uses reflection, and Release uses `TrimMode=full`).
 - **Test:** Contract tests run against both the fake and a temp-file SQLite DB: insert/update/undo (delete) a record; second insert for the same prayer replaces rather than duplicates; excused toggle; profile is written once; opening an old-version DB migrates it.
+- **Handoff (7 Dec, work in progress on branch `data-2`, not merged):** Usama OK'd the 4th project (open decision 2). Done on the branch: `src/MeriNamaz/MeriNamaz.Data` (net10.0, `sqlite-net-pcl` 1.11.285, added to the sln and referenced by the app and `MeriNamaz.Core.Tests`) and `SqlitePrayerStore` (three tables, dates as `DayNumber`, instants as UTC ticks, `PRAGMA user_version` migrations in a transaction, refuses a newer file, `[Preserve]` row classes for trimming). It builds. Still to do: a `SqlitePrayerStoreContractTests : PrayerStoreContractTests` subclass on a temp file, tests for reopen/persistence, an empty v0 file migrating to v1 and a newer-version file being refused, and a Release build check that trimming keeps the row setters (then DATA-4 checks it on the emulator).
 
 ### DATA-3 · Day service
 - **Depends on:** UI-1, DATA-1, CORE-7, CORE-9, CORE-10, CORE-11, CORE-12

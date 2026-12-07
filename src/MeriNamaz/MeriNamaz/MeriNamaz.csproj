@@ -14,5 +14,6 @@
     </PropertyGroup>
     <ItemGroup>
         <ProjectReference Include="..\MeriNamaz.Core\MeriNamaz.Core.csproj" />
+        <ProjectReference Include="..\MeriNamaz.Data\MeriNamaz.Data.csproj" />
     </ItemGroup>
 </Project>
