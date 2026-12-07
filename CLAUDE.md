@@ -73,6 +73,7 @@ The task-level plan, with ids, dependencies and checks, is `docs/TASKS.md`.
 - **Privacy audit (REL-2):** `scripts/privacy-audit.sh [apk]` checks a Release APK for INTERNET, backup, debuggable, debug components, analytics and HTTP clients; with no argument it builds Release first. Run it before every family release.
 - CLI tests: `dotnet test --project src/MeriNamaz/MeriNamaz.Core.Tests` (xUnit v3 on Microsoft.Testing.Platform, selected in `global.json`).
 - Fonts (both SIL OFL, licences in `docs/licenses/`): `@font/urdu` is Noto Nastaliq Urdu with Inter's digits merged in, so one `android:fontFamily` gives the design's mix in the app's own screens (widgets draw text to bitmaps instead; see Widgets above). `@font/inter` is an Inter subset for numbers-only views. Regular and bold only. Rebuild with `scripts/fonts/build_fonts.py`. Nastaliq needs a line height of about 1.8–2.1.
+- Launcher icon: an adaptive icon (`mipmap-anydpi-v26/appicon.xml`): the hero teal behind a cream mihrab with میری over نماز (logo "1d", chosen 7 Dec 2026). `scripts/icon/build_icon.py` shapes the words with HarfBuzz in `urdu_regular.ttf` and writes the outlines to `drawable/appicon_foreground.xml`, which is also the Android 13+ monochrome layer; edit the script, not that file. `--preview <dir>` renders PNGs. Colours: `appicon_background`, `appicon_mark`. No per-density PNGs, since minSdk 26 always uses the adaptive icon.
 
 ## Working with the user
 

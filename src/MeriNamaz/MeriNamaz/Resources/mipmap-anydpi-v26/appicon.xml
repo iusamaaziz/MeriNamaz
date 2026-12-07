@@ -1,4 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon: the mihrab with میری نماز (scripts/icon/build_icon.py draws the foreground).
+     minSdk is 26, so every device uses this adaptive icon and there are no per-density PNGs.
+     The monochrome layer (Android 13+ themed icons) reuses the foreground; only its alpha counts. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-  <background android:drawable="@mipmap/appicon_background" />
-  <foreground android:drawable="@mipmap/appicon_foreground" />
+    <background android:drawable="@color/appicon_background" />
+    <foreground android:drawable="@drawable/appicon_foreground" />
+    <monochrome android:drawable="@drawable/appicon_foreground" />
 </adaptive-icon>

@@ -22,6 +22,11 @@
     <color name="track">#33FFFFFF</color>             <!-- unfilled checkpoint track: white at 20% -->
     <color name="current_halo">#2EFFFFFF</color>      <!-- 5 px glow around the current checkpoint: white at 18% -->
 
+    <!-- Launcher icon (mihrab with میری نماز): the hero teal behind a warm cream mark.
+         Used by mipmap-anydpi-v26/appicon.xml and drawable/appicon_foreground.xml. -->
+    <color name="appicon_background">@color/hero</color>
+    <color name="appicon_mark">#FBF5E6</color>
+
     <!-- Actions -->
     <color name="primary">#0F6B5C</color>             <!-- "نماز ادا کی", "شروع کریں", links -->
     <color name="primary_pressed">#0B5246</color>
