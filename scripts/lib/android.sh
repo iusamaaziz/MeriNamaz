@@ -23,7 +23,7 @@ android_install() {
   local serial="$1" config="${2:-Debug}" extra=()
   [[ "${MN_FAST_DEPLOY:-0}" == 1 ]] && extra+=(-p:EmbedAssembliesIntoApk=false)
   dotnet build "$CSPROJ" -f net10.0-android -c "$config" -t:Install -p:AdbTarget="-s $serial" ${extra[@]+"${extra[@]}"} -nologo -v:q || return 1
-  if ! "$ADB" -s "$serial" shell pm list packages "$PKG" | tr -d '\r' | grep -qx "package:$PKG"; then
+  if ! "$ADB" -s "$serial" shell pm list packages --user current "$PKG" | tr -d '\r' | grep -qx "package:$PKG"; then
     echo "$PKG is not installed on $serial" >&2; return 1
   fi
   echo "installed $PKG ($config) on $serial"

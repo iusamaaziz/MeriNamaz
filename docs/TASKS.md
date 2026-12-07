@@ -17,11 +17,11 @@ Tick a box when its acceptance checks pass.
 - [x] SET-2 Create the Core and Core.Tests projects (S) — tests green, app launches on the emulator, Rider shows three projects (7 Dec); running tests from Rider's gutter not yet confirmed
 - [x] SET-3 Bundle Noto Nastaliq Urdu and Inter fonts (S) — Nastaliq with Inter digits renders on the emulator, regular and bold, 7 Dec
 - [x] SET-4 Colours, dimensions and base theme from the design spec (S) — all 64 colours match their hex on the emulator screenshot, 7 Dec
-- [x] SET-5 One-command build, install and launch on the Samsung (S) — `scripts/run.sh` and Rider run configurations; build, install, launch and log checked on the emulator (Debug and Release) 7 Dec; the Samsung run itself is not yet done (phone not connected), so it is first in SPK-1
+- [x] SET-5 One-command build, install and launch on the Samsung (S) — `scripts/run.sh` and Rider run configurations; build, install, launch and log checked on the emulator (Debug and Release) 7 Dec; the Samsung run itself is not yet done (phone not connected), and on the Samsung over wireless adb 7 Dec 15:40 (with two emulators connected it picked the phone)
 
 ### M1 · Spikes on the real phone
-- [~] SPK-1 Nastaliq in RemoteViews widgets, 4×2 and 4×1, no clipping (M) — `@font` is ignored in widgets; Nastaliq drawn to bitmaps doesn't clip at 100–200% font size on the emulator (7 Dec, `docs/spikes/nastaliq-widget.md`); the One UI check on the Samsung is still to do
-- [~] SPK-2 Per-minute non-wakeup alarm with USE_EXACT_ALARM on One UI (M) — on the emulator: permission granted at install, one exact alarm, ticks on the minute with the screen on, held back with it off, overdue tick fires as the screen comes on (7 Dec, `docs/spikes/alarms.md`); the Samsung run is still to do
+- [x] SPK-1 Nastaliq in RemoteViews widgets, 4×2 and 4×1, no clipping (M) — `@font` is ignored in widgets (on One UI too); Nastaliq drawn to bitmaps doesn't clip at 100–200% font size on the emulator and the Samsung (7 Dec, `docs/spikes/nastaliq-widget.md`)
+- [x] SPK-2 Per-minute non-wakeup alarm with USE_EXACT_ALARM on One UI (M) — emulator and Samsung, 7 Dec: permission granted at install, one exact alarm, ticks on the minute with the screen on, held back with it off, the overdue tick fires within 0.3 s of unlocking; not in One UI's sleeping lists (`docs/spikes/alarms.md`)
 
 ### M2 · UI contract and fake data
 - [x] CORE-2 Domain types, Okara constants and clock abstraction (S)
@@ -43,7 +43,7 @@ Tick a box when its acceptance checks pass.
 - [x] TODAY-10 Excused-day rendering (data only, no marking UI) (S)
 
 ### M4 · Widgets on fake data
-- [~] WID-1 Widget refresh scheduler (minute tick, reboot, time change; boundaries in WIRE-2) (M) — on the emulator 7 Dec: one exact alarm, a refresh every minute, rebooked on time/zone change and app update, cancelled with the last widget; a real restart is still to check on the phone
+- [x] WID-1 Widget refresh scheduler (minute tick, reboot, time change; boundaries in WIRE-2) (M) — emulator 7 Dec: one exact alarm, a refresh every minute, rebooked on time/zone change and app update, cancelled with the last widget; Samsung 7 Dec: rebooked after a restart without opening the app
 - [x] WID-2 Main widget 4×2, every state (L) — every scenario screenshotted on the emulator, 7 Dec (`docs/widgets/wid-2-states.png`); One UI look is with the phone checks
 - [x] WID-3 Widget tap opens Today focused on the current prayer (S) — emulator, 7 Dec; after a Settings force-stop the tap does nothing until the app is opened (Android behaviour)
 - [x] WID-4 App changes push to every placed widget at once (S) — emulator, 7 Dec
@@ -54,7 +54,7 @@ Tick a box when its acceptance checks pass.
 - [ ] WID-9 Widget picker polish: names, previews, sizes, no-profile state (S)
 
 ### M5 · Onboarding and Past days on fake data
-- [x] ONB-1 Onboarding screen and first-launch routing (M)
+- [x] ONB-1 Onboarding screen and first-launch routing (M) — typing an Urdu name confirmed by Usama on the Samsung, 7 Dec
 - [x] ONB-2 Suggest adding the widget after setup (S)
 - [x] PAST-1 Past day screen: navigation, lock banner, summary (M)
 - [x] PAST-2 History bounds and excused past days (S)

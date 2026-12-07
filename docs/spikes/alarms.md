@@ -32,16 +32,17 @@ The screen-off ticks are Android's own throttling (`delay_nonwakeup_alarms_while
 - Keep the `CanScheduleExactAlarms()` check and fall back to an inexact `Set` if it ever returns false (it shouldn't with `USE_EXACT_ALARM`).
 - Doze (deep idle after a long time unplugged and still) defers non-wakeup alarms further. That doesn't matter while the screen is off, and the screen-on catch-up above still applies. Not tested here: the emulator was plugged in.
 
-## Still to do on the Samsung (One UI)
+## On the Samsung (One UI), 7 Dec
 
-These need the phone on wireless debugging (`S=<serial>`):
+Checked with WID-1's `WidgetScheduler` (the same alarm, booked for the placed widgets) rather than the spike ticker:
 
-1. `scripts/run.sh --no-log`, then `adb -s $S shell am start -n com.usamaaziz.merinamaz/.SpikeTickActivity --es tick start`.
-2. `adb -s $S shell dumpsys package com.usamaaziz.merinamaz | grep -i alarm` shows `USE_EXACT_ALARM: granted=true`.
-3. `adb -s $S shell dumpsys alarm | grep -A4 merinamaz` shows the next alarm.
-4. `adb -s $S logcat -v time -s MeriNamaz.Tick`: ticks every minute with the screen on for 10 minutes; none (or a few held back) with the screen off for 10 minutes; one within seconds of turning the screen on.
-5. Settings → Battery → Background usage limits: check whether One UI has put میری نماز in "Sleeping apps" or "Deep sleeping apps", and whether ticks stop after a few hours unused. Note the result here.
-6. Stop it: `--es tick stop`.
+- `USE_EXACT_ALARM: granted=true` and `RECEIVE_BOOT_COMPLETED: granted=true` straight after install; `dumpsys alarm` shows one RTC alarm with `window=0`, `exactAllowReason=policy_permission`.
+- Screen on: a refresh every minute, on the minute (16:03:01, 16:04:00, 16:05:00, 16:06:00).
+- Screen off from 16:06:09: held back to 16:08:10 and 16:12:01 (no wakeups).
+- Unlocked at 16:14:11.68: the overdue refresh ran at 16:14:11.98, 0.3 s later. Again at 16:15:24.18 → 16:15:24.39.
+- میری نماز is not in Settings → Battery → Background usage limits → "Sleeping apps" or "Deep sleeping apps" (checked by Usama).
+- After a restart, without opening the app: at 16:20:40 the process started for `BOOT_COMPLETED` and the placed widgets, and the next refresh was booked (16:21:00), held back while the screen stayed off.
+- Not checked: hours of disuse (One UI can move unused apps to "Sleeping apps" after a few days); watch for it in REL-3.
 
 ## The spike code
 

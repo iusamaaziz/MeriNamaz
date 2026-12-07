@@ -62,7 +62,7 @@ android_launch "$SERIAL" || die "launch failed"
 
 if [[ "$FOLLOW" == 0 ]]; then exit 0; fi
 
-uid="$("$ADB" -s "$SERIAL" shell pm list packages -U "$PKG" | tr -d '\r' | sed -n "s/^package:$PKG uid://p" | head -1)"
+uid="$("$ADB" -s "$SERIAL" shell pm list packages --user current -U "$PKG" | tr -d '\r' | sed -n "s/^package:$PKG uid://p" | head -1)"
 [[ -n "$uid" ]] || die "could not find the app's uid"
 echo "following the log of $PKG (uid $uid); Ctrl+C to stop"
 trap 'exit 0' INT
