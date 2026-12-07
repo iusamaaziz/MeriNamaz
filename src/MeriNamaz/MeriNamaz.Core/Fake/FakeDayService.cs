@@ -18,7 +18,7 @@ public sealed partial class FakeDayService : IDayService
     /// The plan's default for the open question on Islamic midnight to Fajr: show the
     /// "فجر شروع ہونے میں …" countdown (TASKS.md open decision 1).
     /// </summary>
-    public const bool ShowFajrCountdownAfterMidnight = true;
+    public const bool ShowFajrCountdownAfterMidnight = Engine.MomentResolver.ShowFajrCountdownAfterMidnight;
 
     private static readonly TimeSpan MakroohLength = TimeSpan.FromMinutes(15);
 
