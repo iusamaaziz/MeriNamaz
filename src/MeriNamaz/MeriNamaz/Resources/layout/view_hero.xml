@@ -93,6 +93,34 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- A past day (PAST-1): "دن کا خلاصہ" and "5 میں سے N وقت پر" instead of the moment -->
+    <LinearLayout
+        android:id="@+id/hero_summary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:includeFontPadding="false"
+            android:text="@string/day_summary"
+            android:textColor="@color/on_hero"
+            android:textSize="@dimen/text_summary_title"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/hero_summary_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:textColor="@color/on_hero_muted"
+            android:textSize="@dimen/text_body_small" />
+    </LinearLayout>
+
     <com.usamaaziz.merinamaz.CheckpointTrackView
         android:id="@+id/hero_track"
         android:layout_width="match_parent"

@@ -56,7 +56,7 @@ Tick a box when its acceptance checks pass.
 ### M5 · Onboarding and Past days on fake data
 - [x] ONB-1 Onboarding screen and first-launch routing (M)
 - [ ] ONB-2 Suggest adding the widget after setup (S)
-- [ ] PAST-1 Past day screen: navigation, lock banner, summary (M)
+- [x] PAST-1 Past day screen: navigation, lock banner, summary (M)
 - [ ] PAST-2 History bounds and excused past days (S)
 
 ### M6 · Core engine (backend)
@@ -354,6 +354,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** TODAY-5, UI-2
 - **Scope:** Previous/next arrows and swipe; lock banner "پچھلے دن صرف دیکھے جا سکتے ہیں"; hero becomes "دن کا خلاصہ" with "5 میں سے N وقت پر" and a full track; rows show chips only.
 - **Test:** With the "week of history" scenario, go back 7 days and forward to today; counts match the seed; no record/undo buttons on past days; next arrow greyed on today.
+- **Result (7 Dec, emulator-5562):** Today's screen shows a past day too (one activity, as planned): `_shownDate` (kept across rotation) picks `GetDay(date)` over `GetToday()`, and falls back to today if the date is today or out of range. The day bar's arrows and a horizontal fling move by one day (RTL: a finger moving left brings in the previous day, as the previous-day arrow on the right suggests); a widget tap always returns to today. A past day shows the lock banner "پچھلے دن صرف دیکھے جا سکتے ہیں", the hero as "دن کا خلاصہ" with "5 میں سے N وقت پر" over a full track, "نمازیں" (not "آج کی نمازیں") as the section title, and chips only. Checked with `week`: back 7 days, on-time counts 5, 4, 0, 1, 3, 3, 5 for 27…21 Nov match the seed; no record/undo control on any past day; the previous arrow is grey on 21 Nov; forward to today greys the next arrow; swipes move both ways. Screenshots: `shots/PAST-1-emulator-*.png`.
 
 ### PAST-2 · History bounds and excused past days
 - **Depends on:** PAST-1, TODAY-10

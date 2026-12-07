@@ -20,8 +20,14 @@
     <string name="starts_in">شروع ہونے میں</string>
     <string name="fajr_starts_in">فجر شروع ہونے میں</string>
 
+    <!-- Past days (PAST-1). %1$d is how many prayers were on time. -->
+    <string name="past_day_locked">پچھلے دن صرف دیکھے جا سکتے ہیں</string>
+    <string name="day_summary">دن کا خلاصہ</string>
+    <string name="day_summary_count">5 میں سے %1$d وقت پر</string>
+
     <!-- Prayer rows (TODAY-5) -->
     <string name="section_today">آج کی نمازیں</string>
+    <string name="section_past">نمازیں</string>
     <string name="action_record">نماز ادا کی</string>
     <string name="action_record_late">ادا کر لی</string>
     <string name="action_undo">واپس</string>

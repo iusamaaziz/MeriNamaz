@@ -24,7 +24,8 @@ namespace MeriNamaz.Views;
 public class HeroCardView : LinearLayout
 {
     private TextView _label = null!, _title = null!, _badge = null!, _range = null!, _caption = null!, _countdown = null!;
-    private View _countdownBlock = null!, _info = null!;
+    private View _countdownBlock = null!, _info = null!, _summary = null!;
+    private TextView _summaryCount = null!;
     private CheckpointTrackView _track = null!;
 
     public HeroCardView(Context context) : base(context) => Init();
@@ -46,6 +47,8 @@ public class HeroCardView : LinearLayout
         LayoutInflater.From(Context)!.Inflate(Resource.Layout.view_hero, this, true);
 
         _info = FindViewById(Resource.Id.hero_info)!;
+        _summary = FindViewById(Resource.Id.hero_summary)!;
+        _summaryCount = FindViewById<TextView>(Resource.Id.hero_summary_count)!;
         _label = FindViewById<TextView>(Resource.Id.hero_label)!;
         _title = FindViewById<TextView>(Resource.Id.hero_title)!;
         _badge = FindViewById<TextView>(Resource.Id.hero_badge)!;
@@ -56,11 +59,16 @@ public class HeroCardView : LinearLayout
         _track = FindViewById<CheckpointTrackView>(Resource.Id.hero_track)!;
     }
 
-    /// <summary>Shows a day. A past day (no moment) shows only the track until PAST-1 adds its summary.</summary>
+    /// <summary>
+    /// Shows a day. A past day has no moment: the card becomes "دن کا خلاصہ" with
+    /// "5 میں سے N وقت پر" over a full track (PastDay artboard).
+    /// </summary>
     public void Bind(DayView day)
     {
         _track.Progress = day.Progress;
         _badge.Visibility = ViewStates.Gone;
+        _summary.Visibility = day.Moment is null ? ViewStates.Visible : ViewStates.Gone;
+        _summaryCount.Text = Context!.GetString(Resource.String.day_summary_count, Java.Lang.Integer.ValueOf(day.OnTimeCount));
 
         string? label, title, range, caption;
         switch (day.Moment)
