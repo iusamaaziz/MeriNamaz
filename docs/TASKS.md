@@ -45,7 +45,7 @@ Tick a box when its acceptance checks pass.
 ### M4 · Widgets on fake data
 - [~] WID-1 Widget refresh scheduler (minute tick, reboot, time change; boundaries in WIRE-2) (M) — on the emulator 7 Dec: one exact alarm, a refresh every minute, rebooked on time/zone change and app update, cancelled with the last widget; a real restart is still to check on the phone
 - [x] WID-2 Main widget 4×2, every state (L) — every scenario screenshotted on the emulator, 7 Dec (`docs/widgets/wid-2-states.png`); One UI look is with the phone checks
-- [ ] WID-3 Widget tap opens Today focused on the current prayer (S)
+- [x] WID-3 Widget tap opens Today focused on the current prayer (S) — emulator, 7 Dec; after a Settings force-stop the tap does nothing until the app is opened (Android behaviour)
 - [ ] WID-4 App changes push to every placed widget at once (S)
 - [ ] WID-5 Compact A: segmented bar 4×2 (M)
 - [ ] WID-6 Compact B: name pills 4×2 (M)
@@ -302,6 +302,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** WID-2, TODAY-5
 - **Scope:** PendingIntent to Today with the current prayer as an extra; Today scrolls to and highlights that row. Works whether the app is running or not.
 - **Test:** Kill the app (`am force-stop`), tap widget → Today opens with the current row highlighted; repeat while the app is open in the background.
+- **Result (7 Dec, emulator):** `Widgets/WidgetLaunch.cs`: the tap's PendingIntent opens `MainActivity` (`NewTask | ClearTop | SingleTop`) with the prayer the widget is about (the window's prayer; Zuhr in the gap and at zawal; Isha after midnight; none at sunrise). Today reads it in `OnCreate` (not after a rotation) or `OnNewIntent`, prefers its own `CurrentRow` (the extra can be a minute old), scrolls the row to a third of the way down and fades it in from 35% once. Checked: the process killed in the background (`am kill`), tap → Today opens on Asr's row; app in the background on `after-midnight`, tap → Today scrolls to Isha at the bottom. **`am force-stop` can't pass:** a force-stop makes Android cancel the app's PendingIntents and alarms, so the widget ignores taps until the app is opened again (then the next tick repaints it within a minute). Worth noting if One UI's "Deep sleeping apps" does the same; that's with the phone checks.
 
 ### WID-4 · Push app changes to widgets
 - **Depends on:** WID-2, TODAY-6

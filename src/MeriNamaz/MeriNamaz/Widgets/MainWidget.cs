@@ -44,12 +44,12 @@ public sealed class MainWidget : AppWidget
         var views = new RemoteViews(context.PackageName, Resource.Layout.widget_main);
         views.SetImageViewBitmap(Resource.Id.widget_image, bitmap);
         views.SetContentDescription(Resource.Id.widget_image, description);
-        views.SetOnClickPendingIntent(Resource.Id.widget_root, WidgetSize.OpenApp(context));
+        views.SetOnClickPendingIntent(Resource.Id.widget_root, WidgetLaunch.OpenToday(context, day));
         manager.UpdateAppWidget(id, views);
     }
 }
 
-/// <summary>Helpers every widget needs: its size in px, and the tap that opens the app.</summary>
+/// <summary>The widget's size, which every widget needs to draw its bitmap.</summary>
 public static class WidgetSize
 {
     /// <summary>
@@ -67,13 +67,6 @@ public static class WidgetSize
         int width = widthDp > 0 ? (int)(widthDp * density) : info?.MinWidth ?? (int)(250 * density);
         int height = heightDp > 0 ? (int)(heightDp * density) : info?.MinHeight ?? (int)(110 * density);
         return (Math.Max(width, 1), Math.Max(height, 1));
-    }
-
-    /// <summary>Opens the app on Today. WID-3 adds the current prayer, so Today can highlight it.</summary>
-    public static PendingIntent OpenApp(Context context)
-    {
-        var intent = new Intent(context, typeof(MainActivity)).AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTop);
-        return PendingIntent.GetActivity(context, 0, intent, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)!;
     }
 }
 
