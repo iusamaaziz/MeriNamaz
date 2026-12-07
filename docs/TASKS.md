@@ -20,7 +20,7 @@ Tick a box when its acceptance checks pass.
 - [x] SET-5 One-command build, install and launch on the Samsung (S) — `scripts/run.sh` and Rider run configurations; build, install, launch and log checked on the emulator (Debug and Release) 7 Dec; the Samsung run itself is not yet done (phone not connected), so it is first in SPK-1
 
 ### M1 · Spikes on the real phone
-- [ ] SPK-1 Nastaliq in RemoteViews widgets, 4×2 and 4×1, no clipping (M)
+- [~] SPK-1 Nastaliq in RemoteViews widgets, 4×2 and 4×1, no clipping (M) — `@font` is ignored in widgets; Nastaliq drawn to bitmaps doesn't clip at 100–200% font size on the emulator (7 Dec, `docs/spikes/nastaliq-widget.md`); the One UI check on the Samsung is still to do
 - [ ] SPK-2 Per-minute non-wakeup alarm with USE_EXACT_ALARM on One UI (M)
 
 ### M2 · UI contract and fake data
