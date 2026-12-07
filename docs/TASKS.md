@@ -37,7 +37,7 @@ Tick a box when its acceptance checks pass.
 - [x] TODAY-4 Hero card in every moment state (M)
 - [x] TODAY-5 Five prayer rows with status colours, chips and buttons (M)
 - [x] TODAY-6 Record a prayer, including the "وقت پر پڑھی یا قضا؟" question (M)
-- [ ] TODAY-7 Undo ("واپس") (S)
+- [x] TODAY-7 Undo ("واپس") (S)
 - [ ] TODAY-8 Live refresh while open and rollover at Fajr (S)
 - [ ] TODAY-9 Islamic midnight to Fajr behaviour on Today (S)
 - [ ] TODAY-10 Excused-day rendering (data only, no marking UI) (S)
@@ -265,6 +265,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** TODAY-6
 - **Scope:** "واپس" removes the record. Current prayer → back to Current; earlier → back to Missed.
 - **Test:** Both cases on the phone; persistence is checked in WIRE-4.
+- **Result (7 Dec, emulator-5562):** "واپس" calls `IDayService.Undo(prayer)`; `Changed` redraws. In asr-current: record Asr, then "واپس" on Asr → back to Current with "نماز ادا کی"; "واپس" on Fajr → Missed with "ادا کر لی". Screenshots: `shots/TODAY-7-emulator-before-undo.png`, `…-after-undo.png`. Persistence waits for WIRE-4.
 
 ### TODAY-8 · Live refresh and rollover at Fajr
 - **Depends on:** TODAY-4, UI-1
