@@ -38,7 +38,7 @@ Tick a box when its acceptance checks pass.
 - [x] TODAY-5 Five prayer rows with status colours, chips and buttons (M)
 - [x] TODAY-6 Record a prayer, including the "وقت پر پڑھی یا قضا؟" question (M)
 - [x] TODAY-7 Undo ("واپس") (S)
-- [ ] TODAY-8 Live refresh while open and rollover at Fajr (S)
+- [x] TODAY-8 Live refresh while open and rollover at Fajr (S)
 - [ ] TODAY-9 Islamic midnight to Fajr behaviour on Today (S)
 - [ ] TODAY-10 Excused-day rendering (data only, no marking UI) (S)
 
@@ -271,6 +271,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** TODAY-4, UI-1
 - **Scope:** While Today is visible, a UI-thread timer (`Handler.PostDelayed`, similar to a `DispatcherTimer`) refreshes at each minute and at the next boundary (the view model carries `NextRefreshAt`); refresh on `OnResume`; stop in `OnPause`.
 - **Test:** Debug clock 30 s before sunset: countdown changes, then Asr turns Missed/green and Maghrib becomes current without reopening. Clock 30 s before Fajr: the day switches and the date changes.
+- **Result (7 Dec, emulator-5562):** While Today is resumed, a main-looper `Handler` redraws at `WidgetRefresh.DelayAfter(day)` (the next whole minute or `NextRefreshAt`, whichever is first: the same rule as the widgets) plus 50 ms; every redraw (tick, `OnResume`, `Changed`) reschedules, and `OnPause` cancels. Checked: `asr-makrooh` + `advance 8m30s` (17:02:30), left open: 33 s later Asr is red and Maghrib current with "1 گھنٹہ 26 منٹ"; `after-midnight` + `advance 4h41m30s` (05:11:30): 33 s later the date is "اتوار، 29 نومبر · آج" with Fajr current. Screenshots: `shots/TODAY-8-emulator-*.png`. Known nit: with a boundary that isn't on a whole minute (the fake's Islamic midnight is 23:07:30) the countdown text can lag its rounding by up to 30 s; real times are whole minutes.
 
 ### TODAY-9 · Islamic midnight to Fajr
 - **Depends on:** TODAY-6
