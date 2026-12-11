@@ -109,7 +109,7 @@ public static class NotificationText
 public static class ReferenceLines
 {
     /// <summary>A reference line: the meaning (مفہوم) and its citation.</summary>
-    /// <param name="Id">Q1 to Q5, as in <c>docs/notifications-copy.md</c>.</param>
+    /// <param name="Id">Q1 to Q6, as in <c>docs/notifications-copy.md</c>.</param>
     /// <param name="Text">The meaning in plain Urdu.</param>
     /// <param name="Source">Where it is from, with the number (sunnah.com numbering for hadith).</param>
     /// <param name="Checked">Whether it has been checked against its source and may ship.</param>
@@ -140,8 +140,13 @@ public static class ReferenceLines
         "بے شک نماز مومنوں پر مقررہ وقتوں میں فرض ہے۔",
         "سورۃ النساء " + UrduFormat.Isolate("4:103"), Checked: false);
 
-    /// <summary>All five, in order.</summary>
-    public static IReadOnlyList<ReferenceLine> All { get; } = [Q1, Q2, Q3, Q4, Q5];
+    // M11 bedtime (SLP-1, 11 Dec 2026): sunnah.com/bukhari:568, narrated by Abu Barzah. NOT YET CHECKED.
+    public static readonly ReferenceLine Q6 = new("Q6",
+        "رسول اللہ ﷺ عشاء سے پہلے سونے اور عشاء کے بعد باتیں کرنے کو ناپسند فرماتے تھے۔",
+        "صحیح بخاری " + UrduFormat.Isolate("568"), Checked: false);
+
+    /// <summary>All six, in order: Q1–Q5 for gentle reminders, Q6 for bedtime.</summary>
+    public static IReadOnlyList<ReferenceLine> All { get; } = [Q1, Q2, Q3, Q4, Q5, Q6];
 
     /// <summary>The line to show, or null while it is not checked.</summary>
     public static string? For(ReferenceLine line) => line.Checked ? line.Display : null;
