@@ -114,7 +114,7 @@ Tick a box when its acceptance checks pass.
 - [ ] SLP-7 Emulator end to end, Samsung check and release (S)
 
 ### M12 · Location: Punjab city picker (planned 11 Dec 2026; decisions 21–23 made by Usama 11 Dec)
-- [ ] LOC-1 Punjab places file from GeoNames with Urdu names (M)
+- [~] LOC-1 Punjab places file from GeoNames with Urdu names (M): built; Usama to check the Urdu names
 - [ ] LOC-2 Engine takes a Location instead of Okara constants (M)
 - [ ] LOC-3 Location history table, schema v3 (M)
 - [ ] LOC-4 City picker screen (M)
@@ -696,6 +696,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** none
 - **Scope:** A places file of about 80–120 places in Punjab (about 40 district headquarters plus large towns) taken from **GeoNames** (CC BY 4.0; add the credit to `docs/licenses/README.md`). Columns: id, English name, common spellings, **Urdu name (hand-written, checked by Usama)**, latitude, longitude, time zone id (`Asia/Karachi`), province (Punjab for now, kept for later). Embedded resource in `MeriNamaz.Core`, read with no dependencies (safe under `TrimMode=full`). The script that built it lives in `scripts/` so it can be rebuilt.
 - **Test:** xUnit: the file parses; ids are unique; every place has an Urdu name and coordinates inside Punjab's bounding box; Okara's coordinates equal today's `Location.Okara`; no Arabic lookalike letters (the CORE-11 guard). Usama checks the Urdu names.
+- **Result (11 Dec):** 110 places: the 41 district headquarters (including the 2022–24 ones: Murree, Talagang, Kot Addu, Wazirabad, Taunsa) and 69 large towns. `scripts/places/build_places.py` holds the hand-written table (id, GeoNames id, English name, extra spellings, Urdu name, pinned order) and takes the coordinates from GeoNames' `PK.zip` (downloaded once into `~/.cache/merinamaz/geonames`), checking each id is a populated place in Punjab (admin1 `04`); it writes `MeriNamaz.Core/Places/punjab-places.csv` (an `EmbeddedResource`), adding GeoNames' own spellings ("Shekhupura", "Harunabad") to the hand-written ones. Coordinates are rounded to 4 decimals (about 11 m); **Okara is set to 30.81, 73.45**, today's constants, so nobody's times move. `PlaceCatalog.All / Find(id) / Okara` reads it once (`Place` record; no reflection, trim-safe). Pinned on top of the picker: Okara, then Lahore, Faisalabad, Rawalpindi, Gujranwala, Multan, Sargodha, Sialkot, Bahawalpur, Sahiwal. Ids are slugs (`rahim-yar-khan`) and are stored in the history (LOC-3), so never rename one. My Urdu names agree with GeoNames' `ur` names where it has them, except where GeoNames is wrong (it gives Bahawalnagar as بہاولپور) or uses Arabic letters (پتوكى). Tests: `PlaceCatalogTests` (13). Credit in `docs/licenses/README.md`.
 
 ### LOC-2 · Engine takes a Location instead of Okara constants
 - **Depends on:** none

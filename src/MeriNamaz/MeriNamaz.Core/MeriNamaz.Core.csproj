@@ -9,4 +9,8 @@
     <ItemGroup>
         <InternalsVisibleTo Include="MeriNamaz.Core.Tests" />
     </ItemGroup>
+    <ItemGroup>
+        <!-- The Punjab places for the city picker (LOC-1), built by scripts/places/build_places.py. -->
+        <EmbeddedResource Include="Places\punjab-places.csv" LogicalName="MeriNamaz.Core.Places.punjab-places.csv" />
+    </ItemGroup>
 </Project>
