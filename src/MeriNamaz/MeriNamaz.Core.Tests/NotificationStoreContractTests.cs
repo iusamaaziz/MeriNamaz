@@ -208,7 +208,7 @@ public sealed class SchemaV2MigrationTests : IDisposable
     }
 }
 
-/// <summary>M11's sleep settings (SLP-3) live as keys in version 2's <c>setting</c> table: no schema change.</summary>
+/// <summary>M11's sleep settings (SLP-3) live as keys in the <c>setting</c> table from version 2: no schema change of their own.</summary>
 public sealed class SleepSettingsStorageTests : IDisposable
 {
     private static readonly DateOnly Day = new(2026, 12, 11);
@@ -219,9 +219,13 @@ public sealed class SleepSettingsStorageTests : IDisposable
     public void Dispose() => _db.Dispose();
 
     [Fact]
-    public void Adding_them_keeps_the_schema_at_version_2()
+    public void They_are_rows_of_the_setting_table()
     {
-        Assert.Equal(2, SqlitePrayerStore.SchemaVersion);
+        _db.Open().SaveNotificationSettings(new NotificationSettings(SleepTargetMinutes: 480, WakeAlarm: true));
+
+        using var raw = new SQLiteConnection(_db.Path);
+        Assert.Equal("480", raw.ExecuteScalar<string>("SELECT value FROM setting WHERE key = 'sleep.target_minutes'"));
+        Assert.Equal("1", raw.ExecuteScalar<string>("SELECT value FROM setting WHERE key = 'sleep.wake_alarm'"));
     }
 
     [Fact]
