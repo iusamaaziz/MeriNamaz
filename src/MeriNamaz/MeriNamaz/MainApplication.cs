@@ -46,6 +46,9 @@ public class MainApplication : Application
     /// <summary>The notification switches and sent log (NTF-2): the same SQLite file as <see cref="Store"/>.</summary>
     public static INotificationStore NotificationStore => _store.Value;
 
+    /// <summary>The location history (LOC-3): the same SQLite file as <see cref="Store"/>.</summary>
+    public static ILocationStore LocationStore => _store.Value;
+
     /// <summary>
     /// The clock the day service runs on: the phone's, or in Debug builds the one <c>--es now</c>
     /// moves. The notification scheduler uses it too, so the debug clock drives notifications.

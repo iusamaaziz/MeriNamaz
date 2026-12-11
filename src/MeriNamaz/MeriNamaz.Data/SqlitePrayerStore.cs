@@ -1,5 +1,6 @@
 using MeriNamaz.Core;
 using MeriNamaz.Core.Notifications;
+using MeriNamaz.Core.Places;
 using MeriNamaz.Core.Storage;
 using SQLite;
 
@@ -7,7 +8,7 @@ namespace MeriNamaz.Data;
 
 /// <summary>
 /// The person's data in one SQLite file in the app's private storage (DATA-2), behind
-/// <see cref="IPrayerStore"/> and <see cref="INotificationStore"/>. Plain SQL over a few tables; dates are stored as day numbers and
+/// <see cref="IPrayerStore"/>, <see cref="INotificationStore"/> and <see cref="ILocationStore"/>. Plain SQL over a few tables; dates are stored as day numbers and
 /// instants as UTC ticks, so nothing depends on the phone's time zone or culture.
 /// <para>
 /// Schema versions use <c>PRAGMA user_version</c>, like EF Core migrations without the tooling: on
@@ -15,10 +16,10 @@ namespace MeriNamaz.Data;
 /// version. A file from a newer app version is refused rather than touched.
 /// </para>
 /// </summary>
-public sealed class SqlitePrayerStore : IPrayerStore, INotificationStore, IDisposable
+public sealed class SqlitePrayerStore : IPrayerStore, INotificationStore, ILocationStore, IDisposable
 {
     /// <summary>The schema version this build writes.</summary>
-    public const int SchemaVersion = 2;
+    public const int SchemaVersion = 3;
 
     /// <summary>Migration N takes the file from version N−1 to N. Never edit one that has shipped; add a new one.</summary>
     private static readonly string[][] Migrations =
@@ -65,6 +66,26 @@ public sealed class SqlitePrayerStore : IPrayerStore, INotificationStore, IDispo
             )
             """,
             "CREATE INDEX notification_log_day ON notification_log (prayer_day)",
+        ],
+        // 3: the location history (LOC-3, M12). People who onboarded before M12 used Okara, so they get
+        // one Okara row from their onboarding date with v1's exact constants (decision 22): their prayer
+        // times don't move. A file with no profile yet gets no row; onboarding writes the first one.
+        [
+            """
+            CREATE TABLE location_history (
+                effective_from  INTEGER PRIMARY KEY,            -- DateOnly.DayNumber of the first prayer day
+                place_id        TEXT    NOT NULL,               -- Core.Places.Place.Id, e.g. okara
+                name_ur         TEXT    NOT NULL,               -- the name shown in the app
+                latitude        REAL    NOT NULL,               -- degrees north
+                longitude       REAL    NOT NULL,               -- degrees east
+                timezone        TEXT    NOT NULL,               -- IANA id, Asia/Karachi
+                method          TEXT    NOT NULL                -- Core.CalculationMethod.Id, karachi
+            ) WITHOUT ROWID
+            """,
+            """
+            INSERT INTO location_history (effective_from, place_id, name_ur, latitude, longitude, timezone, method)
+            SELECT first_day, 'okara', 'اوکاڑہ', 30.81, 73.45, 'Asia/Karachi', 'karachi' FROM profile WHERE id = 1
+            """,
         ],
     ];
 
@@ -248,9 +269,57 @@ public sealed class SqlitePrayerStore : IPrayerStore, INotificationStore, IDispo
             return _db.Execute("DELETE FROM notification_log WHERE prayer_day < ?", keepFrom.DayNumber);
     }
 
+    private const string LocationColumns =
+        "effective_from AS EffectiveFrom, place_id AS PlaceId, name_ur AS NameUr, latitude AS Latitude, " +
+        "longitude AS Longitude, timezone AS TimeZone, method AS Method";
+
+    public LocationEntry? GetLocation(DateOnly prayerDay)
+    {
+        lock (_gate)
+        {
+            var row = _db.Query<LocationRow>(
+                    $"SELECT {LocationColumns} FROM location_history WHERE effective_from <= ? ORDER BY effective_from DESC LIMIT 1",
+                    prayerDay.DayNumber).FirstOrDefault()
+                ?? _db.Query<LocationRow>($"SELECT {LocationColumns} FROM location_history ORDER BY effective_from LIMIT 1").FirstOrDefault();
+            return row?.ToEntry();
+        }
+    }
+
+    public LocationEntry? GetCurrentLocation()
+    {
+        lock (_gate)
+        {
+            return _db.Query<LocationRow>($"SELECT {LocationColumns} FROM location_history ORDER BY effective_from DESC LIMIT 1")
+                .FirstOrDefault()?.ToEntry();
+        }
+    }
+
+    public IReadOnlyList<LocationEntry> GetLocationHistory()
+    {
+        lock (_gate)
+        {
+            return _db.Query<LocationRow>($"SELECT {LocationColumns} FROM location_history ORDER BY effective_from")
+                .Select(r => r.ToEntry())
+                .ToList();
+        }
+    }
+
+    public void AddLocation(LocationEntry entry)
+    {
+        var location = entry.Location;
+        lock (_gate)
+        {
+            _db.Execute(
+                "INSERT OR REPLACE INTO location_history (effective_from, place_id, name_ur, latitude, longitude, timezone, method) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                entry.EffectiveFrom.DayNumber, entry.PlaceId, entry.UrduName, location.Latitude, location.Longitude,
+                location.TimeZoneId, location.Method.Id);
+        }
+    }
+
     /// <summary>
-    /// Deletes the profile, every record, every excused day, the notification switches and the sent
-    /// log, keeping the schema: like a fresh
+    /// Deletes the profile, every record, every excused day, the notification switches, the sent
+    /// log and the location history, keeping the schema: like a fresh
     /// install, without closing the file. For the Debug-only <c>--es seed none</c> (WIRE-3).
     /// </summary>
     public void Wipe()
@@ -264,6 +333,7 @@ public sealed class SqlitePrayerStore : IPrayerStore, INotificationStore, IDispo
                 _db.Execute("DELETE FROM profile");
                 _db.Execute("DELETE FROM setting");
                 _db.Execute("DELETE FROM notification_log");
+                _db.Execute("DELETE FROM location_history");
             });
         }
     }
@@ -301,6 +371,31 @@ public sealed class SqlitePrayerStore : IPrayerStore, INotificationStore, IDispo
     {
         public string Key { get; set; } = "";
         public string Value { get; set; } = "";
+    }
+
+    [Preserve(AllMembers = true)]
+    private sealed class LocationRow
+    {
+        public int EffectiveFrom { get; set; }
+        public string PlaceId { get; set; } = "";
+        public string NameUr { get; set; } = "";
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
+        public string TimeZone { get; set; } = "";
+        public string Method { get; set; } = "";
+
+        // The English name is only a label for logs: the places file's, or the id for a place it no
+        // longer has. An unknown method id (from a newer build) falls back to Karachi, the only one.
+        public LocationEntry ToEntry() => new(
+            DateOnly.FromDayNumber(EffectiveFrom),
+            PlaceId,
+            NameUr,
+            new Location(
+                PlaceCatalog.Find(PlaceId)?.EnglishName ?? PlaceId,
+                Latitude,
+                Longitude,
+                TimeZone,
+                CalculationMethod.Find(Method) ?? CalculationMethod.Karachi));
     }
 
     [Preserve(AllMembers = true)]
