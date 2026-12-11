@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- City picker (LOC-4): a search box over the list of Punjab places. Empty search: Okara and the big
+     cities on top, then the rest A–Z in Urdu. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/city_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_padding_horizontal"
+    android:paddingEnd="@dimen/screen_padding_horizontal"
+    android:paddingTop="@dimen/screen_padding_vertical">
+
+    <!-- Header: back on the right (start), then the title. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/back_button"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:background="@drawable/bg_icon_button"
+            android:contentDescription="@string/back"
+            android:src="@drawable/ic_chevron_right"
+            android:tint="@color/ink" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/row_gap"
+            android:includeFontPadding="false"
+            android:text="@string/city_picker_title"
+            android:textSize="@dimen/text_app_title"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <EditText
+        android:id="@+id/city_search"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/field_height"
+        android:layout_marginTop="@dimen/section_gap"
+        android:background="@drawable/bg_field"
+        android:hint="@string/city_search_hint"
+        android:imeOptions="actionSearch"
+        android:importantForAutofill="no"
+        android:inputType="text|textNoSuggestions"
+        android:maxLines="1"
+        android:paddingStart="@dimen/field_padding_horizontal"
+        android:paddingEnd="@dimen/field_padding_horizontal"
+        android:textAlignment="viewStart"
+        android:textDirection="anyRtl"
+        android:textSize="@dimen/text_section" />
+
+    <ListView
+        android:id="@+id/city_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/row_gap"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="@dimen/row_gap"
+        android:paddingBottom="@dimen/row_gap"
+        android:scrollbarStyle="outsideOverlay" />
+
+    <TextView
+        android:id="@+id/city_empty"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_horizontal"
+        android:paddingTop="@dimen/onboarding_section_gap"
+        android:text="@string/city_none"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_body"
+        android:visibility="gone" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:paddingTop="@dimen/row_gap"
+        android:paddingBottom="@dimen/row_gap"
+        android:text="@string/city_punjab_only"
+        android:textColor="@color/muted"
+        android:textSize="@dimen/text_label" />
+</LinearLayout>

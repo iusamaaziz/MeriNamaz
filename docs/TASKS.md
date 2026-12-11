@@ -117,7 +117,7 @@ Tick a box when its acceptance checks pass.
 - [~] LOC-1 Punjab places file from GeoNames with Urdu names (M): built; Usama to check the Urdu names
 - [x] LOC-2 Engine takes a Location instead of Okara constants (M)
 - [x] LOC-3 Location history table, schema v3 (M)
-- [ ] LOC-4 City picker screen (M)
+- [x] LOC-4 City picker screen (M)
 - [ ] LOC-5 City in onboarding, Settings and the Today header (S)
 - [ ] LOC-6 Changing the city (M)
 - [ ] LOC-7 Docs, emulator and Samsung checks, release (S)
@@ -714,6 +714,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** LOC-1
 - **Scope:** A `CityPickerActivity` (derives from `AppActivity`, RTL): a search box and a list. Search matches Urdu, English and common spellings (for example "Sahiwal", "Sahiwaal", "ساہیوال"), ignoring case and diacritics. With an empty search, Okara and the big cities are on top, then the rest A–Z in Urdu. Returns the chosen place id.
 - **Test (emulator):** search in Urdu and in English finds the same place; a common misspelling finds it; screenshots of the empty and filtered list.
+- **Result (11 Dec):** Search and order live in Core (`Places/PlaceSearch.cs`, unit-tested): a query matches the Urdu name, English name or any spelling after folding both sides (lower case, no diacritics or harakat, no spaces or punctuation, Urdu letters for Arabic lookalikes, ہ for ھ since phone keyboards mix them up, and in Latin ee→i, oo→u and doubled letters as one: "Sahiwaal", "Saheewal", "Sāhīwāl" and "ساہیوال" all find Sahiwal). Names that start with the query come before names that only contain it. Empty search: the ten pinned places, then the rest A–Z by `UrduCollation` (the Urdu alphabet, since code points put ٹ, پ, ک, گ, ہ, ی out of place). `CityPickerActivity` (RTL, `AppActivity`): back, title "اپنا شہر چنیں", search box, a `ListView` of one-line cards (Urdu name at the start, English name in Inter at the end, a tick and teal fill on the current city), "کوئی شہر نہیں ملا" when nothing matches, footer "ابھی صرف پنجاب کے شہر". A tap returns `Result.Ok` with `place_id` (`CityPickerActivity.Pick` / `Picked` for callers); the keyboard's search key picks the first match; the list's end stays above the keyboard. Debug builds export it so `adb shell am start -n com.usamaaziz.merinamaz/.CityPickerActivity --es query ساہیوال [--es place_id okara]` opens it with a search typed (adb can't type Urdu). Tests: `PlaceSearchTests` (34 cases). Emulator (emulator-5574): `shots/LOC-4-emulator-{empty,urdu,misspelt,khan,none,keyboard}.png`.
 
 ### LOC-5 · City in onboarding, Settings and the Today header
 - **Depends on:** LOC-3, LOC-4

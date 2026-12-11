@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One city in the picker (LOC-4): the Urdu name at the start, the English name at the end in
+     Inter, and a tick on the chosen one. One line, so the list stays short despite Nastaliq. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_city_row"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/row_min_height"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/field_padding_horizontal"
+    android:paddingEnd="@dimen/field_padding_horizontal">
+
+    <TextView
+        android:id="@+id/city_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textSize="@dimen/text_row_name" />
+
+    <TextView
+        android:id="@+id/city_name_en"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/row_gap"
+        android:fontFamily="@font/inter"
+        android:includeFontPadding="false"
+        android:textColor="@color/muted"
+        android:textDirection="ltr"
+        android:textSize="@dimen/text_body_small" />
+
+    <ImageView
+        android:id="@+id/city_check"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/row_gap"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_check"
+        android:tint="@color/primary" />
+</LinearLayout>

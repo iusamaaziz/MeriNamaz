@@ -95,4 +95,10 @@
     <string name="settings_notifications">اطلاعات</string>
     <string name="settings_blocked">اطلاعات کی اجازت نہیں</string>
     <string name="settings_quiet_note">رات 10 سے صبح 7 بجے تک کوئی یاد دہانی نہیں آتی۔ سب کچھ اسی فون پر رہتا ہے۔</string>
+
+    <!-- City picker (LOC-4) -->
+    <string name="city_picker_title">اپنا شہر چنیں</string>
+    <string name="city_search_hint">شہر تلاش کریں، اردو یا انگریزی میں</string>
+    <string name="city_none">کوئی شہر نہیں ملا</string>
+    <string name="city_punjab_only">ابھی صرف پنجاب کے شہر</string>
 </resources>
