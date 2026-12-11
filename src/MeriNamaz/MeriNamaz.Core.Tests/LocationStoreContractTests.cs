@@ -95,9 +95,9 @@ public abstract class LocationStoreContractTests
     }
 }
 
-public sealed class FakeLocationStoreContractTests : LocationStoreContractTests
+public sealed class InMemoryLocationStoreContractTests : LocationStoreContractTests
 {
-    protected override ILocationStore CreateStore() => new FakeLocationStore();
+    protected override ILocationStore CreateStore() => new InMemoryLocationStore();
 }
 
 public sealed class SqliteLocationStoreContractTests : LocationStoreContractTests, IDisposable

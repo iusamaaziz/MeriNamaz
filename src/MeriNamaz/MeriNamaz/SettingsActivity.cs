@@ -1,3 +1,4 @@
+using Android.Content;
 using Android.Content.PM;
 using Android.Views;
 using Android.Widget;
@@ -7,8 +8,9 @@ using MeriNamaz.Notifications;
 namespace MeriNamaz;
 
 /// <summary>
-/// Settings (NTF-11, decision 15): the notification part of the phase-2 Settings screen, brought
-/// forward. Two switches, "ending soon" and gentle reminders, stored in SQLite (NTF-2); turning
+/// Settings (NTF-11, decision 15; LOC-5): the city ("شہر: …", which opens the city picker; a new
+/// city applies from the current prayer day, decision 22) and the notification part of the phase-2
+/// Settings screen, brought forward. Two switches, "ending soon" and gentle reminders, stored in SQLite (NTF-2); turning
 /// one off cancels what was booked. When the app may not post, a row offers "اجازت دیں": Android's
 /// dialog while it will still show, otherwise the app's page in system Settings (after two denials
 /// Android stops asking). The switches are greyed out until then.
@@ -17,6 +19,7 @@ namespace MeriNamaz;
 public class SettingsActivity : AppActivity
 {
     private const int AskCode = 11;
+    private const int PickCityCode = 12;
 
     private Switch _ending = null!, _gentle = null!;
     private View _permissionRow = null!;
@@ -38,6 +41,15 @@ public class SettingsActivity : AppActivity
         _ending.CheckedChange += (_, _) => Save();
         _gentle.CheckedChange += (_, _) => Save();
         FindViewById(Resource.Id.allow_button)!.Click += (_, _) => Allow();
+        FindViewById(Resource.Id.city_row)!.Click += (_, _) =>
+            CityPickerActivity.Pick(this, PickCityCode, MainApplication.DayService.GetLocation().PlaceId);
+    }
+
+    protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+    {
+        base.OnActivityResult(requestCode, resultCode, data);
+        if (requestCode == PickCityCode && CityPickerActivity.Picked(resultCode, data) is { } place)
+            MainApplication.DayService.SetLocation(place); // raises Changed: widgets and notifications follow
     }
 
     protected override void OnResume()
@@ -59,6 +71,10 @@ public class SettingsActivity : AppActivity
 
     private void Bind()
     {
+        var city = MainApplication.DayService.GetLocation().UrduName;
+        FindViewById<TextView>(Resource.Id.city_value)!.Text = GetString(Resource.String.settings_city, new Java.Lang.String(city));
+        FindViewById<TextView>(Resource.Id.footer)!.Text = GetString(Resource.String.onboarding_footer, new Java.Lang.String(city));
+
         var settings = MainApplication.NotificationStore.GetNotificationSettings();
         var canPost = NotificationPermission.CanPost(this);
         _couldPost = canPost;

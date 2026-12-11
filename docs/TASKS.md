@@ -118,7 +118,7 @@ Tick a box when its acceptance checks pass.
 - [x] LOC-2 Engine takes a Location instead of Okara constants (M)
 - [x] LOC-3 Location history table, schema v3 (M)
 - [x] LOC-4 City picker screen (M)
-- [ ] LOC-5 City in onboarding, Settings and the Today header (S)
+- [x] LOC-5 City in onboarding, Settings and the Today header (S)
 - [ ] LOC-6 Changing the city (M)
 - [ ] LOC-7 Docs, emulator and Samsung checks, release (S)
 
@@ -723,6 +723,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** LOC-3, LOC-4
 - **Scope:** Onboarding gets a city step after name and gender (before the notification step). Settings gets a row "شہر: {name}" that opens the picker. The Today header shows the city name; **widgets don't** (decision 23).
 - **Test (emulator):** fresh install → onboarding with the city step → Today shows the city and its times; the Settings row shows it; screenshots.
+- **Result (11 Dec):** `IDayService` gains `GetLocation()` (the latest history row, or Okara with v1's constants when none) and `SetLocation(place)` (a row from the **current** prayer day, false and no `Changed` when it is already the city; works before onboarding). `DayView.PlaceName` is the shown day's own city. The real `DayService` now takes an `ILocationStore` (in-memory when not given; the app passes SQLite's) and calculates every prayer day at its own row's location, with a calculator cached per location; when the history is empty, the first change writes Okara from the onboarding day first, so past days stay Okara. `InMemoryLocationStore` moved into Core (tests, fake). `FakeDayService` keeps the city in memory and shows it, but its times stay the fixed timetable. Onboarding: the city is a field after name and gender on the same form (filled in as اوکاڑہ, tap → picker), with "نماز کے اوقات اسی شہر کے حساب سے ہوں گے"; the intro says "تین باتیں" now; "شروع کریں" calls `SetLocation` before `SaveProfile`, so the onboarding day is found at the chosen city's Fajr; the notification step still follows. The keyboard is closed before the picker opens. Settings: a "شہر" section above the notification switches with the row "شہر: {name}" (→ picker → `SetLocation`) and the note "شہر بدلنے سے آج سے نئے اوقات لگیں گے۔ پچھلے دنوں کا ریکارڈ نہیں بدلے گا۔". The footer "نماز کے اوقات: {city} · جامعہ علوم اسلامیہ کراچی" follows the city in both. Today: the city in muted text after "میری نماز" in the header; widgets unchanged (decision 23). The picker also takes a hardware Enter. Tests: 5 contract tests (fake, real, SQLite) and `DayServiceLocationTests` (7). Emulator (emulator-5574): fresh install → name, مرد, city → Lahore → Today shows لاہور and Lahore's times (Fajr 5:25–6:52, Zuhr 11:57); `store show` → `locations: 2026-12-11 lahore`; Settings shows "شہر: لاہور"; `shots/LOC-5-emulator-*.png`.
 
 ### LOC-6 · Changing the city
 - **Depends on:** LOC-3

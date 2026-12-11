@@ -1,3 +1,6 @@
+using MeriNamaz.Core.Places;
+using MeriNamaz.Core.Storage;
+
 namespace MeriNamaz.Core;
 
 /// <summary>
@@ -66,4 +69,8 @@ public sealed class SwitchableDayService : IDayService
     public bool Undo(Prayer prayer) => Current.Undo(prayer);
 
     public bool SetExcused(bool excused) => Current.SetExcused(excused);
+
+    public LocationEntry GetLocation() => Current.GetLocation();
+
+    public bool SetLocation(Place place) => Current.SetLocation(place);
 }

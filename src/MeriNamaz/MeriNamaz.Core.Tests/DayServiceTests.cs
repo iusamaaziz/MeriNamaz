@@ -1,4 +1,5 @@
 using MeriNamaz.Core.Engine;
+using MeriNamaz.Core.Places;
 using MeriNamaz.Core.Storage;
 
 namespace MeriNamaz.Core.Tests;
@@ -17,7 +18,8 @@ public sealed class DayServiceContractTestsOnSqlite : DayServiceContractTests, I
     protected override IDayService Create(FakeClock clock)
     {
         _db = new TempDatabase();
-        return new DayService(clock, _db.Open());
+        var store = _db.Open();
+        return new DayService(clock, store, store);
     }
 
     public void Dispose() => _db?.Dispose();

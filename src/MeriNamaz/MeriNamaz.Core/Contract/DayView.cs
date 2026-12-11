@@ -19,6 +19,9 @@ public sealed record DayView
     /// <summary>The person's name for the header greeting ("السلام علیکم، …"), or null before onboarding.</summary>
     public required string? Name { get; init; }
 
+    /// <summary>The Urdu name of the city this day's prayer times are for (M12; Okara by default).</summary>
+    public string PlaceName { get; init; } = "اوکاڑہ";
+
     /// <summary>True for the current prayer day. The day bar then adds "· آج" and greys the next arrow.</summary>
     public required bool IsToday { get; init; }
 

@@ -1,3 +1,5 @@
+using MeriNamaz.Core.Places;
+
 namespace MeriNamaz.Core.Tests;
 
 /// <summary>
@@ -29,6 +31,59 @@ public abstract class DayServiceContractTests
     private void Inside(Prayer prayer) => At(Window(prayer).Start.AddMinutes(1));
     private void After(Prayer prayer) => At(Window(prayer).End.AddMinutes(1));
     private void Onboard(Gender gender = Gender.Male) => _service.SaveProfile("احمد", gender);
+
+    // ---- City (M12) ----
+
+    [Fact]
+    public void The_city_is_Okara_until_one_is_picked()
+    {
+        Assert.Equal("okara", _service.GetLocation().PlaceId);
+        Assert.Equal("اوکاڑہ", _service.GetToday().PlaceName);
+    }
+
+    [Fact]
+    public void SetLocation_changes_the_city_from_today_and_raises_Changed()
+    {
+        Onboard();
+        _changes = 0;
+
+        Assert.True(_service.SetLocation(PlaceCatalog.Find("lahore")!));
+
+        Assert.Equal("lahore", _service.GetLocation().PlaceId);
+        Assert.Equal(_service.GetToday().Date, _service.GetLocation().EffectiveFrom);
+        Assert.Equal("لاہور", _service.GetToday().PlaceName);
+        Assert.Equal(1, _changes);
+    }
+
+    [Fact]
+    public void SetLocation_to_the_same_city_changes_nothing()
+    {
+        _service.SetLocation(PlaceCatalog.Find("multan")!);
+        _changes = 0;
+
+        Assert.False(_service.SetLocation(PlaceCatalog.Find("multan")!));
+        Assert.Equal(0, _changes);
+    }
+
+    [Fact]
+    public void The_city_can_be_set_before_onboarding()
+    {
+        Assert.True(_service.SetLocation(PlaceCatalog.Find("sahiwal")!));
+        Onboard();
+
+        Assert.Equal("ساہیوال", _service.GetToday().PlaceName);
+    }
+
+    [Fact]
+    public void A_past_day_keeps_the_city_it_had()
+    {
+        Onboard();
+        _clock.Advance(TimeSpan.FromDays(2));
+        _service.SetLocation(PlaceCatalog.Find("rawalpindi")!);
+
+        Assert.Equal("راولپنڈی", _service.GetToday().PlaceName);
+        Assert.Equal("اوکاڑہ", _service.GetDay(StartDay).PlaceName);
+    }
 
     // ---- Profile ----
 

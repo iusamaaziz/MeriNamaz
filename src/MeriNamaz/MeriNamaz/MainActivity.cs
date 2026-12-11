@@ -256,6 +256,7 @@ public class MainActivity : AppActivity
         var day = CurrentView();
 
         FindViewById<TextView>(Resource.Id.greeting)!.Text = GetString(Resource.String.greeting, new Java.Lang.String(day.Name ?? ""));
+        FindViewById<TextView>(Resource.Id.city_name)!.Text = day.PlaceName; // the shown day's own city (LOC-5)
         FindViewById<TextView>(Resource.Id.day_date)!.Text =
             day.IsToday ? GetString(Resource.String.today_date, new Java.Lang.String(day.DateText)) : day.DateText;
 

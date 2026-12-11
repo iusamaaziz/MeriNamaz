@@ -124,6 +124,53 @@
             android:textColor="@color/muted"
             android:textSize="@dimen/text_label" />
 
+        <!-- City (LOC-5): Okara is filled in; a tap opens the city picker. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/onboarding_section_gap"
+            android:includeFontPadding="false"
+            android:text="@string/city_label"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/city_row"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/field_height"
+            android:layout_marginTop="@dimen/row_gap"
+            android:background="@drawable/bg_city_row"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/field_padding_horizontal"
+            android:paddingEnd="@dimen/field_padding_horizontal">
+
+            <TextView
+                android:id="@+id/city_value"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="@dimen/text_row_name" />
+
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_left"
+                android:tint="@color/muted" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row_gap"
+            android:includeFontPadding="false"
+            android:text="@string/onboarding_city_note"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_label" />
+
         <!-- Pushes the footer to the bottom on tall screens -->
         <Space
             android:layout_width="match_parent"
@@ -132,11 +179,11 @@
             android:minHeight="@dimen/onboarding_section_gap" />
 
         <TextView
+            android:id="@+id/footer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:text="@string/onboarding_footer"
             android:textColor="@color/muted"
             android:textSize="@dimen/text_label" />
 
