@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings (NTF-11, NTF-1 artboards 2 and 3): the two notification switches, and a row to allow
-     notifications when they are blocked. Name editing comes in phase 2. -->
+<!-- Settings (NTF-11, NTF-1 artboards 2 and 3; LOC-5): the city, the two notification switches, and a
+     row to allow notifications when they are blocked. Name editing comes in phase 2. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -40,6 +40,56 @@
                 android:textSize="@dimen/text_app_title"
                 android:textStyle="bold" />
         </LinearLayout>
+
+        <!-- City (LOC-5): "شہر: …"; a tap opens the city picker. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/onboarding_section_gap"
+            android:layout_marginStart="@dimen/footer_padding_horizontal"
+            android:includeFontPadding="false"
+            android:text="@string/city_label"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/city_row"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/field_height"
+            android:layout_marginTop="@dimen/sheet_gap"
+            android:background="@drawable/bg_city_row"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/field_padding_horizontal"
+            android:paddingEnd="@dimen/field_padding_horizontal">
+
+            <TextView
+                android:id="@+id/city_value"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textSize="@dimen/text_row_name" />
+
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_left"
+                android:tint="@color/muted" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row_gap"
+            android:paddingStart="@dimen/footer_padding_horizontal"
+            android:paddingEnd="@dimen/footer_padding_horizontal"
+            android:text="@string/settings_city_note"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_label" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -196,11 +246,11 @@
             android:layout_weight="1" />
 
         <TextView
+            android:id="@+id/footer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:text="@string/onboarding_footer"
             android:textColor="@color/muted"
             android:textSize="@dimen/text_label" />
     </LinearLayout>

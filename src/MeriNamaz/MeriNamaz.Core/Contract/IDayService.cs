@@ -1,3 +1,6 @@
+using MeriNamaz.Core.Places;
+using MeriNamaz.Core.Storage;
+
 namespace MeriNamaz.Core;
 
 /// <summary>
@@ -85,4 +88,20 @@ public interface IDayService
     /// day is already in that state. Raises <see cref="Changed"/> when it returns true.
     /// </summary>
     bool SetExcused(bool excused);
+
+    /// <summary>
+    /// The person's city now (M12): the latest row of the location history, or Okara with v1's
+    /// constants when nothing was ever picked. Prayer times of every prayer day come from that day's
+    /// own row (<see cref="DayView.PlaceName"/> names it).
+    /// </summary>
+    LocationEntry GetLocation();
+
+    /// <summary>
+    /// Picks the city from the <b>current</b> prayer day on (decision 22): a new row in the location
+    /// history, so today's times are recalculated at once while past days keep the place they had and
+    /// recorded statuses are never touched. Works before onboarding too, so onboarding can set it before
+    /// saving the profile. Returns false, and changes nothing, when it is already the city. Raises
+    /// <see cref="Changed"/> when it returns true.
+    /// </summary>
+    bool SetLocation(Place place);
 }

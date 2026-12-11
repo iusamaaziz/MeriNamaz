@@ -66,8 +66,11 @@ public class CityPickerActivity : AppActivity
         _search.EditorAction += (_, e) =>
         {
             // The keyboard's search key picks the first match, so "lahore ⏎" is enough.
-            e.Handled = e.ActionId == ImeAction.Search && _adapter.Count > 0;
-            if (e.Handled) Choose(_adapter[0]);
+            // A hardware Enter arrives as ImeNull with its key event (down, then up): act on the down only.
+            var search = e.ActionId == ImeAction.Search
+                         || (e.Event?.KeyCode == Keycode.Enter && e.Event.Action == KeyEventActions.Down);
+            e.Handled = search || e.Event?.KeyCode == Keycode.Enter;
+            if (search && _adapter.Count > 0) Choose(_adapter[0]);
         };
 
         // Keep the list's end above the keyboard: AppActivity pads for the system bars only.

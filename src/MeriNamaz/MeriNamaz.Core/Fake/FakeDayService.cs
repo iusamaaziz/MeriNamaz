@@ -1,3 +1,6 @@
+using MeriNamaz.Core.Places;
+using MeriNamaz.Core.Storage;
+
 namespace MeriNamaz.Core;
 
 /// <summary>
@@ -26,6 +29,9 @@ public sealed partial class FakeDayService : IDayService
     private readonly Dictionary<(DateOnly Day, Prayer Prayer), PrayerStatus> _records = [];
     private readonly HashSet<DateOnly> _excusedDays = [];
     private Profile? _profile;
+
+    // The city is kept and shown, but the fake's times are always FakeTimetable's (Okara, 28 Nov).
+    private readonly InMemoryLocationStore _locations = new();
 
     /// <summary>
     /// Starts empty: no profile, no records, and "now" is <paramref name="source"/>'s time
@@ -56,6 +62,25 @@ public sealed partial class FakeDayService : IDayService
     {
         lock (_gate)
             return _profile;
+    }
+
+    public LocationEntry GetLocation() =>
+        _locations.GetCurrentLocation() ?? LocationEntry.Okara(PrayerDayOf(Clock.UtcNow));
+
+    public bool SetLocation(Place place)
+    {
+        lock (_gate)
+        {
+            if (GetLocation().PlaceId == place.Id)
+                return false;
+            var today = PrayerDayOf(Clock.UtcNow);
+            if (_locations.GetCurrentLocation() is null && _profile is { } profile && profile.FirstDay < today)
+                _locations.AddLocation(LocationEntry.Okara(profile.FirstDay)); // as the real service does
+            _locations.AddLocation(LocationEntry.Of(place, today));
+        }
+
+        RaiseChanged();
+        return true;
     }
 
     public Profile SaveProfile(string name, Gender gender)
@@ -295,6 +320,7 @@ public sealed partial class FakeDayService : IDayService
             AsOf = now,
             Date = day,
             Name = _profile?.Name,
+            PlaceName = (_locations.GetLocation(day) ?? LocationEntry.Okara(day)).UrduName,
             IsToday = isToday,
             IsEditable = editable,
             IsExcused = excused,

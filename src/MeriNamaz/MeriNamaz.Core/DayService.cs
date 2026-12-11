@@ -1,4 +1,5 @@
 using MeriNamaz.Core.Engine;
+using MeriNamaz.Core.Places;
 using MeriNamaz.Core.Storage;
 
 namespace MeriNamaz.Core;
@@ -16,24 +17,30 @@ namespace MeriNamaz.Core;
 /// the track from <see cref="DayProgressBuilder"/> and the next refresh from
 /// <see cref="BoundaryCalculator"/>. It passes the same contract tests as UI-2's fake.
 /// </para>
+/// <para>
+/// Prayer times come from each prayer day's own location in the history (M12, decision 22): today
+/// from the current city, a past day from the city it had. Recorded statuses are stored, never
+/// recomputed, so a change of city can't alter them.
+/// </para>
 /// </summary>
 public sealed class DayService : IDayService
 {
     private readonly IClock _clock;
     private readonly IPrayerStore _store;
-    private readonly PrayerTimeCalculator _calculator;
+    private readonly ILocationStore _locations;
+    private readonly Dictionary<Location, PrayerTimeCalculator> _calculators = [];
 
-    // Record, undo and the excused toggle read, decide and write; the gate makes that one step.
+    // Record, undo, the excused toggle and the city read, decide and write; the gate makes that one step.
     private readonly Lock _gate = new();
 
     /// <param name="clock">Where "now" comes from: the system clock in the app, a fake or shifted one in tests and Debug.</param>
     /// <param name="store">The person's data.</param>
-    /// <param name="calculator">Prayer times for the person's location; Okara (<see cref="Location.Default"/>) unless given.</param>
-    public DayService(IClock clock, IPrayerStore store, PrayerTimeCalculator? calculator = null)
+    /// <param name="locations">The location history (LOC-3); an in-memory one when not given. Empty means Okara.</param>
+    public DayService(IClock clock, IPrayerStore store, ILocationStore? locations = null)
     {
         _clock = clock;
         _store = store;
-        _calculator = calculator ?? PrayerTimeCalculator.Default;
+        _locations = locations ?? new InMemoryLocationStore();
     }
 
     public event EventHandler? Changed;
@@ -78,7 +85,7 @@ public sealed class DayService : IDayService
         if (date > today.Day.Date || date < first)
             throw new ArgumentOutOfRangeException(nameof(date), date, $"Days from {first} to {today.Day.Date} can be shown.");
 
-        var windows = date == today.Day.Date ? today : DayWindows.For(date, _calculator);
+        var windows = date == today.Day.Date ? today : DayWindows.For(date, CalculatorFor(date));
         return BuildView(windows, today.Day.Date, now, profile);
     }
 
@@ -154,10 +161,62 @@ public sealed class DayService : IDayService
         return true;
     }
 
+    public LocationEntry GetLocation() => CurrentLocation(_clock.UtcNow);
+
+    public bool SetLocation(Place place)
+    {
+        lock (_gate)
+        {
+            var now = _clock.UtcNow;
+            if (CurrentLocation(now).PlaceId == place.Id)
+                return false;
+
+            var today = Today(now).Day.Date;
+            // An empty history means Okara. Write that down from the onboarding day first, or the new
+            // city's row (the only one) would answer for the past days too.
+            if (_locations.GetCurrentLocation() is null && _store.GetProfile() is { } profile && profile.FirstDay < today)
+                _locations.AddLocation(LocationEntry.Okara(profile.FirstDay));
+            _locations.AddLocation(LocationEntry.Of(place, today));
+        }
+
+        RaiseChanged();
+        return true;
+    }
+
     private void RaiseChanged() => Changed?.Invoke(this, EventArgs.Empty);
 
-    /// <summary>The windows of the prayer day <paramref name="now"/> falls in (Fajr to the next Fajr).</summary>
-    private DayWindows Today(DateTimeOffset now) => DayWindows.At(now, _calculator);
+    /// <summary>The latest city, or Okara when none was ever picked.</summary>
+    private LocationEntry CurrentLocation(DateTimeOffset now) =>
+        _locations.GetCurrentLocation() ?? LocationEntry.Okara(PrayerDay.For(now).Date);
+
+    /// <summary>A prayer day's own city, or Okara when none was ever picked.</summary>
+    private LocationEntry LocationFor(DateOnly day) => _locations.GetLocation(day) ?? LocationEntry.Okara(day);
+
+    private PrayerTimeCalculator CalculatorFor(DateOnly day) => CalculatorOf(LocationFor(day).Location);
+
+    private PrayerTimeCalculator CalculatorOf(Location location)
+    {
+        lock (_calculators)
+        {
+            if (!_calculators.TryGetValue(location, out var calculator))
+                _calculators[location] = calculator = new PrayerTimeCalculator(location);
+            return calculator;
+        }
+    }
+
+    /// <summary>
+    /// The windows of the prayer day <paramref name="now"/> falls in (Fajr to the next Fajr), at that
+    /// day's own city. Which day "now" is depends on Fajr, so it is found with the current city first;
+    /// only if the history says that day had another city (the clock was moved back past a change) are
+    /// its windows recalculated there.
+    /// </summary>
+    private DayWindows Today(DateTimeOffset now)
+    {
+        var current = CurrentLocation(now).Location;
+        var windows = DayWindows.At(now, CalculatorOf(current));
+        var own = LocationFor(windows.Day.Date).Location;
+        return own == current ? windows : DayWindows.For(windows.Day.Date, CalculatorOf(own));
+    }
 
     /// <summary>The past-day screen goes back to the onboarding day, and no further.</summary>
     private static DateOnly FirstVisibleDay(Profile? profile, DateOnly today) =>
@@ -196,6 +255,7 @@ public sealed class DayService : IDayService
             AsOf = now,
             Date = day,
             Name = profile?.Name,
+            PlaceName = LocationFor(day).UrduName,
             IsToday = isToday,
             IsEditable = isToday && !excused && profile is not null,
             IsExcused = excused,

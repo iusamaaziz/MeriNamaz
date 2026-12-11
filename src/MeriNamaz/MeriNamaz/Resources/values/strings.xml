@@ -64,14 +64,15 @@
 
     <!-- Onboarding (ONB-1) -->
     <string name="onboarding_welcome">خوش آمدید</string>
-    <string name="onboarding_intro">شروع کرنے کے لیے صرف دو باتیں بتائیں</string>
+    <string name="onboarding_intro">شروع کرنے کے لیے صرف تین باتیں بتائیں</string>
     <string name="onboarding_name_label">آپ کا نام</string>
     <string name="onboarding_name_hint">نام لکھیں</string>
     <string name="onboarding_gender_label">جنس</string>
     <string name="gender_male">مرد</string>
     <string name="gender_female">عورت</string>
     <string name="onboarding_gender_note">یہ بعد میں تبدیل نہیں ہو سکتا</string>
-    <string name="onboarding_footer">نماز کے اوقات: اوکاڑہ · جامعہ علوم اسلامیہ کراچی</string>
+    <!-- %1$s: the chosen city's Urdu name, such as اوکاڑہ (LOC-5). -->
+    <string name="onboarding_footer">نماز کے اوقات: %1$s · جامعہ علوم اسلامیہ کراچی</string>
     <string name="onboarding_start">شروع کریں</string>
 
     <!-- Notification channels (NTF-6): shown in Settings → Apps → میری نماز → Notifications -->
@@ -101,4 +102,10 @@
     <string name="city_search_hint">شہر تلاش کریں، اردو یا انگریزی میں</string>
     <string name="city_none">کوئی شہر نہیں ملا</string>
     <string name="city_punjab_only">ابھی صرف پنجاب کے شہر</string>
+
+    <!-- The city in onboarding, Settings and the Today header (LOC-5). %1$s is the Urdu name. -->
+    <string name="city_label">شہر</string>
+    <string name="onboarding_city_note">نماز کے اوقات اسی شہر کے حساب سے ہوں گے</string>
+    <string name="settings_city">شہر: %1$s</string>
+    <string name="settings_city_note">شہر بدلنے سے آج سے نئے اوقات لگیں گے۔ پچھلے دنوں کا ریکارڈ نہیں بدلے گا۔</string>
 </resources>

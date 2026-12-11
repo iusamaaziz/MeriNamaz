@@ -68,6 +68,15 @@ public class MainApplication : Application
         public bool SetExcused(DateOnly prayerDay, bool excused) => Store.SetExcused(prayerDay, excused);
     }
 
+    /// <summary>Defers opening the database until the day service first needs the location history.</summary>
+    private sealed class LazyLocationStore : ILocationStore
+    {
+        public LocationEntry? GetLocation(DateOnly prayerDay) => LocationStore.GetLocation(prayerDay);
+        public LocationEntry? GetCurrentLocation() => LocationStore.GetCurrentLocation();
+        public IReadOnlyList<LocationEntry> GetLocationHistory() => LocationStore.GetLocationHistory();
+        public void AddLocation(LocationEntry entry) => LocationStore.AddLocation(entry);
+    }
+
     /// <summary>The database file's full path.</summary>
     public static string DatabasePath { get; private set; } = "";
 
@@ -84,9 +93,9 @@ public class MainApplication : Application
         // it follows the phone's clock until then.
         DebugClock = new ShiftedClock(SystemClock.Instance);
         Clock = DebugClock;
-        DayService = new SwitchableDayService(new DayService(DebugClock, new LazyStore()));
+        DayService = new SwitchableDayService(new DayService(DebugClock, new LazyStore(), new LazyLocationStore()));
 #else
-        IDayService real = new DayService(SystemClock.Instance, new LazyStore());
+        IDayService real = new DayService(SystemClock.Instance, new LazyStore(), new LazyLocationStore());
         DayService = real;
 #endif
 
