@@ -55,6 +55,11 @@ public static class NotificationText
         return new NotificationContent("سونے کا وقت", body, ReferenceLines.For(ReferenceLines.Q6));
     }
 
+    /// <summary>The Fajr wake alarm's text (M11, copy §4).</summary>
+    /// <param name="fajr">The Fajr window it wakes for.</param>
+    public static NotificationContent WakeAlarm(TimeWindow fajr) =>
+        new("فجر کا وقت ہو گیا ہے", $"فجر کا وقت {Time(fajr.End)} تک ہے۔ اٹھ کر فجر پڑھ لیں۔", null);
+
     /// <summary>The one line a gentle reminder adds to bedtime (decision 19), or null when bedtime already says it.</summary>
     private static string? FoldedLine(Reminders.ReminderDetail detail) => detail.Rule switch
     {

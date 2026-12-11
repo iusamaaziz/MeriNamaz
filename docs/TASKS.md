@@ -110,7 +110,7 @@ Tick a box when its acceptance checks pass.
 - [x] SLP-3 Sleep settings in the store (S)
 - [x] SLP-4 Schedule and post the bedtime notification (M)
 - [x] SLP-5 Settings: bedtime switch, sleep target and wake time (M)
-- [ ] SLP-6 Fajr wake alarm with snooze (M)
+- [~] SLP-6 Fajr wake alarm with snooze (M)
 - [ ] SLP-7 Emulator end to end, Samsung check and release (S)
 
 ### M12 · Location: Punjab city picker (planned 11 Dec 2026; decisions 21–23 made by Usama 11 Dec)
@@ -684,6 +684,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** SLP-3
 - **Scope:** When the wake alarm switch is on: `AlarmManager.SetAlarmClock` at next Fajr start + wake offset, rebooked after each firing and on the same triggers as SLP-4. It rings on an alarm channel with sound (`AudioAttributes` usage alarm) and offers **snooze of 5 minutes** (Usama, 11 Dec; never past the end of Fajr's window) and dismiss. Silent on an excused day (Usama, 11 Dec), when Fajr is already recorded, before onboarding and with the switch off. Test whether **`USE_FULL_SCREEN_INTENT`** is granted to a sideloaded APK on Android 14+ (since 14 it is only pre-granted to calling and alarm apps, a Play Store rule; a sideloaded app may still get it). **Ask Usama before adding any new permission**; if it is added, `scripts/privacy-audit.sh`'s allow list grows by exactly that one. Without it, the alarm is a high-priority notification with sound.
 - **Test (emulator, then Samsung):** the status bar shows the alarm icon and `dumpsys alarm` lists the alarm clock; it rings at the minute with the screen off and the phone idle; snooze rings again after the snooze length and never after the window ends; dismiss stops it; the switch off cancels it; the full-screen result is written down in `docs/test-runs/`.
+- **Status (12 Dec 2026):** built and checked on the emulator (`docs/test-runs/2026-12-12-slp-6-wake-alarm.md`). Core `WakeAlarmPlanner` (next wake, silent days, 5-minute snooze inside Fajr's window, 10-minute ring); app `Notifications/WakeAlarm.cs` books it with `SetAlarmClock` from `NotificationScheduler.Sync` (so every replan trigger covers it), rings on the `wake_alarm` channel (high, alarm sound, `INSISTENT`, category alarm) and keeps a pending snooze in a private preferences file. `USE_FULL_SCREEN_INTENT` was granted at install to a sideloaded build on the Android 16 emulator, but is **not added**: waiting on Usama's decision. The Samsung check is in SLP-7. Debug: `--es notify wake` (next alarm clock), `--es notify ring` (ring now).
 
 ### SLP-7 · Emulator end to end, Samsung check and release
 - **Depends on:** SLP-4, SLP-5, SLP-6

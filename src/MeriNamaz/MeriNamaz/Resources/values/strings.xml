@@ -82,6 +82,10 @@
     <string name="channel_gentle_description">آپ کے ریکارڈ کو دیکھ کر کبھی کبھار ایک یاد دہانی، دن میں ایک سے زیادہ نہیں۔</string>
     <string name="channel_bedtime_name">سونے کا وقت</string>
     <string name="channel_bedtime_description">رات کو ایک بار: کب سوئیں کہ فجر سے پہلے نیند پوری ہو جائے۔</string>
+    <string name="channel_wake_name">فجر کا الارم</string>
+    <string name="channel_wake_description">فجر کے لیے جگانے کا الارم، اگر ترتیبات میں آن ہو۔</string>
+    <string name="wake_snooze">\u200F5 منٹ بعد</string>
+    <string name="wake_dismiss">بند کریں</string>
 
     <!-- Onboarding step 2: the notification permission (NTF-7) -->
     <string name="notify_step_title">یاد دہانیاں</string>

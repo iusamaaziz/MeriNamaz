@@ -24,6 +24,12 @@ public static class NotificationChannels
     /// <summary>Bedtime (M11): default importance, the phone's default sound, no pop-up, like "ending soon".</summary>
     public const string Bedtime = "bedtime";
 
+    /// <summary>
+    /// Fajr wake alarm (M11, SLP-6): high importance (pops up), the phone's alarm sound played as an
+    /// alarm (it follows the alarm volume and passes Do Not Disturb when alarms are allowed), vibration.
+    /// </summary>
+    public const string WakeAlarm = "wake_alarm";
+
     /// <summary>Creates or updates every channel. Notification channels exist from Android 8 (API 26), our minSdk.</summary>
     public static void Ensure(Context context)
     {
@@ -46,6 +52,18 @@ public static class NotificationChannels
             Description = context.GetString(Resource.String.channel_bedtime_description),
         };
 
-        manager.CreateNotificationChannels([ending, gentle, bedtime]);
+        var wake = new NotificationChannel(WakeAlarm, context.GetString(Resource.String.channel_wake_name), NotificationImportance.High)
+        {
+            Description = context.GetString(Resource.String.channel_wake_description),
+        };
+        wake.SetSound(
+            Android.Media.RingtoneManager.GetDefaultUri(Android.Media.RingtoneType.Alarm),
+            new Android.Media.AudioAttributes.Builder()
+                .SetUsage(Android.Media.AudioUsageKind.Alarm)!
+                .SetContentType(Android.Media.AudioContentType.Sonification)!
+                .Build());
+        wake.EnableVibration(true);
+
+        manager.CreateNotificationChannels([ending, gentle, bedtime, wake]);
     }
 }

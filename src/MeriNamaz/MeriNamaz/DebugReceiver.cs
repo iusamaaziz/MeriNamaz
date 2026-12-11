@@ -251,6 +251,18 @@ public class DebugReceiver : BroadcastReceiver
             return log.Count == 0 ? "sent log: none" : "sent log: " + string.Join(", ", log.Select(s => $"{s.PrayerDay:MM-dd} {s.Key} {Hm(s.SentAt)}"));
         }
 
+        if (command == "wake")
+            return WakeAlarm.Describe(context);
+
+        if (command == "ring")
+        {
+            // The wake alarm's ringing notification now, for the current prayer day's Fajr (copy review, snooze cut-off).
+            var day = DayWindows.At(now, MainApplication.Calculator);
+            WakeAlarm.PostRinging(context, day.Day.Date, day.Fajr, now);
+            return $"ringing for {day.Day.Date:yyyy-MM-dd}, Fajr until {Hm(day.Fajr.End)}" +
+                (WakeAlarmPlanner.SnoozeUntil(day.Fajr, now) is null ? " (no snooze: too close to the end)" : "");
+        }
+
         if (command == "sync")
         {
             NotificationScheduler.Sync(context, "debug");
@@ -285,7 +297,7 @@ public class DebugReceiver : BroadcastReceiver
             return $"posted {planned.Key}: {content.Title} | {content.Body}";
         }
 
-        throw new ArgumentException("send --es notify plan|log|sync|post:ending:<prayer>|post:gentle:<r1|r1x|r2|r2f|r3|r4>|post:bedtime:<recorded|unrecorded|short|short-unrecorded|folded>");
+        throw new ArgumentException("send --es notify plan|log|sync|wake|ring|post:ending:<prayer>|post:gentle:<r1|r1x|r2|r2f|r3|r4>|post:bedtime:<recorded|unrecorded|short|short-unrecorded|folded>");
     }
 
     /// <summary>
