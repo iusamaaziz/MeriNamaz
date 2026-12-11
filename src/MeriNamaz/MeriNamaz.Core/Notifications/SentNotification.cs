@@ -1,6 +1,6 @@
 namespace MeriNamaz.Core.Notifications;
 
-/// <summary>The two kinds of notification (M10). Stored as a number, so never renumber.</summary>
+/// <summary>The kinds of notification (M10, M11). Stored as a number, so never renumber.</summary>
 public enum NotificationKind
 {
     /// <summary>"Prayer ending soon", channel <c>prayer_ending</c>.</summary>
@@ -8,6 +8,9 @@ public enum NotificationKind
 
     /// <summary>A gentle reminder from the rules engine, channel <c>gentle_reminders</c>.</summary>
     Gentle = 1,
+
+    /// <summary>The nightly bedtime notification (M11), channel <c>bedtime</c>. Not counted in the gentle cap.</summary>
+    Bedtime = 2,
 }
 
 /// <summary>

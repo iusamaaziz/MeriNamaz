@@ -58,7 +58,7 @@ public static class StoreSeeder
     /// the rule tests: "o" on time, "q" qaza, "-" not recorded. Records are stamped 10 minutes into
     /// their window.
     /// <list type="bullet">
-    /// <item><c>fajr-misses</c>: Fajr missed on 3 of the last 7 days (R2, the evening slot, about 19:00); today's Fajr to Maghrib recorded, so R1 stays quiet.</item>
+    /// <item><c>fajr-misses</c>: Fajr missed on 3 of the last 7 days (R2, the evening slot, about 19:00); today's Fajr to Maghrib recorded, so R1 stays quiet. R2's Fajr nudge only fires with the bedtime switch off (M11).</item>
     /// <item><c>missed-today</c>: a good week with no streak; today Zuhr and Maghrib not recorded (R1 with two prayers, evening slot).</item>
     /// <item><c>streak-7</c>: seven days all on time (R3 at 08:00).</item>
     /// <item><c>idle</c>: nothing recorded yesterday or the day before (R4 at 08:00).</item>

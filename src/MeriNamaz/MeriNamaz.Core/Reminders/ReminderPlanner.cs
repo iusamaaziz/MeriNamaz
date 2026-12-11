@@ -48,6 +48,21 @@ public static class ReminderPlanner
         };
     }
 
+    /// <summary>
+    /// For a reminder folded into bedtime (M11, decision 19), at bedtime: the rule's fresh candidate
+    /// with this key if it still holds (for R1, with the prayers still unrecorded), ignoring delivery
+    /// time and quiet hours, which bedtime doesn't follow. Null once it no longer holds, once a gentle
+    /// reminder went out today, or with the switch off.
+    /// </summary>
+    public static ReminderCandidate? StillDue(string key, ReminderContext ctx)
+    {
+        if (ctx.Profile is null || !ctx.Settings.GentleReminders || ctx.TodayExcused)
+            return null;
+        if (ctx.Sent.Any(s => s.Kind == NotificationKind.Gentle && s.PrayerDay == ctx.Date))
+            return null;
+        return Rules.SelectMany(r => r.Evaluate(ctx)).FirstOrDefault(c => c.Key == key && ctx.Now < c.ExpiresAt);
+    }
+
     /// <summary>The last check when the alarm fires: the same reminder must still be the one due now.</summary>
     public static bool ShouldPost(PlannedNotification planned, ReminderContext ctx) =>
         Next(ctx) is { } now && now.Key == planned.Key && now.PrayerDay == planned.PrayerDay && now.FireAt <= ctx.Now.AddMinutes(1);

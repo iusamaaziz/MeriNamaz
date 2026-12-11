@@ -106,7 +106,7 @@ Tick a box when its acceptance checks pass.
 
 ### M11 · Sleep and Fajr (planned 11 Dec 2026; decisions 17–20 made by Usama 11 Dec)
 - [x] SLP-1 Bedtime copy, reference line Q6 and Settings artboards (S)
-- [ ] SLP-2 Bedtime planner in Core (M)
+- [x] SLP-2 Bedtime planner in Core (M)
 - [x] SLP-3 Sleep settings in the store (S)
 - [ ] SLP-4 Schedule and post the bedtime notification (M)
 - [ ] SLP-5 Settings: bedtime switch, sleep target and wake time (M)
@@ -660,6 +660,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** SLP-1
 - **Scope:** `BedtimePlanner.Plan(windows, nextFajr, records, isExcused, profile, settings, sentLog, now) → PlannedNotification?`. **Bedtime = max(Isha start + 30 min, next Fajr + wake offset − sleep target − 15 min)** (the 15 minutes is time to fall asleep). If the second term is earlier than the first, it is a **short night** (decision 18): fire at Isha + 30 and report the hours possible (wake time − bedtime − 15 min). Decision 19 rules: bedtime **ignores quiet hours** (22:00–07:00); on nights bedtime is on, the **R2 Fajr nudge is skipped**; a gentle reminder due within 30 minutes **before** bedtime is **folded into the bedtime text** as one extra line and logged as that day's gentle reminder; bedtime does **not** count toward the one-a-day cap. Nothing with the switch off, on an excused day or before onboarding. A `ShouldPost` re-check at fire time.
 - **Test:** xUnit across a year of Okara dates with an injected clock: bedtime is never before Isha + 30 and never after next Fajr; on 21 Jun (Isha about 8:50 PM, Fajr about 3:26 AM) it fires at Isha + 30 as a short night with about 6 h; in December it fires at the computed time with the full target; each sleep target (6–9 h) and wake offset (0–45 min); R2's Fajr nudge is dropped on bedtime nights and back when bedtime is off; a reminder 20 minutes before bedtime folds in and is logged, one 40 minutes before goes out on its own; bedtime plus a gentle reminder on the same day passes the cap check; excused female day and no profile → none.
+- **Done (11 Dec 2026):** `Core/Notifications/BedtimePlanner.cs`: `Night` (the time, wake time, short night and sleep possible), `Plan` (once a prayer day, posted late for up to 30 minutes), `Fold` (a gentle reminder due 0–30 minutes before bedtime rides along as `BedtimeNight.Folded`) and `ShouldPost`; `RoundDownToHalfHour` for the text. New `NotificationKind.Bedtime = 2`, so the gentle cap ignores it. R2's Fajr nudge is skipped while the bedtime switch is on (the `fajr-misses` debug seed now needs bedtime off). `ReminderPlanner.StillDue` re-checks a folded reminder at bedtime, ignoring quiet hours. The planner takes the next Fajr from `DayWindows.Day.NextFajr` and doesn't need the records: the text is chosen at fire time (SLP-4).
 
 ### SLP-3 · Sleep settings in the store
 - **Depends on:** none
