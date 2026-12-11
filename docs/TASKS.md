@@ -104,7 +104,25 @@ Tick a box when its acceptance checks pass.
 - [x] NTF-11 Settings screen with the two notification switches (M)
 - [ ] NTF-12 Samsung check and notification release (S)
 
-**Total: 69 tasks in 11 milestones.** DATA-5 was folded into UI-3 and WIRE-3.
+### M11 · Sleep and Fajr (planned 11 Dec 2026; decisions 17–20 made by Usama 11 Dec)
+- [ ] SLP-1 Bedtime copy, reference line Q6 and Settings artboards (S)
+- [ ] SLP-2 Bedtime planner in Core (M)
+- [ ] SLP-3 Sleep settings in the store (S)
+- [ ] SLP-4 Schedule and post the bedtime notification (M)
+- [ ] SLP-5 Settings: bedtime switch, sleep target and wake time (M)
+- [ ] SLP-6 Fajr wake alarm with snooze (M)
+- [ ] SLP-7 Emulator end to end, Samsung check and release (S)
+
+### M12 · Location: Punjab city picker (planned 11 Dec 2026; decisions 21–23 made by Usama 11 Dec)
+- [ ] LOC-1 Punjab places file from GeoNames with Urdu names (M)
+- [ ] LOC-2 Engine takes a Location instead of Okara constants (M)
+- [ ] LOC-3 Location history table, schema v3 (M)
+- [ ] LOC-4 City picker screen (M)
+- [ ] LOC-5 City in onboarding, Settings and the Today header (S)
+- [ ] LOC-6 Changing the city (M)
+- [ ] LOC-7 Docs, emulator and Samsung checks, release (S)
+
+**Total: 83 tasks in 13 milestones.** DATA-5 was folded into UI-3 and WIRE-3.
 
 ---
 
@@ -621,6 +639,95 @@ Tick a box when its acceptance checks pass.
 
 ---
 
+## M11 · Sleep and Fajr
+
+> Planned 11 Dec 2026 from Usama's request ("if you sleep now, you'll easily wake for Fajr"). Two features: **(1) a bedtime notification**, once each night, telling the person that sleeping now gives them their sleep target before Fajr; **(2) an optional Fajr wake alarm** at Fajr start + the wake offset. Both are **local**, like M10: the app books its own `AlarmManager` alarms and posts with `NotificationManager`; no server, no `INTERNET`. Decisions 17–20 (below) hold the product choices, made by Usama on 11 Dec.
+
+**How it fits the existing code**
+
+- **Core stays pure:** `BedtimePlanner` sits beside `EndingSoonPlanner` and `ReminderPlanner` in `MeriNamaz.Core`, with the clock injected, and is tested with xUnit on the Mac.
+- **One scheduler:** the bedtime notification goes through M10's `NotificationScheduler` (NTF-8), which books one wakeup alarm for the earliest item due across all planners. The wake alarm is different: it uses `AlarmManager.SetAlarmClock`, the API Android's own clock app uses (the status bar shows an alarm icon and Doze never delays it), on its own `PendingIntent`.
+- **Text is built at fire time:** whether Isha is recorded can change between booking and firing, so the body is chosen from the store when the alarm fires, as `ShouldPost` does in M10.
+- **Excused days and onboarding:** as in M10, nothing is posted on an excused day (women only) or before onboarding. Whether the wake alarm rings on an excused day is settled in SLP-1 (suggested: no).
+
+### SLP-1 · Bedtime copy, reference line Q6 and Settings artboards
+- **Depends on:** none
+- **Scope:** Settle the Urdu copy and add it to `docs/notifications-copy.md`: a new channel `bedtime` named "سونے کا وقت" at default importance (decision 17); bodies for three cases: Isha recorded, Isha not recorded (with the "نماز ادا کی" action), and a short night (decision 18, with the hours possible); the extra line used when a gentle reminder is folded in (decision 19); the wake alarm's title, snooze and dismiss labels and its channel. Reference line **Q6**: Sahih Bukhari 568 (disliking sleep before Isha), in the same مفہوم form as Q1–Q5 and shipped off (`Checked: false`) until Usama checks it like Q1–Q5. Add artboards for the new Settings rows (bedtime switch, sleep target with its hint, wake time, wake alarm switch) to `Notifications.dc.html`.
+- **Test:** Usama approves the copy and the artboards in the thread; Q6 is checked against its source before it is turned on.
+
+### SLP-2 · Bedtime planner in Core
+- **Depends on:** SLP-1
+- **Scope:** `BedtimePlanner.Plan(windows, nextFajr, records, isExcused, profile, settings, sentLog, now) → PlannedNotification?`. **Bedtime = max(Isha start + 30 min, next Fajr + wake offset − sleep target − 15 min)** (the 15 minutes is time to fall asleep). If the second term is earlier than the first, it is a **short night** (decision 18): fire at Isha + 30 and report the hours possible (wake time − bedtime − 15 min). Decision 19 rules: bedtime **ignores quiet hours** (22:00–07:00); on nights bedtime is on, the **R2 Fajr nudge is skipped**; a gentle reminder due within 30 minutes **before** bedtime is **folded into the bedtime text** as one extra line and logged as that day's gentle reminder; bedtime does **not** count toward the one-a-day cap. Nothing with the switch off, on an excused day or before onboarding. A `ShouldPost` re-check at fire time.
+- **Test:** xUnit across a year of Okara dates with an injected clock: bedtime is never before Isha + 30 and never after next Fajr; on 21 Jun (Isha about 8:50 PM, Fajr about 3:26 AM) it fires at Isha + 30 as a short night with about 6 h; in December it fires at the computed time with the full target; each sleep target (6–9 h) and wake offset (0–45 min); R2's Fajr nudge is dropped on bedtime nights and back when bedtime is off; a reminder 20 minutes before bedtime folds in and is logged, one 40 minutes before goes out on its own; bedtime plus a gentle reminder on the same day passes the cap check; excused female day and no profile → none.
+
+### SLP-3 · Sleep settings in the store
+- **Depends on:** none
+- **Scope:** Add to `NotificationSettings` and the store, through the existing key/value `setting` table (NTF-2) and its migration list: **bedtime switch, on by default**; **sleep target, default 7 h** (choices 6, 6.5, 7, 7.5, 8, 9); **wake offset after Fajr start, default 15 min** (choices 0, 15, 30, 45); **wake alarm switch** (default settled in SLP-1). Unknown or out-of-range stored values fall back to the default.
+- **Test:** `INotificationStore` contract tests on the fake and SQLite: defaults on a fresh file; values round-trip; a file from before this change opens with the defaults and its data intact.
+
+### SLP-4 · Schedule and post the bedtime notification
+- **Depends on:** SLP-2, SLP-3
+- **Scope:** Plug `BedtimePlanner` into `NotificationScheduler` (NTF-8) and post on the `bedtime` channel (created in `NotificationChannels.Ensure`). The text is built at fire time from the store (decision 18's three cases, plus the folded-in line). When Isha is unrecorded, add the **"نماز ادا کی"** action, reusing `NotificationActionReceiver` (NTF-9). Tap opens Today. Re-plan on reboot, time or time-zone change, settings change and, once M12 lands, a location change. Debug: `--es notify plan` lists tonight's bedtime; `--es notify post:bedtime:recorded|unrecorded|short` posts a sample.
+- **Test (emulator):** `--es now` just before bedtime on a December day → one bedtime notification at the computed minute; with Isha unrecorded the action records it and the widget turns green; with a June date → short-night text at Isha + 30; a reminder due 20 minutes before bedtime appears only as the extra line; `--es notify log` matches; `adb reboot` → still booked; screenshots of each case.
+
+### SLP-5 · Settings: bedtime switch, sleep target and wake time
+- **Depends on:** SLP-3
+- **Scope:** In `SettingsActivity` (NTF-11): the bedtime switch; sleep target as a choice list with the hint "بالغ 7+ گھنٹے، نوجوان 8–10، بچے 9–12" (wording settled in SLP-1); wake time as "فجر کے بعد" with 0, 15, 30 or 45 minutes; the wake alarm switch (SLP-6). Every change calls `Sync`. **No offer card on Today**: Settings is the only place.
+- **Test (emulator):** change each setting → `--es notify plan` shows the new bedtime; settings survive force-stop; screenshots vs the SLP-1 artboard, RTL.
+
+### SLP-6 · Fajr wake alarm with snooze
+- **Depends on:** SLP-3
+- **Scope:** When the wake alarm switch is on: `AlarmManager.SetAlarmClock` at next Fajr start + wake offset, rebooked after each firing and on the same triggers as SLP-4. It rings on an alarm channel with sound (`AudioAttributes` usage alarm) and offers **snooze** (length settled in SLP-1, suggested 5 minutes; never past the end of Fajr's window) and dismiss. Test whether **`USE_FULL_SCREEN_INTENT`** is granted to a sideloaded APK on Android 14+ (since 14 it is only pre-granted to calling and alarm apps, a Play Store rule; a sideloaded app may still get it). **Ask Usama before adding any new permission**; if it is added, `scripts/privacy-audit.sh`'s allow list grows by exactly that one. Without it, the alarm is a high-priority notification with sound.
+- **Test (emulator, then Samsung):** the status bar shows the alarm icon and `dumpsys alarm` lists the alarm clock; it rings at the minute with the screen off and the phone idle; snooze rings again after the snooze length and never after the window ends; dismiss stops it; the switch off cancels it; the full-screen result is written down in `docs/test-runs/`.
+
+### SLP-7 · Emulator end to end, Samsung check and release
+- **Depends on:** SLP-4, SLP-5, SLP-6
+- **Scope:** A full night on the emulator with the debug clock: bedtime, folded reminder, wake alarm, snooze. Then on the Samsung: the bedtime notification and the wake alarm arrive on time with the screen off and the phone idle; One UI doesn't put the app in its sleeping lists. Raise `ApplicationVersion`, Release build with Usama's key, `privacy-audit.sh`, update REL-4's guide.
+- **Test:** each item passes; results in `docs/test-runs/`.
+
+---
+
+## M12 · Location: Punjab city picker
+
+> Planned 11 Dec 2026 from Usama's request to move away from the hard-coded Okara location. The person picks their city from a **fixed list of places in Punjab** shipped inside the app (decision 21): no GPS, no `ACCESS_COARSE_LOCATION`, no `INTERNET`, so nothing leaves the phone. GPS / "use my location" is descoped, and the rest of Pakistan and other countries are out of scope for now. People already using the app stay on Okara through the schema migration (decision 22). Today already has a `Location(Name, Latitude, Longitude)` record in Core with `Location.Okara` and `PrayerTimeCalculator.Okara`; M12 widens that record and stops reaching for the Okara constants.
+
+### LOC-1 · Punjab places file from GeoNames with Urdu names
+- **Depends on:** none
+- **Scope:** A places file of about 80–120 places in Punjab (about 40 district headquarters plus large towns) taken from **GeoNames** (CC BY 4.0; add the credit to `docs/licenses/README.md`). Columns: id, English name, common spellings, **Urdu name (hand-written, checked by Usama)**, latitude, longitude, time zone id (`Asia/Karachi`), province (Punjab for now, kept for later). Embedded resource in `MeriNamaz.Core`, read with no dependencies (safe under `TrimMode=full`). The script that built it lives in `scripts/` so it can be rebuilt.
+- **Test:** xUnit: the file parses; ids are unique; every place has an Urdu name and coordinates inside Punjab's bounding box; Okara's coordinates equal today's `Location.Okara`; no Arabic lookalike letters (the CORE-11 guard). Usama checks the Urdu names.
+
+### LOC-2 · Engine takes a Location instead of Okara constants
+- **Depends on:** none
+- **Scope:** `Location` gains a time zone id and a calculation method (Karachi 18°/18°, Standard Asr, Zuhr + 1 min, as today); every caller of `PrayerTimeCalculator.Okara` or `Location.Okara` takes the location instead. Okara stays the default.
+- **Test:** the Okara golden tests (CORE-3) pass unchanged; new timetable tests for **Lahore, Rawalpindi, Multan, Bahawalpur and Dera Ghazi Khan** against published timetables, within the same tolerance as Okara's.
+
+### LOC-3 · Location history table, schema v3
+- **Depends on:** LOC-2
+- **Scope:** A `location_history` table: effective-from prayer day, place id, Urdu name, latitude, longitude, time zone id, method. Store methods: location for a prayer day (the latest row on or before it), current location, add a row. **Schema version 3** through the `PRAGMA user_version` migration list writes **one Okara row with today's exact constants**, effective from the onboarding date, so existing users see no change.
+- **Test:** contract tests on the fake and SQLite; a version-2 file with records migrates to 3 with one Okara row from its onboarding date and its data intact; reopening doesn't re-migrate; lookup on, before and after a change date.
+
+### LOC-4 · City picker screen
+- **Depends on:** LOC-1
+- **Scope:** A `CityPickerActivity` (derives from `AppActivity`, RTL): a search box and a list. Search matches Urdu, English and common spellings (for example "Sahiwal", "Sahiwaal", "ساہیوال"), ignoring case and diacritics. With an empty search, Okara and the big cities are on top, then the rest A–Z in Urdu. Returns the chosen place id.
+- **Test (emulator):** search in Urdu and in English finds the same place; a common misspelling finds it; screenshots of the empty and filtered list.
+
+### LOC-5 · City in onboarding, Settings and the Today header
+- **Depends on:** LOC-3, LOC-4
+- **Scope:** Onboarding gets a city step after name and gender (before the notification step). Settings gets a row "شہر: {name}" that opens the picker. The Today header shows the city name; **widgets don't** (decision 23).
+- **Test (emulator):** fresh install → onboarding with the city step → Today shows the city and its times; the Settings row shows it; screenshots.
+
+### LOC-6 · Changing the city
+- **Depends on:** LOC-3
+- **Scope:** A change applies **from the current prayer day** (a new history row). Afterwards: re-plan every alarm (widget tick and boundaries, "ending soon", gentle reminders, bedtime, wake alarm) and refresh every placed widget. Past days, gentle reminders and streaks use **each day's own location** from the history. **Recorded statuses are never recomputed.**
+- **Test:** xUnit: a history spanning a change evaluates each day with its own location; a status recorded before the change keeps its value. Emulator: change Okara → Rawalpindi mid-day → Today, widgets and `--es notify plan` show Rawalpindi's times at once; Past days before the change still show Okara's.
+
+### LOC-7 · Docs, emulator and Samsung checks, release
+- **Depends on:** LOC-5, LOC-6
+- **Scope:** Update `README.md`, the PRD and `CLAUDE.md` ("Okara only" becomes "Punjab"). Emulator regression with two cities; Samsung check; raise `ApplicationVersion`, Release build, `privacy-audit.sh` (no new permission).
+- **Test:** each item passes; results in `docs/test-runs/`.
+
+---
+
 ## Open decisions
 
 | # | Question | Default used in the plan |
@@ -641,6 +748,13 @@ Tick a box when its acceptance checks pass.
 | 14 | M10: Quran and hadith lines in gentle reminders? | **Decided 7 Dec (Usama):** yes, one short line from a fixed list of five, shown as مفہوم with its reference, each checked by Usama or a scholar first (`docs/notifications-copy.md`). |
 | 15 | M10: where are the on/off switches? | **Decided 7 Dec (Usama):** in the app: bring forward the notification part of the phase-2 Settings screen (NTF-11). Android's own per-channel switches work as well. |
 | 16 | M10: notification font | **Decided 7 Dec (Usama):** the system's Urdu font (Naskh); Nastaliq isn't possible in a standard notification. |
+| 17 | M11: bedtime reminder defaults? | **Decided 11 Dec (Usama):** on by default, on its own channel `bedtime` ("سونے کا وقت", default importance). Sleep target 7 h by default, adjustable (6, 6.5, 7, 7.5, 8, 9). Wake offset: Fajr start + 15 min by default (0, 15, 30, 45). |
+| 18 | M11: what if the night is too short for the sleep target? | **Decided 11 Dec (Usama):** bedtime = max(Isha start + 30 min, next Fajr + wake offset − sleep target − 15 min). When the second term is earlier, it is a short night: fire at Isha + 30 and say how many hours are possible. |
+| 19 | M11: bedtime vs quiet hours and gentle reminders? | **Decided 11 Dec (Usama):** bedtime ignores quiet hours (22:00–07:00); on nights bedtime is on, R2's Fajr nudge is skipped; a gentle reminder due within 30 min before bedtime is folded into the bedtime text as one extra line and logged as that day's reminder; bedtime doesn't count toward the one-a-day cap. |
+| 20 | M11: a Fajr wake alarm? | **Decided 11 Dec (Usama):** yes, optional, at Fajr start + the wake offset with `SetAlarmClock` and snooze. Any new permission (`USE_FULL_SCREEN_INTENT`) only after asking Usama (SLP-6). |
+| 21 | M12: how is the location chosen? | **Decided 11 Dec (Usama):** a fixed list of Punjab places (80–120, from GeoNames) shipped in the app. No GPS ("use my location" descoped, no `ACCESS_COARSE_LOCATION`), no `INTERNET`. The rest of Pakistan and other countries are out of scope for now. |
+| 22 | M12: existing users and changes? | **Decided 11 Dec (Usama):** schema v3 writes one Okara row (today's constants) from the onboarding date, so existing users stay on Okara. A change applies from the current prayer day; past days use their own location; recorded statuses are never recomputed. |
+| 23 | M12: where is the city shown? | **Decided 11 Dec (Usama):** in onboarding, a Settings row "شہر: …" and the Today header; not on widgets. |
 
 
 ---
@@ -658,5 +772,7 @@ Tasks on the same line can run at the same time.
 4. **Backend can start any time after UI-1** without blocking the UI: CORE-1, CORE-3 → CORE-4 → CORE-5 → CORE-6 → (CORE-7, CORE-8, CORE-12) → (CORE-9, CORE-10); DATA-1 → DATA-2 alongside. If you want strictly frontend first, hold it until M5 is done.
 5. **Wiring:** DATA-3, DATA-4 → WIRE-1 → WIRE-2, WIRE-3 → WIRE-4 → M9.
 6. **Notifications (M10), after NTF-1:** Core lane NTF-2 → NTF-3, NTF-4 (together) → NTF-5; app lane NTF-6 → NTF-7, and NTF-8 once NTF-3/NTF-4 land → NTF-9 → NTF-10; NTF-11 after NTF-7; NTF-12 last, after REL-3 frees the Samsung. NTF-6, NTF-7 and NTF-9 all touch the manifest or `MainActivity`, so merge them one by one.
+7. **Sleep and Fajr (M11):** SLP-1 and SLP-3 together → SLP-2 (after SLP-1) → SLP-4; SLP-5 and SLP-6 after SLP-3, alongside; SLP-7 last.
+8. **Location (M12), can run beside M11:** LOC-1 and LOC-2 together → LOC-3 (after LOC-2), LOC-4 (after LOC-1) → LOC-5, LOC-6 → LOC-7. SLP-3 and LOC-3 both touch the store's migration list, and SLP-5 and LOC-5 both touch `SettingsActivity`, so merge each pair one by one.
 
 **Practical limits:** device checks run one at a time on the emulator (and the Samsung for the One UI checks); tasks that edit `AndroidManifest.xml`, the csproj or `colors.xml` at the same time need merging one by one.
