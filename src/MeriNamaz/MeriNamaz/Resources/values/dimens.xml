@@ -16,6 +16,7 @@
     <dimen name="corner_pill_button">22dp</dimen> <!-- 44 dp tall round-ended buttons -->
 
     <!-- Text sizes -->
+    <dimen name="text_alarm_clock">72sp</dimen>  <!-- the wake alarm's full-screen clock (M11) -->
     <dimen name="text_prayer_hero">28sp</dimen>   <!-- current prayer on Today; onboarding heading -->
     <dimen name="text_prayer_widget">24sp</dimen>
     <dimen name="text_app_title">22sp</dimen>
