@@ -22,7 +22,8 @@ namespace MeriNamaz;
 /// <c>excused</c> takes <c>today</c>, <c>off</c> (clears today) or a date such as <c>2026-11-24</c>
 /// (on the real engine, a date toggles); an excused day only shows for a woman's profile. With the
 /// real engine in front, <c>--es now</c>, <c>--ez reset true</c> and <c>--es seed week|week-female|none</c>
-/// drive its clock and SQLite data (WIRE-3; see <see cref="ApplyReal"/>). Extras can be combined; they apply in the order
+/// drive its clock and SQLite data (WIRE-3; see <see cref="ApplyReal"/>), and <c>--es city rawalpindi</c> (a place id)
+/// changes the city from the current prayer day, as Settings does (LOC-6). Extras can be combined; they apply in the order
 /// scenario, advance, excused. <c>store show</c> (DATA-4) is sent on its own: it prints what the
 /// SQLite store holds (schema version, profile, the last seven prayer days' records and excused
 /// days, and the location history), only reads, and works whichever day service is registered. The result (or the error)
@@ -49,6 +50,7 @@ public class DebugReceiver : BroadcastReceiver
             var store = intent?.GetStringExtra("store");
             var now = intent?.GetStringExtra("now");
             var seed = intent?.GetStringExtra("seed");
+            var city = intent?.GetStringExtra("city");
             var reset = intent?.GetBooleanExtra("reset", false) ?? false;
             var excused = intent?.GetStringExtra("excused");
             var services = (SwitchableDayService)MainApplication.DayService;
@@ -58,8 +60,8 @@ public class DebugReceiver : BroadcastReceiver
                 result = Notify(context, notify);
             else if (store is not null)
                 result = Store(store);
-            else if (now is not null || seed is not null || reset || (excused is not null && services.Current is not FakeDayService))
-                result = ApplyReal(services, now, reset, seed, excused);
+            else if (now is not null || seed is not null || reset || city is not null || (excused is not null && services.Current is not FakeDayService))
+                result = ApplyReal(services, now, reset, seed, excused, city);
             else
                 result = Apply(intent?.GetStringExtra("scenario"), intent?.GetStringExtra("advance"), excused);
             Log.Info(Tag, result);
@@ -148,9 +150,9 @@ public class DebugReceiver : BroadcastReceiver
     /// dated back from the engine's current prayer day; <c>--es seed none</c>: wipe everything, like a fresh install.</item>
     /// <item><c>--es excused today|off|yyyy-MM-dd</c>: mark (or with <c>off</c>, clear today's) excused day in SQLite.</item>
     /// </list>
-    /// Applied in the order reset, now, seed, excused.
+    /// Applied in the order reset, now, seed, excused, city.
     /// </summary>
-    private static string ApplyReal(SwitchableDayService services, string? now, bool reset, string? seed, string? excused)
+    private static string ApplyReal(SwitchableDayService services, string? now, bool reset, string? seed, string? excused, string? city = null)
     {
         services.SwitchTo(RealService);
         var clock = MainApplication.DebugClock;
@@ -167,7 +169,7 @@ public class DebugReceiver : BroadcastReceiver
         }
 
         var store = MainApplication.Store;
-        var today = Core.Engine.PrayerDay.For(clock.UtcNow).Date;
+        var today = Core.Engine.PrayerDay.For(clock.UtcNow, MainApplication.Calculator).Date;
         switch (seed)
         {
             case null:
@@ -205,6 +207,14 @@ public class DebugReceiver : BroadcastReceiver
                 break;
         }
 
+        // The city (LOC-6), as Settings changes it: from the current prayer day, raising Changed.
+        if (city is not null)
+        {
+            var place = Core.Places.PlaceCatalog.Find(city)
+                ?? throw new ArgumentException($"no place '{city}'; use an id such as okara, lahore, rawalpindi, dera-ghazi-khan");
+            services.SetLocation(place);
+        }
+
         services.NotifyChanged(); // the clock or the store changed under the service: redraw everything
         var offset = clock.Offset == TimeSpan.Zero ? "real clock" : $"clock shifted {clock.Offset:c}";
         return Describe(services.GetToday()) + $" | engine: real, {offset}";
@@ -227,7 +237,7 @@ public class DebugReceiver : BroadcastReceiver
 
         if (command == "log")
         {
-            var today = PrayerDay.For(now).Date;
+            var today = PrayerDay.For(now, MainApplication.Calculator).Date;
             var log = MainApplication.NotificationStore.GetSent(today.AddDays(-13), today);
             return log.Count == 0 ? "sent log: none" : "sent log: " + string.Join(", ", log.Select(s => $"{s.PrayerDay:MM-dd} {s.Key} {Hm(s.SentAt)}"));
         }
@@ -240,7 +250,7 @@ public class DebugReceiver : BroadcastReceiver
 
         if (command.StartsWith("post:", StringComparison.Ordinal))
         {
-            var windows = DayWindows.At(now);
+            var windows = DayWindows.At(now, MainApplication.Calculator);
             var profile = MainApplication.Store.GetProfile() ?? new Profile("احمد", Gender.Male, windows.Day.Date);
             var planned = SamplePlanned(command["post:".Length..], windows, now);
             var content = NotificationText.For(planned, windows, profile, now);
@@ -270,7 +280,7 @@ public class DebugReceiver : BroadcastReceiver
             ["gentle", "r1"] => new(ReminderRule.MissedToday, [Prayer.Zuhr]),
             ["gentle", "r1x"] => new(ReminderRule.MissedToday, [Prayer.Zuhr, Prayer.Maghrib]),
             ["gentle", "r2"] => new(ReminderRule.OftenMissed, [Prayer.Zuhr], w.Zuhr),
-            ["gentle", "r2f"] => new(ReminderRule.OftenMissed, [Prayer.Fajr], DayWindows.For(w.Day.Date.AddDays(1)).Fajr),
+            ["gentle", "r2f"] => new(ReminderRule.OftenMissed, [Prayer.Fajr], DayWindows.For(w.Day.Date.AddDays(1), MainApplication.Calculator).Fajr),
             ["gentle", "r3"] => new(ReminderRule.Streak, [], StreakDays: 7),
             ["gentle", "r4"] => new(ReminderRule.Idle, []),
             _ => null,
@@ -287,7 +297,7 @@ public class DebugReceiver : BroadcastReceiver
 
         var store = MainApplication.Store;
         var version = store is MeriNamaz.Data.SqlitePrayerStore sqlite ? sqlite.FileVersion : 0;
-        var today = Core.Engine.PrayerDay.For(DateTimeOffset.UtcNow).Date;
+        var today = Core.Engine.PrayerDay.For(DateTimeOffset.UtcNow, MainApplication.Calculator).Date;
         var from = today.AddDays(-6);
 
         var profile = store.GetProfile() is { } p ? $"{p.Name} ({p.Gender}, since {p.FirstDay:yyyy-MM-dd})" : "none";

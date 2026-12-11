@@ -34,7 +34,7 @@ public static class NotificationScheduler
     {
         var prayers = MainApplication.Store;
         var notes = MainApplication.NotificationStore;
-        var ctx = ReminderContext.Load(prayers, notes, now);
+        var ctx = ReminderContext.Load(prayers, notes, now, MainApplication.Calculator);
         var ending = EndingSoonPlanner.Plan(ctx.Today, ctx.TodayRecords, ctx.TodayExcused, ctx.Profile, ctx.Settings, now, ctx.Sent);
         return (ending, ReminderPlanner.Next(ctx));
     }
@@ -93,7 +93,7 @@ public static class NotificationScheduler
         {
             var prayers = MainApplication.Store;
             var notes = MainApplication.NotificationStore;
-            var ctx = ReminderContext.Load(prayers, notes, now);
+            var ctx = ReminderContext.Load(prayers, notes, now, MainApplication.Calculator);
             var ending = EndingSoonPlanner.Plan(ctx.Today, ctx.TodayRecords, ctx.TodayExcused, ctx.Profile, ctx.Settings, now, ctx.Sent);
 
             foreach (var due in ending.Where(p => p.FireAt <= now + DueTolerance))
@@ -104,7 +104,7 @@ public static class NotificationScheduler
             }
 
             // Reload: an "ending soon" just posted keeps a gentle reminder 30 minutes away.
-            ctx = ReminderContext.Load(prayers, notes, now);
+            ctx = ReminderContext.Load(prayers, notes, now, MainApplication.Calculator);
             if (ReminderPlanner.Next(ctx) is { } gentle && gentle.FireAt <= now + DueTolerance
                 && ReminderPlanner.ShouldPost(gentle, ctx) && NotificationPoster.ChannelOn(context, gentle.Kind))
                 Post(context, gentle, ctx.Today, ctx.Profile!, now);
@@ -136,7 +136,7 @@ public static class NotificationScheduler
     /// </summary>
     private static void RemoveStale(Context context, DateTimeOffset now)
     {
-        var today = DayWindows.At(now);
+        var today = DayWindows.At(now, MainApplication.Calculator);
         var store = MainApplication.Store;
         var profile = store.GetProfile();
         var records = store.GetRecords(today.Day.Date);

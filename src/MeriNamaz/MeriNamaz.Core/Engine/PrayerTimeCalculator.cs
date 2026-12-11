@@ -37,6 +37,12 @@ public sealed class PrayerTimeCalculator
     /// <summary>The calculator for Okara.</summary>
     public static PrayerTimeCalculator Okara => Default;
 
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Location, PrayerTimeCalculator> Cache = new();
+
+    /// <summary>The calculator for a location, made once and shared (it holds no state).</summary>
+    public static PrayerTimeCalculator For(Location location) =>
+        location == Location.Default ? Default : Cache.GetOrAdd(location, l => new PrayerTimeCalculator(l));
+
     /// <param name="location">Where. Its time zone must be <see cref="Location.PakistanTimeZoneId"/>, since Core works in Pakistan time.</param>
     public PrayerTimeCalculator(Location location)
     {

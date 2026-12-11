@@ -50,6 +50,13 @@ public class MainApplication : Application
     public static ILocationStore LocationStore => _store.Value;
 
     /// <summary>
+    /// Prayer times at the person's current city (LOC-6), for code that works on the stored data
+    /// outside the day service: notifications and their debug commands. Okara until a city is picked.
+    /// </summary>
+    public static Core.Engine.PrayerTimeCalculator Calculator =>
+        Core.Engine.PrayerTimeCalculator.For(LocationStore.GetCurrentLocation()?.Location ?? Location.Default);
+
+    /// <summary>
     /// The clock the day service runs on: the phone's, or in Debug builds the one <c>--es now</c>
     /// moves. The notification scheduler uses it too, so the debug clock drives notifications.
     /// </summary>
