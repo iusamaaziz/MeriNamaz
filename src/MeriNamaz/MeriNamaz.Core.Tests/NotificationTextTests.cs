@@ -116,7 +116,7 @@ public class NotificationTextTests
     [Fact]
     public void Every_reference_line_carries_a_citation_with_a_number()
     {
-        Assert.Equal(["Q1", "Q2", "Q3", "Q4", "Q5"], ReferenceLines.All.Select(l => l.Id));
+        Assert.Equal(["Q1", "Q2", "Q3", "Q4", "Q5", "Q6"], ReferenceLines.All.Select(l => l.Id));
         Assert.All(ReferenceLines.All, l =>
         {
             Assert.Matches(@"^(صحیح مسلم|صحیح بخاری|سورۃ \S+) ", l.Source);

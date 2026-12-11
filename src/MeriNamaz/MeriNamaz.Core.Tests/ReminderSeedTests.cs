@@ -10,6 +10,15 @@ public class ReminderSeedTests
     private static readonly DateOnly Today = new(2026, 12, 7);
     private static readonly DayWindows W = DayWindows.For(Today);
 
+    /// <summary>R2's Fajr nudge is skipped while bedtime is on (M11), so its seed is checked with bedtime off.</summary>
+    private static FakeNotificationStore NotesFor(string seed)
+    {
+        var notes = new FakeNotificationStore();
+        if (seed == "fajr-misses")
+            notes.SaveNotificationSettings(new NotificationSettings(Bedtime: false));
+        return notes;
+    }
+
     [Theory]
     [InlineData("fajr-misses", "r2:fajr")]
     [InlineData("missed-today", "r1")]
@@ -18,7 +27,7 @@ public class ReminderSeedTests
     public void Each_seed_fires_its_rule_at_its_slot(string seed, string key)
     {
         var store = new FakePrayerStore();
-        var notes = new FakeNotificationStore();
+        var notes = NotesFor(seed);
         StoreSeeder.SeedReminder(store, seed, Today);
 
         var next = ReminderPlanner.Next(ReminderContext.Load(store, notes, W.Fajr.Start));
@@ -48,7 +57,7 @@ public class ReminderSeedTests
     public void After_it_is_sent_nothing_else_comes_that_day(string seed)
     {
         var store = new FakePrayerStore();
-        var notes = new FakeNotificationStore();
+        var notes = NotesFor(seed);
         StoreSeeder.SeedReminder(store, seed, Today);
         var first = ReminderPlanner.Next(ReminderContext.Load(store, notes, W.Fajr.Start))!;
         notes.AppendSent(new SentNotification(NotificationKind.Gentle, first.Key, first.PrayerDay, first.FireAt));

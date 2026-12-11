@@ -27,4 +27,7 @@ public sealed record PlannedNotification(
 
     /// <summary>For a gentle reminder: the rule that chose it and what its text is built from.</summary>
     public Reminders.ReminderDetail? Reminder { get; init; }
+
+    /// <summary>For bedtime: the night's numbers, and a folded-in gentle reminder if any (M11).</summary>
+    public BedtimeNight? Bedtime { get; init; }
 }

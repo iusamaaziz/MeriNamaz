@@ -65,6 +65,20 @@ public static class UrduFormat
     }
 
     /// <summary>
+    /// A length of sleep for the bedtime text (M11): "7 گھنٹے", "ساڑھے 6 گھنٹے", "1 گھنٹہ", rounded
+    /// down to the half hour. Never "ساڑھے 1" ("ڈیڑھ" would be needed): sleep that short is said as "1 گھنٹہ".
+    /// </summary>
+    public static string SleepHours(TimeSpan sleep)
+    {
+        var halfHours = Math.Max(0, (int)(sleep.TotalMinutes / 30));
+        var hours = halfHours / 2;
+        if (hours <= 1)
+            return $"{Number(Math.Max(1, hours))} {Hour}";
+        var text = $"{Number(hours)} {Hours}";
+        return halfHours % 2 == 1 ? $"ساڑھے {text}" : text;
+    }
+
+    /// <summary>
     /// The countdown for a widget too small for <see cref="Countdown"/> (the 1×1, TASKS.md WID-10):
     /// "1:12" (hours:minutes) from an hour up, and "45 منٹ" under an hour. Rounds up to the next
     /// whole minute like <see cref="Countdown"/>, so the two always agree.

@@ -10,8 +10,9 @@ namespace MeriNamaz.Notifications;
 /// <summary>
 /// Books and fires the app's notifications (NTF-8). Like <c>WidgetScheduler</c>, it keeps exactly
 /// one alarm booked, for the next thing due; when the alarm fires it posts whatever is due and books
-/// the next. Everything it decides comes from Core: <see cref="EndingSoonPlanner"/> and
-/// <see cref="ReminderPlanner"/>, over the same SQLite store and clock as the day service.
+/// the next. Everything it decides comes from Core: <see cref="NotificationPlan"/> over
+/// <see cref="EndingSoonPlanner"/>, <see cref="ReminderPlanner"/> and <see cref="BedtimePlanner"/> (M11),
+/// over the same SQLite store and clock as the day service.
 /// <para>
 /// Unlike the widget's tick, this is a <b>wakeup</b> alarm (<c>SetExactAndAllowWhileIdle</c> with
 /// <c>RtcWakeup</c>): a reminder that waits for the screen to turn on is useless. "AllowWhileIdle"
@@ -29,15 +30,9 @@ public static class NotificationScheduler
 
     private static IClock Clock => MainApplication.Clock;
 
-    /// <summary>What is planned now: today's "ending soon" notifications and the next gentle reminder.</summary>
-    public static (IReadOnlyList<PlannedNotification> EndingSoon, PlannedNotification? Gentle) Plan(DateTimeOffset now)
-    {
-        var prayers = MainApplication.Store;
-        var notes = MainApplication.NotificationStore;
-        var ctx = ReminderContext.Load(prayers, notes, now, MainApplication.Calculator);
-        var ending = EndingSoonPlanner.Plan(ctx.Today, ctx.TodayRecords, ctx.TodayExcused, ctx.Profile, ctx.Settings, now, ctx.Sent);
-        return (ending, ReminderPlanner.Next(ctx));
-    }
+    /// <summary>What is planned now: today's "ending soon" notifications, the next gentle reminder and tonight's bedtime.</summary>
+    public static NotificationPlan Plan(DateTimeOffset now) =>
+        NotificationPlan.Load(MainApplication.Store, MainApplication.NotificationStore, now, MainApplication.Calculator);
 
     /// <summary>
     /// Books the alarm for the earliest notification due, or cancels it when nothing is due or
@@ -57,11 +52,7 @@ public static class NotificationScheduler
                 return;
             }
 
-            var (ending, gentle) = Plan(now);
-            var candidates = ending.Where(p => NotificationPoster.ChannelOn(context, p.Kind))
-                .Concat(gentle is not null && NotificationPoster.ChannelOn(context, gentle.Kind) ? [gentle] : [])
-                .OrderBy(p => p.FireAt)
-                .ToList();
+            var candidates = Plan(now).All.Where(p => NotificationPoster.ChannelOn(context, p.Kind)).ToList();
             if (candidates.Count == 0)
             {
                 Cancel(context, $"{reason}: nothing due");
@@ -105,7 +96,16 @@ public static class NotificationScheduler
 
             // Reload: an "ending soon" just posted keeps a gentle reminder 30 minutes away.
             ctx = ReminderContext.Load(prayers, notes, now, MainApplication.Calculator);
-            if (ReminderPlanner.Next(ctx) is { } gentle && gentle.FireAt <= now + DueTolerance
+            var plan = NotificationPlan.Load(prayers, notes, now, MainApplication.Calculator);
+            if (plan.Bedtime is { } bedtime && bedtime.FireAt <= now + DueTolerance
+                && BedtimePlanner.ShouldPost(bedtime, ctx.TodayExcused, ctx.Profile, ctx.Settings, now, ctx.Sent)
+                && NotificationPoster.ChannelOn(context, bedtime.Kind))
+            {
+                PostBedtime(context, bedtime, ctx, now);
+                ctx = ReminderContext.Load(prayers, notes, now, MainApplication.Calculator);
+            }
+
+            if (plan.Gentle is { } gentle && gentle.FireAt <= now + DueTolerance
                 && ReminderPlanner.ShouldPost(gentle, ctx) && NotificationPoster.ChannelOn(context, gentle.Kind))
                 Post(context, gentle, ctx.Today, ctx.Profile!, now);
 
@@ -120,6 +120,26 @@ public static class NotificationScheduler
         NotificationPoster.Post(context, planned, NotificationText.For(planned, windows, profile, now), now);
         MainApplication.NotificationStore.AppendSent(new SentNotification(planned.Kind, planned.Key, planned.PrayerDay, now));
         Log.Info(Tag, $"posted {planned.Key} for {planned.PrayerDay:yyyy-MM-dd}");
+    }
+
+    /// <summary>
+    /// Posts tonight's bedtime (M11) with its text chosen now: whether Isha is recorded, and a folded-in
+    /// gentle reminder if it still holds (it is then logged as that day's gentle reminder, decision 19).
+    /// </summary>
+    public static void PostBedtime(Context context, PlannedNotification bedtime, ReminderContext ctx, DateTimeOffset now)
+    {
+        var night = bedtime.Bedtime!;
+        var folded = night.Folded is { } f && NotificationPoster.ChannelOn(context, NotificationKind.Gentle)
+            ? ReminderPlanner.StillDue(f.Key, ctx)
+            : null;
+        var ishaRecorded = ctx.IsRecordedToday(Prayer.Isha);
+        var content = NotificationText.Bedtime(night, ctx.Today, ishaRecorded, folded?.Detail);
+        NotificationPoster.Post(context, bedtime, content, now, recordIsha: !ishaRecorded);
+        var notes = MainApplication.NotificationStore;
+        notes.AppendSent(new SentNotification(NotificationKind.Bedtime, bedtime.Key, bedtime.PrayerDay, now));
+        if (folded is not null)
+            notes.AppendSent(new SentNotification(NotificationKind.Gentle, folded.Key, bedtime.PrayerDay, now));
+        Log.Info(Tag, $"posted {bedtime.Key} for {bedtime.PrayerDay:yyyy-MM-dd}{(night.IsShortNight ? " (short night)" : "")}{(folded is null ? "" : " with " + folded.Key)}");
     }
 
     /// <summary>Cancels the booked alarm.</summary>
@@ -149,6 +169,10 @@ public static class NotificationScheduler
         }
         if (profile is null || !settings.GentleReminders)
             NotificationPoster.CancelGentle(context);
+        if (profile is null || excused || !settings.Bedtime)
+            NotificationPoster.CancelBedtime(context);
+        else if (records.Any(r => r.Prayer == Prayer.Isha))
+            NotificationPoster.CancelBedtimeIfIshaUnrecorded(context);
     }
 
     // One PendingIntent, request code 1 (the widget tick uses its own receiver), UpdateCurrent: a new booking replaces the old.

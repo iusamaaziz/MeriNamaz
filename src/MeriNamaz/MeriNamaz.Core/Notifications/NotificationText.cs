@@ -30,8 +30,41 @@ public static class NotificationText
         {
             NotificationKind.EndingSoon => EndingSoon(planned, windows, now),
             NotificationKind.Gentle => Gentle(planned, profile),
+            NotificationKind.Bedtime => throw new ArgumentException("Bedtime text needs the records: use NotificationText.Bedtime.", nameof(planned)),
             _ => throw new ArgumentOutOfRangeException(nameof(planned), planned.Kind, null),
         };
+
+    /// <summary>
+    /// The bedtime text (M11, <c>docs/notifications-copy.md</c> §3), chosen when it fires: Isha recorded
+    /// or not, a full or a short night, and one extra line for a folded-in gentle reminder.
+    /// </summary>
+    /// <param name="night">The night's numbers (<see cref="PlannedNotification.Bedtime"/>).</param>
+    /// <param name="windows">The prayer day's windows: the Fajr time is its next Fajr.</param>
+    /// <param name="ishaRecorded">Whether Isha is recorded now.</param>
+    /// <param name="folded">A folded-in reminder that still holds now, or null.</param>
+    public static NotificationContent Bedtime(BedtimeNight night, DayWindows windows, bool ishaRecorded, Reminders.ReminderDetail? folded)
+    {
+        var hours = UrduFormat.SleepHours(night.SleepPossible);
+        var fajr = $"فجر کا وقت {Time(windows.Day.NextFajr)} سے ہے۔";
+        var isha = ishaRecorded ? "" : "عشاء ابھی درج نہیں ہوئی۔ ";
+        var body = night.IsShortNight
+            ? $"{isha}آج رات فجر سے پہلے نیند کے لیے تقریباً {hours} ہیں، اس لیے {(ishaRecorded ? "" : "عشاء پڑھ کر ")}جلدی سو جائیں۔ {fajr}"
+            : $"{isha}{(ishaRecorded ? "ابھی سو جائیں" : "عشاء پڑھ کر سو جائیں")} تو فجر سے پہلے {hours} کی نیند ہو جائے گی۔ {fajr}";
+        if (folded is not null && FoldedLine(folded) is { } line)
+            body += "\n" + line;
+        return new NotificationContent("سونے کا وقت", body, ReferenceLines.For(ReferenceLines.Q6));
+    }
+
+    /// <summary>The one line a gentle reminder adds to bedtime (decision 19), or null when bedtime already says it.</summary>
+    private static string? FoldedLine(Reminders.ReminderDetail detail) => detail.Rule switch
+    {
+        ReminderRule.MissedToday => detail.Prayers.Count == 1
+            ? $"آج کی {UrduFormat.Name(detail.Prayers[0])} درج نہیں ہوئی، فجر سے پہلے قضا پڑھ کر درج کی جا سکتی ہے۔"
+            : $"آج کی {Number(detail.Prayers.Count)} نمازیں درج نہیں ہوئیں، فجر سے پہلے قضا پڑھ کر درج کی جا سکتی ہیں۔",
+        ReminderRule.OftenMissed when detail.Prayers[0] == Prayer.Isha => null,
+        _ => Gentle(new PlannedNotification(NotificationKind.Gentle, "folded", default, default, default) { Reminder = detail },
+            new Profile("", Gender.Male, default)).Title,
+    };
 
     private static NotificationContent EndingSoon(PlannedNotification planned, DayWindows windows, DateTimeOffset now)
     {
@@ -109,7 +142,7 @@ public static class NotificationText
 public static class ReferenceLines
 {
     /// <summary>A reference line: the meaning (مفہوم) and its citation.</summary>
-    /// <param name="Id">Q1 to Q5, as in <c>docs/notifications-copy.md</c>.</param>
+    /// <param name="Id">Q1 to Q6, as in <c>docs/notifications-copy.md</c>.</param>
     /// <param name="Text">The meaning in plain Urdu.</param>
     /// <param name="Source">Where it is from, with the number (sunnah.com numbering for hadith).</param>
     /// <param name="Checked">Whether it has been checked against its source and may ship.</param>
@@ -140,8 +173,13 @@ public static class ReferenceLines
         "بے شک نماز مومنوں پر مقررہ وقتوں میں فرض ہے۔",
         "سورۃ النساء " + UrduFormat.Isolate("4:103"), Checked: false);
 
-    /// <summary>All five, in order.</summary>
-    public static IReadOnlyList<ReferenceLine> All { get; } = [Q1, Q2, Q3, Q4, Q5];
+    // M11 bedtime (SLP-1, 11 Dec 2026): sunnah.com/bukhari:568, narrated by Abu Barzah. NOT YET CHECKED.
+    public static readonly ReferenceLine Q6 = new("Q6",
+        "رسول اللہ ﷺ عشاء سے پہلے سونے اور عشاء کے بعد باتیں کرنے کو ناپسند فرماتے تھے۔",
+        "صحیح بخاری " + UrduFormat.Isolate("568"), Checked: false);
+
+    /// <summary>All six, in order: Q1–Q5 for gentle reminders, Q6 for bedtime.</summary>
+    public static IReadOnlyList<ReferenceLine> All { get; } = [Q1, Q2, Q3, Q4, Q5, Q6];
 
     /// <summary>The line to show, or null while it is not checked.</summary>
     public static string? For(ReferenceLine line) => line.Checked ? line.Display : null;
