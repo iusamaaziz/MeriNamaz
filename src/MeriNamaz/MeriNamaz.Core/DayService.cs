@@ -28,12 +28,12 @@ public sealed class DayService : IDayService
 
     /// <param name="clock">Where "now" comes from: the system clock in the app, a fake or shifted one in tests and Debug.</param>
     /// <param name="store">The person's data.</param>
-    /// <param name="calculator">Prayer times; Okara (Karachi 18°/18°, Standard Asr) unless given.</param>
+    /// <param name="calculator">Prayer times for the person's location; Okara (<see cref="Location.Default"/>) unless given.</param>
     public DayService(IClock clock, IPrayerStore store, PrayerTimeCalculator? calculator = null)
     {
         _clock = clock;
         _store = store;
-        _calculator = calculator ?? PrayerTimeCalculator.Okara;
+        _calculator = calculator ?? PrayerTimeCalculator.Default;
     }
 
     public event EventHandler? Changed;

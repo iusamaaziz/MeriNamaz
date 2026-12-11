@@ -18,10 +18,13 @@ public static class OkaraTimetable
 {
     public static readonly string Path = System.IO.Path.Combine(AppContext.BaseDirectory, "Fixtures", "okara-timetable.csv");
 
-    public static IReadOnlyList<TimetableRow> Load()
+    public static IReadOnlyList<TimetableRow> Load() => LoadFrom(Path);
+
+    /// <summary>Any timetable in the same format, such as LOC-2's city fixtures.</summary>
+    public static IReadOnlyList<TimetableRow> LoadFrom(string path)
     {
         var rows = new List<TimetableRow>();
-        foreach (var line in File.ReadLines(Path))
+        foreach (var line in File.ReadLines(path))
         {
             if (line.Length == 0 || line.StartsWith('#') || line.StartsWith("date,", StringComparison.Ordinal))
                 continue;
