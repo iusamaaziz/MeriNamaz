@@ -14,6 +14,18 @@ public static class NotificationPoster
 {
     private const int EndingSoonIdBase = 100;
     private const int GentleId = 200;
+    private const int BedtimeId = 300;
+
+    /// <summary>Set on a bedtime notification that says Isha isn't recorded, so it can be removed once it is.</summary>
+    private const string ExtraIshaUnrecorded = "meri_namaz.isha_unrecorded";
+
+    /// <summary>The channel of each kind.</summary>
+    public static string ChannelFor(NotificationKind kind) => kind switch
+    {
+        NotificationKind.EndingSoon => NotificationChannels.PrayerEnding,
+        NotificationKind.Bedtime => NotificationChannels.Bedtime,
+        _ => NotificationChannels.GentleReminders,
+    };
 
     public static int EndingSoonId(Prayer prayer) => EndingSoonIdBase + (int)prayer;
 
@@ -21,16 +33,17 @@ public static class NotificationPoster
     public static bool ChannelOn(Context context, NotificationKind kind)
     {
         var manager = Manager(context);
-        var channel = manager.GetNotificationChannel(kind == NotificationKind.EndingSoon
-            ? NotificationChannels.PrayerEnding
-            : NotificationChannels.GentleReminders);
+        var channel = manager.GetNotificationChannel(ChannelFor(kind));
         return channel is null || channel.Importance != NotificationImportance.None;
     }
 
-    /// <summary>Posts it, replacing any notification of the same id.</summary>
-    public static void Post(Context context, PlannedNotification planned, NotificationContent content, DateTimeOffset now)
+    /// <summary>
+    /// Posts it, replacing any notification of the same id. "نماز ادا کی" is added for an "ending soon"
+    /// (its prayer) and for a bedtime whose Isha isn't recorded (<paramref name="recordIsha"/>).
+    /// </summary>
+    public static void Post(Context context, PlannedNotification planned, NotificationContent content, DateTimeOffset now, bool recordIsha = false)
     {
-        var channel = planned.Kind == NotificationKind.EndingSoon ? NotificationChannels.PrayerEnding : NotificationChannels.GentleReminders;
+        var channel = ChannelFor(planned.Kind);
         var text = content.Reference is null ? content.Body : content.Body + "\n" + content.Reference;
         var builder = new Notification.Builder(context, channel)
             .SetSmallIcon(Resource.Drawable.ic_notification)
@@ -45,11 +58,20 @@ public static class NotificationPoster
             .SetContentIntent(OpenToday(context, planned));
 
         // "نماز ادا کی" (decision 10): records it in the background, like the app's button.
-        if (planned.Kind == NotificationKind.EndingSoon && planned.Prayer is { } prayer)
+        Prayer? record = planned.Kind == NotificationKind.EndingSoon ? planned.Prayer
+            : planned.Kind == NotificationKind.Bedtime && recordIsha ? Prayer.Isha
+            : null;
+        if (record is { } prayer)
             builder.AddAction(new Notification.Action.Builder(
                 (Android.Graphics.Drawables.Icon?)null,
                 context.GetString(Resource.String.action_record),
-                NotificationActionReceiver.Intent(context, NotificationActionReceiver.ActionRecord, prayer)).Build());
+                NotificationActionReceiver.Intent(context, NotificationActionReceiver.ActionRecord, prayer, fromBedtime: planned.Kind == NotificationKind.Bedtime)).Build());
+        if (planned.Kind == NotificationKind.Bedtime)
+        {
+            var extras = new Android.OS.Bundle();
+            extras.PutBoolean(ExtraIshaUnrecorded, recordIsha);
+            builder.AddExtras(extras);
+        }
 
         // Removes itself when it stops being true (the window ends), measured from the real clock.
         var lifetime = planned.ExpiresAt - now;
@@ -97,8 +119,22 @@ public static class NotificationPoster
 
     public static void CancelGentle(Context context) => Manager(context).Cancel(GentleId);
 
-    private static int IdFor(PlannedNotification planned) =>
-        planned.Kind == NotificationKind.EndingSoon && planned.Prayer is { } prayer ? EndingSoonId(prayer) : GentleId;
+    public static void CancelBedtime(Context context) => Manager(context).Cancel(BedtimeId);
+
+    /// <summary>Removes a showing bedtime notification that still says Isha isn't recorded.</summary>
+    public static void CancelBedtimeIfIshaUnrecorded(Context context)
+    {
+        var manager = Manager(context);
+        if (manager.GetActiveNotifications()?.Any(n => n.Id == BedtimeId && n.Notification?.Extras?.GetBoolean(ExtraIshaUnrecorded) == true) == true)
+            manager.Cancel(BedtimeId);
+    }
+
+    private static int IdFor(PlannedNotification planned) => planned.Kind switch
+    {
+        NotificationKind.EndingSoon when planned.Prayer is { } prayer => EndingSoonId(prayer),
+        NotificationKind.Bedtime => BedtimeId,
+        _ => GentleId,
+    };
 
     /// <summary>
     /// A tap opens Today, focused on the notification's prayer if it has one (reusing the widget's

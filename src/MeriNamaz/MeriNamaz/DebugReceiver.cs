@@ -54,8 +54,11 @@ public class DebugReceiver : BroadcastReceiver
             var services = (SwitchableDayService)MainApplication.DayService;
 
             var notify = intent?.GetStringExtra("notify");
+            var sleep = intent?.GetStringExtra("sleep");
             if (notify is not null && context is not null)
                 result = Notify(context, notify);
+            else if (sleep is not null && context is not null)
+                result = Sleep(context, sleep);
             else if (store is not null)
                 result = Store(store);
             else if (now is not null || seed is not null || reset || (excused is not null && services.Current is not FakeDayService))
@@ -217,12 +220,18 @@ public class DebugReceiver : BroadcastReceiver
 
         if (command == "plan")
         {
-            var (ending, gentle) = NotificationScheduler.Plan(now);
+            var plan = NotificationScheduler.Plan(now);
+            var (ending, gentle, bedtime) = (plan.EndingSoon, plan.Gentle, plan.Bedtime);
             var settings = MainApplication.NotificationStore.GetNotificationSettings();
             var allowed = NotificationPermission.CanPost(context) ? "allowed" : "NOT ALLOWED";
             var endingText = ending.Count == 0 ? "none" : string.Join(", ", ending.Select(p => $"{p.Prayer} {Hm(p.FireAt)}"));
             var gentleText = gentle is null ? "none" : $"{gentle.Key} {Hm(gentle.FireAt)}";
-            return $"now {Hm(now)} | {allowed}, ending soon {(settings.EndingSoon ? "on" : "off")}, gentle {(settings.GentleReminders ? "on" : "off")} | ending soon: {endingText} | gentle: {gentleText}";
+            var night = Core.Notifications.BedtimePlanner.Night(DayWindows.At(now), settings);
+            var bedtimeText = bedtime?.Bedtime is not { } b ? $"none (tonight {Hm(night.At)})"
+                : $"{Hm(bedtime.FireAt)}{(b.IsShortNight ? $" short night {b.SleepPossible:h\\:mm}" : "")}{(b.Folded is { } f ? $" + {f.Key}" : "")}";
+            return $"now {Hm(now)} | {allowed}, ending soon {(settings.EndingSoon ? "on" : "off")}, gentle {(settings.GentleReminders ? "on" : "off")}, " +
+                $"bedtime {(settings.Bedtime ? "on" : "off")} {settings.SleepTargetMinutes / 60.0:0.#}h wake +{settings.WakeOffsetMinutes}m | " +
+                $"ending soon: {endingText} | gentle: {gentleText} | bedtime: {bedtimeText}";
         }
 
         if (command == "log")
@@ -238,6 +247,24 @@ public class DebugReceiver : BroadcastReceiver
             return "synced (see logcat tag " + NotificationScheduler.Tag + ")";
         }
 
+        if (command.StartsWith("post:bedtime:", StringComparison.Ordinal))
+        {
+            // Sample bedtime text: recorded (A), unrecorded (B, with the button) or short (C, 21 June's night).
+            var which = command["post:bedtime:".Length..];
+            var shortNight = which.StartsWith("short", StringComparison.Ordinal);
+            var w = shortNight ? DayWindows.For(new DateOnly(now.Year, 6, 21)) : DayWindows.At(now);
+            var settings = MainApplication.NotificationStore.GetNotificationSettings();
+            var night = Core.Notifications.BedtimePlanner.Night(w, settings);
+            var recorded = which is "recorded" or "short";
+            if (which is not ("recorded" or "unrecorded" or "short" or "short-unrecorded" or "folded"))
+                throw new ArgumentException("use post:bedtime:recorded|unrecorded|short|short-unrecorded|folded");
+            ReminderDetail? folded = which == "folded" ? new(ReminderRule.MissedToday, [Prayer.Zuhr]) : null;
+            var planned = new PlannedNotification(NotificationKind.Bedtime, "sample:bedtime", w.Day.Date, now, now.AddHours(1)) { Bedtime = night };
+            var content = NotificationText.Bedtime(night, w, recorded, folded);
+            NotificationPoster.Post(context, planned, content, now, recordIsha: !recorded);
+            return $"posted bedtime ({which}): {content.Title} | {content.Body.Replace('\n', ' ')}";
+        }
+
         if (command.StartsWith("post:", StringComparison.Ordinal))
         {
             var windows = DayWindows.At(now);
@@ -248,7 +275,41 @@ public class DebugReceiver : BroadcastReceiver
             return $"posted {planned.Key}: {content.Title} | {content.Body}";
         }
 
-        throw new ArgumentException("send --es notify plan|log|sync|post:ending:<prayer>|post:gentle:<r1|r1x|r2|r2f|r3|r4>");
+        throw new ArgumentException("send --es notify plan|log|sync|post:ending:<prayer>|post:gentle:<r1|r1x|r2|r2f|r3|r4>|post:bedtime:<recorded|unrecorded|short|short-unrecorded|folded>");
+    }
+
+    /// <summary>
+    /// M11 settings without the Settings screen: <c>--es sleep bedtime=off,target=390,offset=45,alarm=on</c>
+    /// (any subset; target and offset in minutes, as offered in Settings), or <c>--es sleep show</c>.
+    /// Saves, then replans like a change in Settings.
+    /// </summary>
+    private static string Sleep(Context context, string spec)
+    {
+        var store = MainApplication.NotificationStore;
+        var settings = store.GetNotificationSettings();
+        if (spec != "show")
+        {
+            foreach (var part in spec.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                var kv = part.Split('=', 2);
+                if (kv.Length != 2)
+                    throw new ArgumentException($"can't read '{part}'; use key=value");
+                bool On() => kv[1] switch { "on" => true, "off" => false, _ => throw new ArgumentException($"{kv[0]} takes on or off") };
+                int Minutes(IReadOnlyList<int> choices) => int.TryParse(kv[1], out var m) && choices.Contains(m)
+                    ? m : throw new ArgumentException($"{kv[0]} takes one of {string.Join(", ", choices)}");
+                settings = kv[0] switch
+                {
+                    "bedtime" => settings with { Bedtime = On() },
+                    "alarm" => settings with { WakeAlarm = On() },
+                    "target" => settings with { SleepTargetMinutes = Minutes(NotificationSettings.SleepTargetChoices) },
+                    "offset" => settings with { WakeOffsetMinutes = Minutes(NotificationSettings.WakeOffsetChoices) },
+                    _ => throw new ArgumentException($"unknown sleep setting '{kv[0]}'; use bedtime, target, offset or alarm"),
+                };
+            }
+            store.SaveNotificationSettings(settings);
+            NotificationScheduler.Sync(context, "debug sleep settings");
+        }
+        return $"bedtime {(settings.Bedtime ? "on" : "off")}, target {settings.SleepTargetMinutes} min, wake Fajr + {settings.WakeOffsetMinutes} min, alarm {(settings.WakeAlarm ? "on" : "off")}";
     }
 
     /// <summary>A notification of the given kind with sample data, posted as if due now (copy review).</summary>

@@ -79,6 +79,8 @@
     <string name="channel_ending_description">جب کسی نماز کا وقت ختم ہونے میں 20 منٹ رہ جائیں اور وہ ابھی درج نہ ہو۔</string>
     <string name="channel_gentle_name">یاد دہانیاں</string>
     <string name="channel_gentle_description">آپ کے ریکارڈ کو دیکھ کر کبھی کبھار ایک یاد دہانی، دن میں ایک سے زیادہ نہیں۔</string>
+    <string name="channel_bedtime_name">سونے کا وقت</string>
+    <string name="channel_bedtime_description">رات کو ایک بار: کب سوئیں کہ فجر سے پہلے نیند پوری ہو جائے۔</string>
 
     <!-- Onboarding step 2: the notification permission (NTF-7) -->
     <string name="notify_step_title">یاد دہانیاں</string>
