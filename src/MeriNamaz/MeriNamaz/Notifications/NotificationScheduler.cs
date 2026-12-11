@@ -41,6 +41,7 @@ public static class NotificationScheduler
     /// </summary>
     public static void Sync(Context context, string reason)
     {
+        WakeAlarm.Sync(context, reason); // its own alarm clock, on the same triggers (M11, SLP-6)
         try
         {
             var now = Clock.UtcNow;
@@ -171,6 +172,8 @@ public static class NotificationScheduler
             NotificationPoster.CancelGentle(context);
         if (profile is null || excused || !settings.Bedtime)
             NotificationPoster.CancelBedtime(context);
+        if (profile is null || excused || !settings.WakeAlarm || records.Any(r => r.Prayer == Prayer.Fajr))
+            WakeAlarm.StopRinging(context);
         else if (records.Any(r => r.Prayer == Prayer.Isha))
             NotificationPoster.CancelBedtimeIfIshaUnrecorded(context);
     }
