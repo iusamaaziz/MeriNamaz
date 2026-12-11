@@ -110,4 +110,18 @@
     <string name="onboarding_city_note">نماز کے اوقات اسی شہر کے حساب سے ہوں گے</string>
     <string name="settings_city">شہر: %1$s</string>
     <string name="settings_city_note">شہر بدلنے سے آج سے نئے اوقات لگیں گے۔ پچھلے دنوں کا ریکارڈ نہیں بدلے گا۔</string>
+    <!-- Settings: sleep and Fajr (M11, SLP-5; docs/notifications-copy.md §5) -->
+    <string name="settings_sleep">نیند اور فجر</string>
+    <string name="settings_bedtime_sub">رات کو ایک بار بتائے کہ کب سوئیں کہ فجر سے پہلے نیند پوری ہو۔</string>
+    <string name="settings_bedtime_tonight">آج رات: %1$s</string>
+    <string name="settings_sleep_target">نیند کا ہدف</string>
+    <string name="settings_sleep_hint">بالغ \u20667+\u2069 گھنٹے، نوجوان \u20668–10\u2069، بچے \u20669–12\u2069</string>
+    <string name="settings_wake_time">اٹھنے کا وقت</string>
+    <string name="settings_wake_at_start">فجر شروع ہوتے ہی · %1$s</string>
+    <string name="settings_wake_after">فجر کے %1$d منٹ بعد · %2$s</string>
+    <string name="settings_wake_now">فوراً</string>
+    <string name="settings_minutes">%1$d منٹ</string>
+    <string name="settings_wake_alarm">فجر کا الارم</string>
+    <string name="settings_wake_alarm_sub">اٹھنے کے وقت پر الارم، 5 منٹ بعد دوبارہ بجانے کے ساتھ۔</string>
+    <string name="settings_sleep_note">سونے کا وقت رات 10 بجے کے بعد بھی آ سکتا ہے۔ بند کرنے پر نیند کا ہدف بھی غیر فعال ہو جاتا ہے۔</string>
 </resources>

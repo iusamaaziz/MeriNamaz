@@ -94,4 +94,11 @@
     <dimen name="card_icon_gap">12dp</dimen>
     <dimen name="card_gap">12dp</dimen>
     <dimen name="card_padding_vertical">12dp</dimen>
+
+    <!-- Settings: sleep and Fajr (M11, SLP-5) -->
+    <dimen name="chip_choice_height">34dp</dimen>
+    <dimen name="chip_choice_min_width">44dp</dimen>
+    <dimen name="chip_choice_gap">8dp</dimen>
+    <dimen name="corner_chip_choice">17dp</dimen>
+    <dimen name="settings_value_min_width">96dp</dimen>
 </resources>
