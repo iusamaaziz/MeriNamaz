@@ -116,7 +116,7 @@ Tick a box when its acceptance checks pass.
 ### M12 · Location: Punjab city picker (planned 11 Dec 2026; decisions 21–23 made by Usama 11 Dec)
 - [~] LOC-1 Punjab places file from GeoNames with Urdu names (M): built; Usama to check the Urdu names
 - [x] LOC-2 Engine takes a Location instead of Okara constants (M)
-- [ ] LOC-3 Location history table, schema v3 (M)
+- [x] LOC-3 Location history table, schema v3 (M)
 - [ ] LOC-4 City picker screen (M)
 - [ ] LOC-5 City in onboarding, Settings and the Today header (S)
 - [ ] LOC-6 Changing the city (M)
@@ -708,6 +708,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** LOC-2
 - **Scope:** A `location_history` table: effective-from prayer day, place id, Urdu name, latitude, longitude, time zone id, method. Store methods: location for a prayer day (the latest row on or before it), current location, add a row. **Schema version 3** through the `PRAGMA user_version` migration list writes **one Okara row with today's exact constants**, effective from the onboarding date, so existing users see no change.
 - **Test:** contract tests on the fake and SQLite; a version-2 file with records migrates to 3 with one Okara row from its onboarding date and its data intact; reopening doesn't re-migrate; lookup on, before and after a change date.
+- **Result (11 Dec):** `ILocationStore` in `Core/Storage` (beside `IPrayerStore` and `INotificationStore`, implemented by `SqlitePrayerStore`): `GetLocation(prayerDay)` (the latest row on or before it; a day before the first row gets the first row; null only when empty), `GetCurrentLocation()`, `GetLocationHistory()` (oldest first), `AddLocation(entry)` (a second row for the same day replaces the first). `LocationEntry(EffectiveFrom, PlaceId, UrduName, Location)` with `Of(place, from)` and `Okara(from)`. Migration 3 creates `location_history` (`effective_from` day number as the key; place id, Urdu name, latitude, longitude, time zone, method id) and copies `profile.first_day` into one Okara row with the literal constants 30.81, 73.45, `Asia/Karachi`, `karachi`; a file with no profile gets no row, and an empty history means Okara until onboarding writes a row (LOC-5). `Wipe` clears it too. Debug `--es store show` lists the history; `MainApplication.LocationStore`. Tests: `LocationStoreContractTests` (fake and SQLite, 7 each) and `LocationMigrationTests` (7); NTF-2's migration tests now expect the current schema version. Emulator (emulator-5574): a v2 build with `--es seed week` (profile from 4 Dec), then this build installed over it: `db v3 … locations: 2026-12-04 okara 30.81,73.45`, records and excused day intact.
 
 ### LOC-4 · City picker screen
 - **Depends on:** LOC-1

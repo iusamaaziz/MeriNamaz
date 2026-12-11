@@ -25,7 +25,7 @@ namespace MeriNamaz;
 /// drive its clock and SQLite data (WIRE-3; see <see cref="ApplyReal"/>). Extras can be combined; they apply in the order
 /// scenario, advance, excused. <c>store show</c> (DATA-4) is sent on its own: it prints what the
 /// SQLite store holds (schema version, profile, the last seven prayer days' records and excused
-/// days), only reads, and works whichever day service is registered. The result (or the error)
+/// days, and the location history), only reads, and works whichever day service is registered. The result (or the error)
 /// is printed by <c>am broadcast</c> as its <c>data</c> and logged under the tag
 /// <c>MeriNamaz.Debug</c>. The service raises <c>Changed</c>, which the open app and every
 /// widget listen to. The class is compiled out of Release builds, so it is not in their manifest.
@@ -298,7 +298,11 @@ public class DebugReceiver : BroadcastReceiver
             .Select(d => d.ToString("MM-dd"))
             .DefaultIfEmpty("none");
 
-        return $"db v{version} {MainApplication.DatabasePath} | profile: {profile} | records {from:MM-dd}..{today:MM-dd}: {string.Join(", ", records)} | excused: {string.Join(", ", excused)}";
+        var locations = MainApplication.LocationStore.GetLocationHistory()
+            .Select(l => $"{l.EffectiveFrom:yyyy-MM-dd} {l.PlaceId} {l.Location.Latitude:0.####},{l.Location.Longitude:0.####}")
+            .DefaultIfEmpty("none (Okara)");
+
+        return $"db v{version} {MainApplication.DatabasePath} | profile: {profile} | records {from:MM-dd}..{today:MM-dd}: {string.Join(", ", records)} | excused: {string.Join(", ", excused)} | locations: {string.Join(", ", locations)}";
     }
 }
 #endif

@@ -125,7 +125,7 @@ public sealed class SchemaV2MigrationTests : IDisposable
 
         var v2 = _db.Open();
 
-        Assert.Equal(2, v2.FileVersion);
+        Assert.Equal(SqlitePrayerStore.SchemaVersion, v2.FileVersion);  // 2, then any later migrations
         Assert.Equal(new Profile("Usama", Gender.Male, Day.AddDays(-3)), v2.GetProfile());
         Assert.Equal(2, v2.GetRecords(Day.AddDays(-1), Day).Count);
         Assert.True(v2.IsExcused(Day.AddDays(-2)));
@@ -145,7 +145,7 @@ public sealed class SchemaV2MigrationTests : IDisposable
 
         var second = _db.Open();
 
-        Assert.Equal(2, second.FileVersion);
+        Assert.Equal(SqlitePrayerStore.SchemaVersion, second.FileVersion);
         Assert.False(second.GetNotificationSettings().EndingSoon);
         Assert.Single(second.GetSent(Day, Day));
     }
