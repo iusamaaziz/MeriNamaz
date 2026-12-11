@@ -9,8 +9,8 @@
           that must go up by one for every APK given to the family, or a phone refuses to install
           it over the old one. ApplicationDisplayVersion is the "1.0.0" people see in Settings.
         -->
-        <ApplicationVersion>2</ApplicationVersion>
-        <ApplicationDisplayVersion>1.1.0</ApplicationDisplayVersion>
+        <ApplicationVersion>3</ApplicationVersion>
+        <ApplicationDisplayVersion>1.2.0</ApplicationDisplayVersion>
         <!--
           Enables trim analyzers and full trimming during Release mode.
           To learn more, see: https://learn.microsoft.com/dotnet/core/deploying/trimming/trimming-options#trimming-granularity

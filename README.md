@@ -10,7 +10,7 @@
 
 Meri Namaz ("my prayer") lets each member of a family track their own five daily *fard* prayers on their own phone. It shows which prayer's time it is right now, how many minutes are left, and how the day is going, both in the app and in home-screen widgets. Everything is in Urdu, laid out right to left and set in Nastaliq.
 
-It is deliberately small and private: one person per phone, prayer times for a single city (Okara, Pakistan), installed directly as an APK, and **no data ever leaves the phone**. The app does not even ask for the Internet permission.
+It is deliberately small and private: one person per phone, prayer times for the person's own city in Punjab, Pakistan (picked from a list of 110 places shipped in the app, with no GPS), installed directly as an APK, and **no data ever leaves the phone**. The app does not even ask for the Internet permission.
 
 <p align="center">
   <img src="docs/screenshots/today.png" alt="Today screen" width="220">
@@ -25,6 +25,7 @@ It is deliberately small and private: one person per phone, prayer times for a s
 - **Today at a glance.** A hero card shows the current prayer, its time window and a countdown ("ختم ہونے میں 1 گھنٹہ 12 منٹ"), with the day's five prayers as checkpoints underneath.
 - **One-tap recording with automatic status.** Tap "نماز ادا کی" while a prayer's window is open and it's marked on time. A prayer whose window has passed turns red ("چھوٹ گئی") and can still be recorded until the next Fajr; the app asks whether it was prayed on time or as *qaza*. Every record can be undone.
 - **Prayer-time rules that match the local timetable.** Times are calculated on the phone with the Karachi method (Fajr and Isha at 18°) and Standard Asr. The prayer day runs from Fajr to Fajr, and Isha ends at Islamic midnight; between midnight and Fajr the app keeps showing Isha so it can still be recorded.
+- **Your city, without GPS.** Pick your city at setup from 110 places in Punjab, searching in Urdu or English ("Sahiwal", "Sahiwaal" or "ساہیوال"). Change it later in Settings: new times apply from the current prayer day, and past days keep the times they had.
 - **Makrooh times.** Sunrise, zawal and the last 15 minutes of Asr are shown as "مکروہ وقت" with their own countdown.
 - **Five home-screen widgets.** A main 4×2 widget plus four compact layouts (segmented bar, name pills, a 4×1 dots strip and a 2×2 ring). They update every minute and at every prayer-window boundary, with no app open.
 - **Past days.** Browse earlier days and see how each prayer went (view only).
@@ -38,7 +39,7 @@ It is deliberately small and private: one person per phone, prayer times for a s
 | Onboarding | Today | Late prayer | After midnight |
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/onboarding.png" alt="Onboarding" width="190"> | <img src="docs/screenshots/today.png" alt="Today" width="190"> | <img src="docs/screenshots/late-prayer-question.png" alt="On time or qaza question" width="190"> | <img src="docs/screenshots/after-midnight.png" alt="Isha after midnight" width="190"> |
-| Name and gender, asked once | Current prayer, countdown, today's five | "ظہر کب پڑھی؟" On time or qaza | Isha is still shown, and still recordable, until Fajr |
+| Name and gender (asked once) and city | Current prayer, countdown, today's five | "ظہر کب پڑھی؟" On time or qaza | Isha is still shown, and still recordable, until Fajr |
 
 | Day complete | Past days | Notification | Settings |
 | :---: | :---: | :---: | :---: |
@@ -73,9 +74,10 @@ Every widget is redrawn each minute. Below are the same nine moments of the day 
 | Widgets | `AppWidgetProvider` + `RemoteViews`. Launchers ignore custom fonts in widgets, so all widget text is drawn in Nastaliq to bitmaps |
 | Refresh | `AlarmManager`: a non-wakeup tick every minute plus alarms at each prayer-window boundary (`USE_EXACT_ALARM`) |
 | Prayer times | A small port of the open-source [adhan-js](https://github.com/batoulapps/adhan-js) algorithm (MIT), with no NuGet dependency |
+| Places | 110 Punjab towns and cities with coordinates from [GeoNames](https://www.geonames.org) (CC BY 4.0) and hand-written Urdu names, shipped inside the app |
 | Storage | SQLite through [sqlite-net-pcl](https://github.com/praeclarum/sqlite-net) |
 | Notifications | Local only: the app's own alarms and `NotificationManager`, no server and no push |
-| Tests | xUnit v3 on Microsoft.Testing.Platform, checking the engine against published Okara timetables and edge cases |
+| Tests | xUnit v3 on Microsoft.Testing.Platform, checking the engine against published timetables for Okara and five other Punjab cities, and edge cases |
 
 The only permissions the release APK asks for are exact alarms, starting again after a reboot, and posting its own notifications. `scripts/privacy-audit.sh` checks a built APK for exactly that before it is given out.
 
