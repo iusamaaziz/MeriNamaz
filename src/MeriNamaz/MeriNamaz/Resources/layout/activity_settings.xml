@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings (NTF-11, NTF-1 artboards 2 and 3; LOC-5): the city, the two notification switches, and a
-     row to allow notifications when they are blocked. Name editing comes in phase 2. -->
+<!-- Settings (NTF-11, NTF-1 artboards 2 and 3; LOC-5): the city, the two notification switches, a
+     row to allow notifications when they are blocked, then sleep and Fajr (M11, SLP-5, artboard 6).
+     Name editing comes in phase 2. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -239,6 +240,230 @@
             android:text="@string/settings_quiet_note"
             android:textColor="@color/muted"
             android:textSize="@dimen/text_label" />
+
+        <!-- Sleep and Fajr (M11, SLP-5; SLP-1 artboard 6). -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/onboarding_section_gap"
+            android:layout_marginStart="@dimen/footer_padding_horizontal"
+            android:includeFontPadding="false"
+            android:text="@string/settings_sleep"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/sleep_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sheet_gap"
+            android:background="@drawable/bg_card"
+            android:divider="@drawable/divider_inset"
+            android:orientation="vertical"
+            android:showDividers="middle">
+
+            <LinearLayout
+                android:id="@+id/bedtime_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/field_padding_horizontal"
+                android:paddingEnd="@dimen/field_padding_horizontal"
+                android:paddingTop="@dimen/row_gap"
+                android:paddingBottom="@dimen/row_gap">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/channel_bedtime_name"
+                        android:textSize="@dimen/text_section"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/bedtime_sub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_bedtime_sub"
+                        android:textColor="@color/muted"
+                        android:textSize="@dimen/text_label" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/bedtime_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/card_icon_gap"
+                    android:contentDescription="@string/channel_bedtime_name" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/target_block"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/field_padding_horizontal"
+                android:paddingEnd="@dimen/field_padding_horizontal"
+                android:paddingTop="@dimen/row_gap"
+                android:paddingBottom="@dimen/row_gap">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_sleep_target"
+                        android:textSize="@dimen/text_section"
+                        android:textStyle="bold" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/target_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:minWidth="@dimen/settings_value_min_width"
+                        android:maxLines="1"
+                        android:textColor="@color/muted"
+                        android:textSize="@dimen/text_label" />
+                </LinearLayout>
+
+                <!-- Choice chips, added in SettingsActivity. (Nastaliq's advance widths are narrower than its ink,
+                     so the value above gets a minimum width instead of wrapping "7 گھنٹے".) -->
+                <LinearLayout
+                    android:id="@+id/target_chips"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/row_padding_vertical"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    android:id="@+id/sleep_hint"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/row_padding_vertical"
+                    android:text="@string/settings_sleep_hint"
+                    android:textColor="@color/muted"
+                    android:textSize="@dimen/text_label" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/wake_block"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/field_padding_horizontal"
+                android:paddingEnd="@dimen/field_padding_horizontal"
+                android:paddingTop="@dimen/row_gap"
+                android:paddingBottom="@dimen/row_gap">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_wake_time"
+                        android:textSize="@dimen/text_section"
+                        android:textStyle="bold" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/wake_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:textColor="@color/muted"
+                        android:textSize="@dimen/text_label" />
+                </LinearLayout>
+
+                <!-- Choice chips, added in SettingsActivity. -->
+                <LinearLayout
+                    android:id="@+id/wake_chips"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/row_padding_vertical"
+                    android:orientation="horizontal" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/alarm_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/field_padding_horizontal"
+                android:paddingEnd="@dimen/field_padding_horizontal"
+                android:paddingTop="@dimen/row_gap"
+                android:paddingBottom="@dimen/row_gap">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_wake_alarm"
+                        android:textSize="@dimen/text_section"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/settings_wake_alarm_sub"
+                        android:textColor="@color/muted"
+                        android:textSize="@dimen/text_label" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/alarm_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/card_icon_gap"
+                    android:contentDescription="@string/settings_wake_alarm" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sheet_gap"
+            android:paddingStart="@dimen/footer_padding_horizontal"
+            android:paddingEnd="@dimen/footer_padding_horizontal"
+            android:text="@string/settings_sleep_note"
+            android:textColor="@color/muted"
+            android:textSize="@dimen/text_label" />
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/onboarding_section_gap" />
 
         <Space
             android:layout_width="match_parent"

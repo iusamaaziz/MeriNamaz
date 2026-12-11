@@ -109,7 +109,7 @@ Tick a box when its acceptance checks pass.
 - [x] SLP-2 Bedtime planner in Core (M)
 - [x] SLP-3 Sleep settings in the store (S)
 - [x] SLP-4 Schedule and post the bedtime notification (M)
-- [ ] SLP-5 Settings: bedtime switch, sleep target and wake time (M)
+- [x] SLP-5 Settings: bedtime switch, sleep target and wake time (M)
 - [ ] SLP-6 Fajr wake alarm with snooze (M)
 - [ ] SLP-7 Emulator end to end, Samsung check and release (S)
 
@@ -678,6 +678,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** SLP-3
 - **Scope:** In `SettingsActivity` (NTF-11): the bedtime switch; sleep target as a choice list with the hint "بالغ 7+ گھنٹے، نوجوان 8–10، بچے 9–12" (wording settled in SLP-1); wake time as "فجر کے بعد" with 0, 15, 30 or 45 minutes; the wake alarm switch (SLP-6). Every change calls `Sync`. **No offer card on Today**: Settings is the only place.
 - **Test (emulator):** change each setting → `--es notify plan` shows the new bedtime; settings survive force-stop; screenshots vs the SLP-1 artboard, RTL.
+- **Done (11 Dec 2026):** a "نیند اور فجر" card in `SettingsActivity` under the notification switches: the bedtime switch with "آج رات: …", the sleep target and wake time as choice chips (`bg_chip`, built in code from `NotificationSettings.*Choices`), the wake time shown as "فجر کے 15 منٹ بعد · 5:43", and the wake alarm switch (saved now; the alarm itself is SLP-6). The sleep target greys out with bedtime off; every row greys out without notification permission. Emulator: 8 h → bedtime 21:28, 45 min → 21:58, bedtime off → none; values survive force-stop. Nastaliq's advance widths are narrower than its ink, so the value text has a minimum width. Screenshots `shots/SLP-5-*`.
 
 ### SLP-6 · Fajr wake alarm with snooze
 - **Depends on:** SLP-3
