@@ -33,7 +33,8 @@ public sealed class MissedTodayRule : IReminderRule
 /// <summary>
 /// R2 · Often missed: a prayer not on time on 3 or more of the last 7 counted days. Fajr is mentioned
 /// the evening before (evening slot) with tomorrow's Fajr time; the others 5 minutes after their
-/// window starts, unless already recorded. Each prayer at most once every 3 days.
+/// window starts, unless already recorded. Each prayer at most once every 3 days. With the bedtime
+/// notification on (M11, decision 19), the Fajr nudge is skipped: bedtime covers that evening.
 /// </summary>
 public sealed class OftenMissedRule : IReminderRule
 {
@@ -52,6 +53,8 @@ public sealed class OftenMissedRule : IReminderRule
         foreach (var prayer in Enum.GetValues<Prayer>())
         {
             if (counted.Count(d => d.Statuses[(int)prayer] != PrayerStatus.OnTime) < Threshold)
+                continue;
+            if (prayer == Prayer.Fajr && ctx.Settings.Bedtime)
                 continue;
             var key = KeyFor(prayer);
             if (ctx.SentGentle(key, ctx.Date.AddDays(-(CooldownDays - 1))).Any(s => s.Key == key))

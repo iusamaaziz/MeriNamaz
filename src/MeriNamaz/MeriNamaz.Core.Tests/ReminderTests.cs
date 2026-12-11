@@ -126,6 +126,7 @@ public class ReminderRuleTests
     public void R2_Fajr_on_3_of_7_comes_the_evening_before_with_tomorrows_time()
     {
         var h = new History(Today).Days("-oooo", "ooooo", "qoooo", "ooooo", "-oooo", "ooooo", "ooooo", "-----");
+        h.Notes.SaveNotificationSettings(new NotificationSettings(Bedtime: false)); // with bedtime on it is skipped (M11)
 
         var r2 = Assert.Single(h.Candidates(), c => c.Detail.Rule == ReminderRule.OftenMissed);
 
@@ -315,6 +316,7 @@ public class ReminderPlannerTests
     public void R1_beats_R2_Fajr_at_the_same_evening_slot()
     {
         var h = new History(Today).Days("-oooo", "-oooo", "-oooo").Record(Prayer.Fajr).Record(Prayer.Asr).Record(Prayer.Maghrib);
+        h.Notes.SaveNotificationSettings(new NotificationSettings(Bedtime: false));
 
         var next = ReminderPlanner.Next(h.At("17:30"));
 
