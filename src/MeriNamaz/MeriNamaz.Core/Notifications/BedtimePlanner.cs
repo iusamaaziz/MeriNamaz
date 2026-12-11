@@ -108,7 +108,9 @@ public static class BedtimePlanner
     {
         if (bedtime?.Bedtime is not { } night || gentle is not { Kind: NotificationKind.Gentle })
             return (bedtime, gentle);
-        if (gentle.PrayerDay != bedtime.PrayerDay || gentle.FireAt > night.At || night.At - gentle.FireAt > FoldWindow)
+        // Measured from when bedtime actually goes out: a late bedtime fires "now", and so does a reminder whose slot has passed.
+        var at = bedtime.FireAt > night.At ? bedtime.FireAt : night.At;
+        if (gentle.PrayerDay != bedtime.PrayerDay || gentle.FireAt > at || at - gentle.FireAt > FoldWindow)
             return (bedtime, gentle);
         return (bedtime with { Bedtime = night with { Folded = gentle } }, null);
     }

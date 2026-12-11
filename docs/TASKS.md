@@ -108,7 +108,7 @@ Tick a box when its acceptance checks pass.
 - [x] SLP-1 Bedtime copy, reference line Q6 and Settings artboards (S)
 - [x] SLP-2 Bedtime planner in Core (M)
 - [x] SLP-3 Sleep settings in the store (S)
-- [ ] SLP-4 Schedule and post the bedtime notification (M)
+- [x] SLP-4 Schedule and post the bedtime notification (M)
 - [ ] SLP-5 Settings: bedtime switch, sleep target and wake time (M)
 - [ ] SLP-6 Fajr wake alarm with snooze (M)
 - [ ] SLP-7 Emulator end to end, Samsung check and release (S)
@@ -671,6 +671,7 @@ Tick a box when its acceptance checks pass.
 ### SLP-4 · Schedule and post the bedtime notification
 - **Depends on:** SLP-2, SLP-3
 - **Scope:** Plug `BedtimePlanner` into `NotificationScheduler` (NTF-8) and post on the `bedtime` channel (created in `NotificationChannels.Ensure`). The text is built at fire time from the store (decision 18's three cases, plus the folded-in line). When Isha is unrecorded, add the **"نماز ادا کی"** action, reusing `NotificationActionReceiver` (NTF-9). Tap opens Today. Re-plan on reboot, time or time-zone change, settings change and, once M12 lands, a location change. Debug: `--es notify plan` lists tonight's bedtime; `--es notify post:bedtime:recorded|unrecorded|short` posts a sample.
+- **Done (11 Dec 2026):** Core `NotificationPlan` gathers "ending soon", the next gentle reminder and bedtime, and folds a reminder due 0–30 minutes before bedtime into it (measured from when bedtime actually fires); `NotificationText.Bedtime` and `UrduFormat.SleepHours` build copy §3. The app posts on the new `bedtime` channel (id 300); "نماز ادا کی" records Isha and removes the bedtime notification, and a bedtime that says Isha isn't recorded is removed once it is. Debug: `--es notify post:bedtime:recorded|unrecorded|short|short-unrecorded|folded`, and `--es sleep bedtime=on|off,target=<min>,offset=<min>,alarm=on|off` (or `show`) sets the M11 settings without the Settings screen. Emulator (`merinamaz_slp`, emulator-5576): 11 Dec bedtime posted at 22:28 (Fajr 5:28 − 7 h); the button recorded Isha and removed it; 21 Jun 2027 posted at 21:20 as a short night (6 h) with R1 folded in, and both were logged; after `adb reboot` the alarm was booked again (`BOOT_COMPLETED`, `dumpsys alarm`). Screenshots `shots/SLP-4-*`.
 - **Test (emulator):** `--es now` just before bedtime on a December day → one bedtime notification at the computed minute; with Isha unrecorded the action records it and the widget turns green; with a June date → short-night text at Isha + 30; a reminder due 20 minutes before bedtime appears only as the extra line; `--es notify log` matches; `adb reboot` → still booked; screenshots of each case.
 
 ### SLP-5 · Settings: bedtime switch, sleep target and wake time
