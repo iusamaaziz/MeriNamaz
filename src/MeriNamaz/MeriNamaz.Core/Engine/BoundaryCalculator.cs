@@ -7,7 +7,7 @@ namespace MeriNamaz.Core.Engine;
 /// </summary>
 public sealed class BoundaryCalculator(PrayerTimeCalculator? calculator = null)
 {
-    private readonly PrayerTimeCalculator _calculator = calculator ?? PrayerTimeCalculator.Okara;
+    private readonly PrayerTimeCalculator _calculator = calculator ?? PrayerTimeCalculator.Default;
 
     /// <summary>The first boundary strictly after <paramref name="now"/>.</summary>
     public DateTimeOffset Next(DateTimeOffset now) => Next(DayWindows.At(now, _calculator), now);

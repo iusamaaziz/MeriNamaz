@@ -20,10 +20,10 @@ public sealed record PrayerDay(DateOnly Date, DailyTimes Times, DateTimeOffset N
     /// <summary>True from Fajr up to, but not including, the next Fajr.</summary>
     public bool Contains(DateTimeOffset instant) => instant >= Start && instant < End;
 
-    /// <summary>The prayer day of a date, with <see cref="PrayerTimeCalculator.Okara"/> unless another is given.</summary>
+    /// <summary>The prayer day of a date, with <see cref="PrayerTimeCalculator.Default"/> (Okara) unless another is given.</summary>
     public static PrayerDay For(DateOnly date, PrayerTimeCalculator? calculator = null)
     {
-        calculator ??= PrayerTimeCalculator.Okara;
+        calculator ??= PrayerTimeCalculator.Default;
         var times = calculator.For(date);
         var nextFajr = calculator.For(date.AddDays(1)).Fajr;
 

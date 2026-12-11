@@ -13,7 +13,7 @@ public sealed class MomentResolver(PrayerTimeCalculator? calculator = null)
     /// </summary>
     public const bool ShowFajrCountdownAfterMidnight = true;
 
-    private readonly PrayerTimeCalculator _calculator = calculator ?? PrayerTimeCalculator.Okara;
+    private readonly PrayerTimeCalculator _calculator = calculator ?? PrayerTimeCalculator.Default;
 
     /// <summary>The moment at an instant.</summary>
     public Moment Resolve(DateTimeOffset now) => Resolve(DayWindows.At(now, _calculator), now);

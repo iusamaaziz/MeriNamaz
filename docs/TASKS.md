@@ -115,7 +115,7 @@ Tick a box when its acceptance checks pass.
 
 ### M12 · Location: Punjab city picker (planned 11 Dec 2026; decisions 21–23 made by Usama 11 Dec)
 - [~] LOC-1 Punjab places file from GeoNames with Urdu names (M): built; Usama to check the Urdu names
-- [ ] LOC-2 Engine takes a Location instead of Okara constants (M)
+- [x] LOC-2 Engine takes a Location instead of Okara constants (M)
 - [ ] LOC-3 Location history table, schema v3 (M)
 - [ ] LOC-4 City picker screen (M)
 - [ ] LOC-5 City in onboarding, Settings and the Today header (S)
@@ -702,6 +702,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** none
 - **Scope:** `Location` gains a time zone id and a calculation method (Karachi 18°/18°, Standard Asr, Zuhr + 1 min, as today); every caller of `PrayerTimeCalculator.Okara` or `Location.Okara` takes the location instead. Okara stays the default.
 - **Test:** the Okara golden tests (CORE-3) pass unchanged; new timetable tests for **Lahore, Rawalpindi, Multan, Bahawalpur and Dera Ghazi Khan** against published timetables, within the same tolerance as Okara's.
+- **Result (11 Dec):** `Location(Name, Latitude, Longitude, TimeZoneId, Method)`; the three-argument constructor fills in `Asia/Karachi` and `CalculationMethod.Karachi` (id `karachi`: 18°/18°, Asr shadow factor 1, Zuhr + 1 min), and `Location.Of(place)` turns a LOC-1 place into one. `PrayerTimeCalculator` reads the angles, shadow factor and Zuhr minutes from the location's method (the old class constants are gone) and refuses any zone but `Asia/Karachi`, since Core works in fixed Pakistan time (every Punjab place uses it). `PrayerTimeCalculator.Default` (Okara) is the fallback for `DayService`, `DayWindows`, `PrayerDay`, `MomentResolver`, `BoundaryCalculator` and `ReminderContext`; `PrayerTimeCalculator.Okara` stays as a name for tests. Reference timetables from AlAdhan for the five cities on the Okara fixture's 17 dates, coordinates from the places file (`scripts/places/fetch_timetables.py` → `Fixtures/<id>-timetable.csv`): every time within a minute (Asr two, Dhuhr vs solar noon, as Okara), Islamic midnight too. The Okara tests are unchanged and pass; Okara from the places file gives exactly v1's times. Tests: `CityTimetableTests` (176 cases).
 
 ### LOC-3 · Location history table, schema v3
 - **Depends on:** LOC-2

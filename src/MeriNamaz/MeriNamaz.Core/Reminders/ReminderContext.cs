@@ -32,7 +32,7 @@ public sealed class ReminderContext
     public required DayWindows Today { get; init; }
 
     /// <summary>The calculator, for tomorrow's Fajr (R2).</summary>
-    public PrayerTimeCalculator Calculator { get; init; } = PrayerTimeCalculator.Okara;
+    public PrayerTimeCalculator Calculator { get; init; } = PrayerTimeCalculator.Default;
 
     /// <summary>Today's records.</summary>
     public required IReadOnlyList<PrayerRecord> TodayRecords { get; init; }
@@ -77,7 +77,7 @@ public sealed class ReminderContext
     /// <summary>Reads the context for <paramref name="now"/> from the stores.</summary>
     public static ReminderContext Load(IPrayerStore prayers, INotificationStore notifications, DateTimeOffset now, PrayerTimeCalculator? calculator = null)
     {
-        calculator ??= PrayerTimeCalculator.Okara;
+        calculator ??= PrayerTimeCalculator.Default;
         var today = DayWindows.At(now, calculator);
         var date = today.Day.Date;
         var profile = prayers.GetProfile();
