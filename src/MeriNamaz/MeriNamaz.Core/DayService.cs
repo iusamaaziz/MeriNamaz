@@ -28,7 +28,6 @@ public sealed class DayService : IDayService
     private readonly IClock _clock;
     private readonly IPrayerStore _store;
     private readonly ILocationStore _locations;
-    private readonly Dictionary<Location, PrayerTimeCalculator> _calculators = [];
 
     // Record, undo, the excused toggle and the city read, decide and write; the gate makes that one step.
     private readonly Lock _gate = new();
@@ -194,15 +193,7 @@ public sealed class DayService : IDayService
 
     private PrayerTimeCalculator CalculatorFor(DateOnly day) => CalculatorOf(LocationFor(day).Location);
 
-    private PrayerTimeCalculator CalculatorOf(Location location)
-    {
-        lock (_calculators)
-        {
-            if (!_calculators.TryGetValue(location, out var calculator))
-                _calculators[location] = calculator = new PrayerTimeCalculator(location);
-            return calculator;
-        }
-    }
+    private static PrayerTimeCalculator CalculatorOf(Location location) => PrayerTimeCalculator.For(location);
 
     /// <summary>
     /// The windows of the prayer day <paramref name="now"/> falls in (Fajr to the next Fajr), at that

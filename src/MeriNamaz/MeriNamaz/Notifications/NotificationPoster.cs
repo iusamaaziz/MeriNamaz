@@ -112,7 +112,7 @@ public static class NotificationPoster
             .AddAction(Answer(Resource.String.answer_on_time, LateAnswer.OnTime))
             .AddAction(Answer(Resource.String.answer_qaza, LateAnswer.Qaza))
             // Answerable until the next Fajr, like the app's own question; gone after that.
-            .SetTimeoutAfter(Math.Max(1, (long)(Core.Engine.DayWindows.At(MainApplication.Clock.UtcNow).Day.NextFajr - MainApplication.Clock.UtcNow).TotalMilliseconds))
+            .SetTimeoutAfter(Math.Max(1, (long)(Core.Engine.DayWindows.At(MainApplication.Clock.UtcNow, MainApplication.Calculator).Day.NextFajr - MainApplication.Clock.UtcNow).TotalMilliseconds))
             .Build();
         Manager(context).Notify(EndingSoonId(prayer), notification);
     }

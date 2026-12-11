@@ -1,3 +1,4 @@
+using MeriNamaz.Core.Engine;
 using MeriNamaz.Core.Reminders;
 using MeriNamaz.Core.Storage;
 
@@ -20,10 +21,10 @@ public sealed record NotificationPlan(
     public IEnumerable<PlannedNotification> All =>
         EndingSoon.Concat(Gentle is null ? [] : [Gentle]).Concat(Bedtime is null ? [] : [Bedtime]).OrderBy(p => p.FireAt);
 
-    /// <summary>Reads the plan for <paramref name="now"/>.</summary>
-    public static NotificationPlan Load(IPrayerStore prayers, INotificationStore notes, DateTimeOffset now)
+    /// <summary>Reads the plan for <paramref name="now"/>, with prayer times at <paramref name="calculator"/>'s city (Okara if null).</summary>
+    public static NotificationPlan Load(IPrayerStore prayers, INotificationStore notes, DateTimeOffset now, PrayerTimeCalculator? calculator = null)
     {
-        var ctx = ReminderContext.Load(prayers, notes, now);
+        var ctx = ReminderContext.Load(prayers, notes, now, calculator);
         var ending = EndingSoonPlanner.Plan(ctx.Today, ctx.TodayRecords, ctx.TodayExcused, ctx.Profile, ctx.Settings, now, ctx.Sent);
         var gentle = ReminderPlanner.Next(ctx);
         var bedtime = BedtimePlanner.Plan(ctx.Today, ctx.TodayExcused, ctx.Profile, ctx.Settings, now, ctx.Sent);
@@ -34,7 +35,7 @@ public sealed record NotificationPlan(
         // window has begun, quiet hours (which bedtime ignores) may hide it from the current plan, so
         // then it is the one that was next when the window began.
         var probeAt = night.At - BedtimePlanner.FoldWindow;
-        var probe = gentle ?? (now >= probeAt ? ReminderPlanner.Next(ReminderContext.Load(prayers, notes, probeAt)) : null);
+        var probe = gentle ?? (now >= probeAt ? ReminderPlanner.Next(ReminderContext.Load(prayers, notes, probeAt, calculator)) : null);
         var (folded, alone) = BedtimePlanner.Fold(bedtime, probe);
         if (alone is null && folded?.Bedtime?.Folded is { } f && gentle?.Key == f.Key)
             gentle = null;

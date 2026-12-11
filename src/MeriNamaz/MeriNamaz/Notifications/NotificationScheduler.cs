@@ -32,7 +32,7 @@ public static class NotificationScheduler
 
     /// <summary>What is planned now: today's "ending soon" notifications, the next gentle reminder and tonight's bedtime.</summary>
     public static NotificationPlan Plan(DateTimeOffset now) =>
-        NotificationPlan.Load(MainApplication.Store, MainApplication.NotificationStore, now);
+        NotificationPlan.Load(MainApplication.Store, MainApplication.NotificationStore, now, MainApplication.Calculator);
 
     /// <summary>
     /// Books the alarm for the earliest notification due, or cancels it when nothing is due or
@@ -84,7 +84,7 @@ public static class NotificationScheduler
         {
             var prayers = MainApplication.Store;
             var notes = MainApplication.NotificationStore;
-            var ctx = ReminderContext.Load(prayers, notes, now);
+            var ctx = ReminderContext.Load(prayers, notes, now, MainApplication.Calculator);
             var ending = EndingSoonPlanner.Plan(ctx.Today, ctx.TodayRecords, ctx.TodayExcused, ctx.Profile, ctx.Settings, now, ctx.Sent);
 
             foreach (var due in ending.Where(p => p.FireAt <= now + DueTolerance))
@@ -95,14 +95,14 @@ public static class NotificationScheduler
             }
 
             // Reload: an "ending soon" just posted keeps a gentle reminder 30 minutes away.
-            ctx = ReminderContext.Load(prayers, notes, now);
-            var plan = NotificationPlan.Load(prayers, notes, now);
+            ctx = ReminderContext.Load(prayers, notes, now, MainApplication.Calculator);
+            var plan = NotificationPlan.Load(prayers, notes, now, MainApplication.Calculator);
             if (plan.Bedtime is { } bedtime && bedtime.FireAt <= now + DueTolerance
                 && BedtimePlanner.ShouldPost(bedtime, ctx.TodayExcused, ctx.Profile, ctx.Settings, now, ctx.Sent)
                 && NotificationPoster.ChannelOn(context, bedtime.Kind))
             {
                 PostBedtime(context, bedtime, ctx, now);
-                ctx = ReminderContext.Load(prayers, notes, now);
+                ctx = ReminderContext.Load(prayers, notes, now, MainApplication.Calculator);
             }
 
             if (plan.Gentle is { } gentle && gentle.FireAt <= now + DueTolerance
@@ -156,7 +156,7 @@ public static class NotificationScheduler
     /// </summary>
     private static void RemoveStale(Context context, DateTimeOffset now)
     {
-        var today = DayWindows.At(now);
+        var today = DayWindows.At(now, MainApplication.Calculator);
         var store = MainApplication.Store;
         var profile = store.GetProfile();
         var records = store.GetRecords(today.Day.Date);

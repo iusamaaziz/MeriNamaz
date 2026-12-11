@@ -119,7 +119,7 @@ Tick a box when its acceptance checks pass.
 - [x] LOC-3 Location history table, schema v3 (M)
 - [x] LOC-4 City picker screen (M)
 - [x] LOC-5 City in onboarding, Settings and the Today header (S)
-- [ ] LOC-6 Changing the city (M)
+- [x] LOC-6 Changing the city (M)
 - [ ] LOC-7 Docs, emulator and Samsung checks, release (S)
 
 **Total: 83 tasks in 13 milestones.** DATA-5 was folded into UI-3 and WIRE-3.
@@ -729,6 +729,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** LOC-3
 - **Scope:** A change applies **from the current prayer day** (a new history row). Afterwards: re-plan every alarm (widget tick and boundaries, "ending soon", gentle reminders, bedtime, wake alarm) and refresh every placed widget. Past days, gentle reminders and streaks use **each day's own location** from the history. **Recorded statuses are never recomputed.**
 - **Test:** xUnit: a history spanning a change evaluates each day with its own location; a status recorded before the change keeps its value. Emulator: change Okara → Rawalpindi mid-day → Today, widgets and `--es notify plan` show Rawalpindi's times at once; Past days before the change still show Okara's.
+- **Result (11 Dec):** The day service already calculates each day at its own city (LOC-5), and every change raises `Changed`, which redraws every placed widget and rebooks the widget tick and boundary alarm (`WidgetScheduler.RefreshAll`, from `GetToday()`) and the notification alarm (`NotificationScheduler.Sync`). What was still on Okara's constants was the code that plans from the stored data outside the day service: `NotificationScheduler` ("ending soon", gentle reminders and removing stale ones), `NotificationPoster`'s timeout and the Debug commands. They now use `MainApplication.Calculator`, the calculator at the current city's location (`PrayerTimeCalculator.For(location)`, cached and shared, `Default` for Okara; `DayService` uses the same cache). `ReminderContext` takes it, so R2's "tomorrow's Fajr" is the new city's too; past days and streaks read records, not times, so a change can't alter them. M11's bedtime notification plans through `NotificationPlan.Load`, which takes the same calculator, so bedtime moves with the city too; the wake alarm (SLP-6) must use `MainApplication.Calculator` and rebook in `Sync` (told to the SLP thread). Debug: `--es city <place id>` changes the city on the real engine, as Settings does. Tests: `LocationChangeTests` (4) besides LOC-5's. Emulator (emulator-5574, `--es seed week`, clock 13:00, main widget placed): before, Zuhr 12:00–2:47 and "ending soon" Zuhr 14:27, Asr 16:30, Maghrib 18:11; `--es city rawalpindi` → the widget at once 12:02–2:42 (1 گھنٹہ 42 منٹ), plan Zuhr 14:22, Asr 16:25, Maghrib 18:09; Today shows راولپنڈی and Fajr 5:33–7:02; 10 Dec in Past days still shows اوکاڑہ and 5:27–6:53, 12:00–2:46; the history is `2026-12-04 okara, 2026-12-11 rawalpindi` (the first change wrote Okara from the onboarding day). `shots/LOC-6-emulator-*.png`.
 
 ### LOC-7 · Docs, emulator and Samsung checks, release
 - **Depends on:** LOC-5, LOC-6
