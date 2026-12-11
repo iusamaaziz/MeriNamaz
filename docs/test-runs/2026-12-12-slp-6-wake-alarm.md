@@ -13,8 +13,19 @@ Emulator `merinamaz_slp` (emulator-5576): Android 16 (API 36), Google APIs, arm6
 | Snooze cut-off near sunrise | Unit-tested (`WakeAlarmPlannerTests`): no snooze when the next ring would be at or after Fajr's end |
 | Silent days | Unit-tested: a woman's excused day, Fajr already recorded, switch off, no profile; a silent day books the next one |
 
-## USE_FULL_SCREEN_INTENT (not added)
+## Full screen over the lock screen (added 12 Dec 2026, Usama's yes)
 
-A throwaway build with `<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />` (not committed), installed with adb on Android 16: `dumpsys package` showed **`granted=true`** at install, with no prompt. So on this emulator a sideloaded APK would get the full-screen alarm (over the lock screen, like the clock app). The permission is **not** in the app: adding it needs Usama's yes (decision 20), and then `scripts/privacy-audit.sh`'s allow list grows by exactly that one. The Samsung (One UI, Android 16) still has to be checked in SLP-7.
+| Check (emulator-5576, Debug) | Result |
+| --- | --- |
+| Screen off, locked, alarm at 05:44 | The screen turned on and `WakeAlarmActivity` opened over the lock screen: clock 5:44, title, "فجر کا وقت 6:55 تک ہے…", both buttons. `shots/SLP-6-emulator-full-screen.png` |
+| "5 منٹ بعد" on the page | The page closed and the notification went; the next ring opened the page again |
+| "بند کریں" on the page | The page closed, the notification went, tomorrow's alarm booked |
+| Release build | `scripts/privacy-audit.sh`: 9/9 PASS; the allow list grew by exactly `USE_FULL_SCREEN_INTENT` |
 
-Without it, the alarm pops up as a high-priority notification and rings with the alarm sound; on a locked screen it shows in the lock-screen notifications and rings, but doesn't take over the screen.
+The page also closes after 10 minutes, when Android removes the notification. If the person turns the permission off in system Settings (Android 14+), the alarm falls back to the pop-up.
+
+## USE_FULL_SCREEN_INTENT: the grant (checked before adding it)
+
+A throwaway build with `<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />` (not committed), installed with adb on Android 16: `dumpsys package` showed **`granted=true`** at install, with no prompt. So on this emulator a sideloaded APK would get the full-screen alarm (over the lock screen, like the clock app). Usama said yes on 12 Dec, so it is in the app now. The Samsung (One UI, Android 16) still has to be checked in SLP-7.
+
+Without it, the alarm would pop up as a high-priority notification and rings with the alarm sound; on a locked screen it shows in the lock-screen notifications and rings, but doesn't take over the screen.

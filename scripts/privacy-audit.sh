@@ -22,11 +22,13 @@ fi
 echo "auditing $APK"
 
 # The only permissions the APK may ask for (M10, NTF-6): exact alarms (widget tick and notifications),
-# rebooking after a restart, and posting the app's own local notifications. Anything else fails.
+# rebooking after a restart, posting the app's own local notifications, and the Fajr wake alarm's
+# full-screen page (M11, Usama's yes 12 Dec). Anything else fails.
 ALLOWED_PERMISSIONS="android.permission.POST_NOTIFICATIONS
 android.permission.RECEIVE_BOOT_COMPLETED
 android.permission.SCHEDULE_EXACT_ALARM
-android.permission.USE_EXACT_ALARM"
+android.permission.USE_EXACT_ALARM
+android.permission.USE_FULL_SCREEN_INTENT"
 
 failed=0
 check() { # check <description> <command...>: passes when the command succeeds

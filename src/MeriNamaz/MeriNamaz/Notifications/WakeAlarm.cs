@@ -15,8 +15,9 @@ namespace MeriNamaz.Notifications;
 /// come from <see cref="WakeAlarmPlanner"/> in Core.
 /// <para>
 /// A pending snooze is kept in a small private preferences file, so a replan (any record, a reboot)
-/// books the snooze rather than tomorrow's alarm. Without <c>USE_FULL_SCREEN_INTENT</c> (not added:
-/// it needs Usama's yes) the alarm doesn't take over the lock screen; it pops up and rings.
+/// books the snooze rather than tomorrow's alarm. With <c>USE_FULL_SCREEN_INTENT</c> (Usama's yes,
+/// 12 Dec), a locked phone opens <see cref="WakeAlarmActivity"/> over the lock screen; an unlocked one
+/// shows the pop-up. If the person turned the permission off in system Settings, only the pop-up shows.
 /// </para>
 /// </summary>
 public static class WakeAlarm
@@ -32,6 +33,9 @@ public static class WakeAlarm
     private const string SnoozeDayKey = "snooze_day";
 
     private static IClock Clock => MainApplication.Clock;
+
+    /// <summary>Raised when the ringing stops, so the full-screen page closes with the notification.</summary>
+    public static event Action? RingingStopped;
 
     /// <summary>Books the next ring (a pending snooze first), or cancels it when it is off or can't ring.</summary>
     public static void Sync(Context context, string reason)
@@ -107,7 +111,9 @@ public static class WakeAlarm
             .SetWhen(Java.Lang.JavaSystem.CurrentTimeMillis())
             .SetContentIntent(PendingIntent.GetActivity(context, 4000, open, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable))
             .SetDeleteIntent(Broadcast(context, ActionDismiss, day, 4003))
-            .SetTimeoutAfter((long)WakeAlarmPlanner.RingFor.TotalMilliseconds);
+            .SetTimeoutAfter((long)WakeAlarmPlanner.RingFor.TotalMilliseconds)
+            .SetFullScreenIntent(PendingIntent.GetActivity(context, 4005, WakeAlarmActivity.For(context, day),
+                PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable), highPriority: true);
 
         // Snooze only while the next ring would still be inside Fajr's window (copy §4).
         if (WakeAlarmPlanner.SnoozeUntil(fajr, now) is not null)
@@ -147,7 +153,11 @@ public static class WakeAlarm
     }
 
     /// <summary>Removes the ringing notification, which stops its sound.</summary>
-    public static void StopRinging(Context context) => Manager(context).Cancel(NotificationId);
+    public static void StopRinging(Context context)
+    {
+        Manager(context).Cancel(NotificationId);
+        RingingStopped?.Invoke();
+    }
 
     /// <summary>The next booked ring as Android reports it (debug).</summary>
     public static string Describe(Context context)

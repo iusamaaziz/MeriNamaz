@@ -12,6 +12,9 @@
        alarms. Android 13+ asks the person once (in onboarding, NTF-7); below 13 it is on by default.
        No push: there is no server and no INTERNET permission. -->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <!-- The Fajr wake alarm takes over the lock screen, like the phone's clock app (M11, SLP-6;
+       Usama's yes, 12 Dec). Used only by the wake alarm. Granted at install to a sideloaded app. -->
+  <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
   <application android:allowBackup="false" android:icon="@mipmap/appicon" android:label="@string/app_name" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true" android:theme="@style/Theme.MeriNamaz">
   </application>
 </manifest>
