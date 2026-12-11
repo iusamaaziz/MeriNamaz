@@ -7,7 +7,7 @@ Nov 28, 2026 · @Usama
 An Android app where each family member tracks their own five daily fard prayers. A home-screen widget shows the current prayer window, the minutes left, and the day's progress as checkpoints.
 
 - **Who:** each family member installs it on their own phone. One person per install.
-- **Where:** Okara, Pakistan only in v1. The APK is installed directly on family phones, not through the Play Store.
+- **Where:** Okara, Pakistan only in v1. Since M12 (Dec 2026) the person picks their city from a fixed list of places in Punjab, Okara by default; see `CLAUDE.md` → Location. The APK is installed directly on family phones, not through the Play Store.
 - **Principles:** data never leaves the phone. Urdu first. Recording a prayer takes one tap after opening the app from the widget.
 
 ## Scope
@@ -17,7 +17,7 @@ v1 covers the five fard prayers, the widget, and one-tap recording with automati
 **In v1**
 
 - Setup: name and gender only
-- Prayer times for Okara: Karachi method, Standard Asr
+- Prayer times for Okara: Karachi method, Standard Asr (since M12: for the chosen Punjab city)
 - Home-screen widget: current window, minute countdown, makrooh state, 5-checkpoint progress bar
 - Today screen: one-tap recording, automatic on-time / qaza / missed colours
 - Past days: view only. Recording is limited to the current prayer day
@@ -26,7 +26,7 @@ v1 covers the five fard prayers, the widget, and one-tap recording with automati
 
 **Out of scope for now**
 
-- GPS or other cities
+- GPS or other cities (M12 later added a fixed list of Punjab cities; GPS and the rest of Pakistan stay out)
 - Notifications and azan
 - Jumu'ah in place of Zuhr on Fridays
 - Witr and sunnah prayers
@@ -42,11 +42,11 @@ Setup appears once, on first launch, and asks two things.
 1. **Name (نام):** a text field, shown in the app's header.
 2. **Gender (مرد / عورت):** decides whether the excused-day option exists. It can't be changed after setup.
 
-Location is fixed to Okara, so setup asks for no permissions. After setup the app opens straight to Today and suggests adding the widget.
+Location is fixed to Okara, so setup asks for no permissions. (Since M12 setup also asks for the city, picked from a list shipped in the app: still no location permission.) After setup the app opens straight to Today and suggests adding the widget.
 
 ## Prayer time rules
 
-The phone calculates times for Okara (about 30.81° N, 73.45° E, Pakistan time UTC+5) using the University of Islamic Sciences, Karachi method: Fajr and Isha at 18° below the horizon, and Standard Asr (shadow equal to the object's length).
+The phone calculates times for Okara (about 30.81° N, 73.45° E, Pakistan time UTC+5; since M12, for the chosen Punjab city, each day at the city it had) using the University of Islamic Sciences, Karachi method: Fajr and Isha at 18° below the horizon, and Standard Asr (shadow equal to the object's length).
 
 | Prayer | Window starts | Window ends | Makrooh period on widget |
 | --- | --- | --- | --- |

@@ -120,7 +120,7 @@ Tick a box when its acceptance checks pass.
 - [x] LOC-4 City picker screen (M)
 - [x] LOC-5 City in onboarding, Settings and the Today header (S)
 - [x] LOC-6 Changing the city (M)
-- [ ] LOC-7 Docs, emulator and Samsung checks, release (S)
+- [~] LOC-7 Docs, emulator and Samsung checks, release (S): Samsung check left
 
 **Total: 83 tasks in 13 milestones.** DATA-5 was folded into UI-3 and WIRE-3.
 
@@ -735,6 +735,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** LOC-5, LOC-6
 - **Scope:** Update `README.md`, the PRD and `CLAUDE.md` ("Okara only" becomes "Punjab"). Emulator regression with two cities; Samsung check; raise `ApplicationVersion`, Release build, `privacy-audit.sh` (no new permission).
 - **Test:** each item passes; results in `docs/test-runs/`.
+- **Result (12 Dec):** `README.md` (city feature, places row, Onboarding screenshot and caption), the PRD (notes on Where, Scope, Onboarding and the prayer-time rules) and `CLAUDE.md` (intro and the M12 decision: what was built where) now say Punjab. `ApplicationVersion` 3, `ApplicationDisplayVersion` 1.2.0 (the next family APK, with M11's parts merged so far). Release build signed with Usama's key; `privacy-audit.sh` 9/9 with no new permission. Emulator: 1.1.0 → 1.2.0 upgrade keeps data and stays on Okara with the same times; a change to Multan on Release moves Today at once; Debug regression with Lahore, Rawalpindi and Dera Ghazi Khan. Details: `docs/test-runs/2026-12-12-loc-7-city-picker.md`. **Left: the Samsung check** (phone not connected).
 
 ---
 
