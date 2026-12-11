@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "لگائیں" on the widget step: filled teal, and pale teal once the widget is placed (disabled, "لگا دیا"). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/primary_selected_fill" />
+            <corners android:radius="@dimen/corner_pill_button" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/bg_small_primary_button" />
+</selector>

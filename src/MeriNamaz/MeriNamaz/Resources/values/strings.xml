@@ -97,6 +97,19 @@
     <string name="notify_not_now">ابھی نہیں</string>
     <string name="notify_ok">ٹھیک ہے</string>
 
+    <!-- Onboarding step 3 (ONB-3): every widget, each with its own add button -->
+    <string name="widget_step_title">ہوم اسکرین ویجیٹ</string>
+    <string name="widget_step_subtitle">جو پسند ہو، اسے ہوم اسکرین پر لگائیں</string>
+    <string name="widget_step_add">لگائیں</string>
+    <string name="widget_step_added">✓ لگا دیا</string>
+    <string name="widget_step_continue">آگے بڑھیں</string>
+    <string name="widget_step_main">مکمل</string>
+    <string name="widget_step_segment">پٹی</string>
+    <string name="widget_step_pills">نام</string>
+    <string name="widget_step_dots">نقطے</string>
+    <string name="widget_step_ring">دائرہ</string>
+    <string name="widget_step_time_left">باقی وقت</string>
+
     <!-- Settings (NTF-11). The switch rows reuse the channel names and descriptions. -->
     <string name="back">واپس</string>
     <string name="settings_notifications">اطلاعات</string>

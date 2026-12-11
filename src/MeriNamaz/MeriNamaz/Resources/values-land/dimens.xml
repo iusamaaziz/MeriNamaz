@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phone held sideways. -->
+<resources>
+    <!-- Widget step (ONB-3): keeps the previews near their real size instead of stretching them. -->
+    <dimen name="widget_step_padding_horizontal">200dp</dimen>
+</resources>

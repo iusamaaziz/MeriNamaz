@@ -52,11 +52,6 @@ public class MainActivity : AppActivity
         if (savedInstanceState?.ContainsKey(SheetKey) == true)
             _reopenSheetFor = (Prayer)savedInstanceState.GetInt(SheetKey);
 
-        // Just after onboarding (ONB-2): offer to put the main widget on the home screen, once.
-        // Not again when Android recreates the screen, which replays the same intent.
-        if (savedInstanceState is null && Intent?.GetBooleanExtra(SuggestWidgetExtra, false) == true)
-            _suggestWidget = true;
-
         // Opened from a widget: focus its prayer once drawn. Not again when Android recreates the
         // screen (rotation), which replays the same intent.
         if (savedInstanceState is null)
@@ -88,25 +83,6 @@ public class MainActivity : AppActivity
         return Enum.IsDefined(typeof(Prayer), value) ? (Prayer)value : null;
     }
 
-    /// <summary>Intent extra set by onboarding: suggest adding the widget once Today is drawn.</summary>
-    public const string SuggestWidgetExtra = "suggest_widget";
-
-    private bool _suggestWidget;
-
-    /// <summary>
-    /// Asks the launcher to place the main widget (PRD, "Onboarding": "suggests adding the
-    /// widget"). Android shows its own "Add to home screen" dialog with a preview; declining just
-    /// closes it. Skipped if the launcher can't pin widgets or one is already placed.
-    /// </summary>
-    private void SuggestMainWidget()
-    {
-        var manager = Android.Appwidget.AppWidgetManager.GetInstance(this)!;
-        var provider = new ComponentName(this, Java.Lang.Class.FromType(typeof(MainWidget)));
-        if (!manager.IsRequestPinAppWidgetSupported || manager.GetAppWidgetIds(provider)?.Length > 0)
-            return;
-        manager.RequestPinAppWidget(provider, null, null);
-    }
-
     private const string SheetKey = "late_sheet_prayer";
     private LatePrayerSheet? _sheet;
     private Prayer? _reopenSheetFor;
@@ -136,12 +112,6 @@ public class MainActivity : AppActivity
         // the debug switch) redraw the screen at once.
         Days.Changed += OnDaysChanged;
         Render();
-
-        if (_suggestWidget)
-        {
-            _suggestWidget = false;
-            SuggestMainWidget();
-        }
 
         if (_reopenSheetFor is { } prayer)
         {
