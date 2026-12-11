@@ -88,7 +88,7 @@ Tick a box when its acceptance checks pass.
 - [x] REL-1 Release build: signing, trimming, version (M) — signed with Usama's key; installed on the Samsung with no Debug build and passed onboarding → record → widget → force-stop → reopen, 7 Dec (`shots/REL-1-samsung-release-smoke.png`)
 - [x] REL-2 Privacy audit of the release APK (S)
 - [ ] REL-3 Full regression on the Samsung across a real prayer day (M)
-- [ ] REL-4 Install and update guide for family phones (S)
+- [~] REL-4 Install and update guide for family phones (S) — draft in `docs/install-guide.md` (Urdu + English), 7 Dec; to be tried on a family phone after REL-1
 
 ### M10 · Local notifications (planned 7 Dec 2026; decisions 8–16 made by Usama 7 Dec)
 - [~] NTF-1 Settle the open decisions, the Urdu copy and the artboards (S) — decisions 8–16 made 7 Dec; artboards in `Notifications.dc.html`, approved by Usama 7 Dec ("look good"); left: Usama checks the five Quran/hadith lines (they ship off until then)
