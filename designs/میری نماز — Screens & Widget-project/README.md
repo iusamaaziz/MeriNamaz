@@ -12,7 +12,7 @@ Anything left out is listed below.
 - `Widget.dc.html`
 - `WidgetCompact.dc.html`
 - `WidgetSmall.dc.html` (added by hand: 1×1 and 2×1 options E1–E3, F1–F3)
-- `Notifications.dc.html` (M10, added by hand: permission step, Settings, notification mocks)
+- `Notifications.dc.html` (M10, added by hand: permission step, Settings, notification mocks; M11 adds Settings with sleep and Fajr, bedtime and the wake alarm)
 - `canvas.json` — the canvas: its pages, where each artboard sits, its notes and shapes
 - `_runtime/` — what runs the pages in a browser; not part of the design
 

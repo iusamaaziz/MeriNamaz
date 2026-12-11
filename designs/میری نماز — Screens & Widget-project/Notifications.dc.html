@@ -42,9 +42,18 @@ button{font:inherit;cursor:pointer}
 .act{height:36px;padding:0 16px;border-radius:18px;background:#E3F1ED;color:#0F6B5C;font-family:'Noto Naskh Arabic',serif;font-size:14px;font-weight:600;display:flex;align-items:center}
 .chev{width:24px;height:24px;border-radius:12px;background:#E9EDEB;display:flex;align-items:center;justify-content:center;flex:none;align-self:flex-start}
 .sec{font-family:Inter,system-ui,sans-serif;direction:ltr;font-size:12px;color:#5B6763;padding:14px 8px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{height:34px;min-width:44px;box-sizing:border-box;padding:0 12px;border-radius:17px;border:1px solid #DDE3E1;background:#FFFFFF;color:#16211E;font-size:13px;line-height:2;display:flex;align-items:center;justify-content:center}
+.chip.sel{background:#0F6B5C;border-color:#0F6B5C;color:#FFFFFF}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 16px}
+.rl{font-size:16px;font-weight:600;line-height:1.9}
+.rs{font-size:12px;line-height:2;color:#5B6763}
+.dv{height:1px;background:#DDE3E1;margin:0 16px}
+.ex{direction:rtl;text-align:right;font-size:14px;line-height:1.75;color:#16211E;margin-top:6px;padding-top:6px;border-top:1px dashed #DDE3E1}
 </style>
 </helmet>
-<div dir="ltr" style="width:2110px;height:920px;box-sizing:border-box;display:flex;gap:40px;background:#E9EDEB">
+<div dir="ltr" style="width:2110px;height:2240px;box-sizing:border-box;display:flex;flex-direction:column;gap:40px;background:#E9EDEB">
+<div style="display:flex;gap:40px">
 
 <!-- 1 · Onboarding step 2: notification permission (NTF-7) -->
 <div>
@@ -253,8 +262,120 @@ button{font:inherit;cursor:pointer}
 </div>
 
 </div>
+<div style="display:flex;gap:40px">
+<!-- 6 · Settings with sleep and Fajr (SLP-5, M11) -->
+<div style="width:390px">
+<p class="cap" style="height:80px"><b>6 · Settings with “نیند اور فجر” (M11, SLP-5)</b><br>Whole screen, scrolled. Bedtime on, 7 h, wake 15 min after Fajr, alarm off (defaults). Sample: Okara, 1 Dec.</p>
+<div class="phone" dir="rtl" style="height:1180px;background:#F3F5F4;padding:20px 18px;display:flex;flex-direction:column;gap:16px">
+<header style="display:flex;align-items:center;gap:8px">
+<button aria-label="واپس" style="width:44px;height:44px;border-radius:22px;border:1px solid #DDE3E1;background:#FFFFFF;display:flex;align-items:center;justify-content:center;color:#16211E;padding:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+<span style="font-size:22px;font-weight:700;line-height:1.8">ترتیبات</span>
+</header>
+
+<h2 style="margin:6px 4px 0;font-size:15px;font-weight:700;line-height:1.9;color:#5B6763">اطلاعات</h2>
+<div style="background:#FFFFFF;border:1px solid #DDE3E1;border-radius:16px;overflow:hidden">
+<div class="row"><div style="display:flex;flex-direction:column"><span class="rl">نماز کا وقت ختم ہونے سے پہلے</span><span class="rs">جب کسی نماز کا وقت ختم ہونے میں <span class="n">20</span> منٹ رہ جائیں اور وہ ابھی درج نہ ہو۔</span></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+<div class="dv"></div>
+<div class="row"><div style="display:flex;flex-direction:column"><span class="rl">یاد دہانیاں</span><span class="rs">آپ کے ریکارڈ کو دیکھ کر کبھی کبھار ایک یاد دہانی، دن میں ایک سے زیادہ نہیں۔</span></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+</div>
+<p style="margin:0 4px;font-size:12px;line-height:2;color:#5B6763">رات <span class="n">10</span> سے صبح <span class="n">7</span> بجے تک کوئی یاد دہانی نہیں آتی۔ سب کچھ اسی فون پر رہتا ہے۔</p>
+
+<h2 style="margin:6px 4px 0;font-size:15px;font-weight:700;line-height:1.9;color:#5B6763">نیند اور فجر</h2>
+<div style="background:#FFFFFF;border:1px solid #DDE3E1;border-radius:16px;overflow:hidden">
+<div class="row"><div style="display:flex;flex-direction:column"><span class="rl">سونے کا وقت</span><span class="rs">رات کو ایک بار بتائے کہ کب سوئیں کہ فجر سے پہلے نیند پوری ہو۔ آج رات: <span class="n">10:22</span></span></div><span class="sw on" role="switch" aria-checked="true"></span></div>
+<div class="dv"></div>
+<div style="padding:10px 16px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="rl">نیند کا ہدف</span><span class="rs"><span class="n">7</span> گھنٹے</span></div>
+<div class="chips" role="radiogroup"><span class="chip n">6</span><span class="chip n">6½</span><span class="chip sel n">7</span><span class="chip n">7½</span><span class="chip n">8</span><span class="chip n">9</span></div>
+<p class="rs" style="margin:6px 0 0">بالغ <span class="n">7+</span> گھنٹے، نوجوان <span class="n">8–10</span>، بچے <span class="n">9–12</span></p>
+</div>
+<div class="dv"></div>
+<div style="padding:10px 16px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="rl">اٹھنے کا وقت</span><span class="rs">فجر کے <span class="n">15</span> منٹ بعد · <span class="n">5:37</span></span></div>
+<div class="chips" role="radiogroup"><span class="chip">فوراً</span><span class="chip sel"><span class="n">15</span>&nbsp;منٹ</span><span class="chip"><span class="n">30</span>&nbsp;منٹ</span><span class="chip"><span class="n">45</span>&nbsp;منٹ</span></div>
+</div>
+<div class="dv"></div>
+<div class="row"><div style="display:flex;flex-direction:column"><span class="rl">فجر کا الارم</span><span class="rs">اٹھنے کے وقت پر الارم، <span class="n">5</span> منٹ بعد دوبارہ بجانے کے ساتھ۔</span></div><span class="sw off" role="switch" aria-checked="false"></span></div>
+</div>
+<p style="margin:0 4px;font-size:12px;line-height:2;color:#5B6763">سونے کا وقت رات <span class="n">10</span> بجے کے بعد بھی آ سکتا ہے۔ بند کرنے پر نیند کا ہدف بھی غیر فعال ہو جاتا ہے۔</p>
+
+<div style="flex-grow:1"></div>
+<p style="margin:0;font-size:12px;line-height:2;color:#5B6763;text-align:center">نماز کے اوقات: اوکاڑہ · جامعہ علوم اسلامیہ کراچی</p>
+</div>
+</div>
+
+<!-- 7 · Shade: bedtime (SLP-4, M11) -->
+<div style="width:390px">
+<p class="cap" style="height:80px"><b>7 · Bedtime in the shade</b> (channel “سونے کا وقت”, default sound)<br>Case B: Isha not recorded, Q6 in grey (pending check). The dashed line is a folded-in R1: only when R1 falls within 30 min before bedtime (short nights).</p>
+<div class="phone shade" style="gap:8px;height:1000px">
+<div class="sb"><span>10:22</span><span>▾ ◆ ▮</span></div>
+
+<div class="nt solo">
+<div class="ic" style="background:#0E4F45"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg></div>
+<div class="tx">
+<div class="hd"><span class="app">میری نماز</span><span>· B · now</span></div>
+<div class="tt">سونے کا وقت</div>
+<div class="bd">عشاء ابھی درج نہیں ہوئی۔ عشاء پڑھ کر سو جائیں تو فجر سے پہلے <span class="n">7</span> گھنٹے کی نیند ہو جائے گی۔ فجر کا وقت <span class="n">5:22</span> سے ہے۔</div>
+<div class="ex">آج کی ظہر درج نہیں ہوئی، فجر سے پہلے قضا پڑھ کر درج کی جا سکتی ہے۔</div>
+<div class="rf">رسول اللہ ﷺ عشاء سے پہلے سونے اور عشاء کے بعد باتیں کرنے کو ناپسند فرماتے تھے۔ (صحیح بخاری <span class="n">568</span>)</div>
+<div class="acts"><span class="act">نماز ادا کی</span></div>
+</div>
+</div>
+
+<div class="sec">Other cases (same layout, no action when Isha is recorded)</div>
+<div class="nt solo" style="flex-direction:column;gap:6px">
+<div class="hd" style="direction:ltr">A · Isha recorded · 10:22 pm</div>
+<div class="tt">سونے کا وقت</div>
+<div class="bd">ابھی سو جائیں تو فجر سے پہلے <span class="n">7</span> گھنٹے کی نیند ہو جائے گی۔ فجر کا وقت <span class="n">5:22</span> سے ہے۔</div>
+<div style="height:1px;background:#E9EDEB;margin:4px 0"></div>
+<div class="hd" style="direction:ltr">C · Short night, 21 Jun · 9:20 pm</div>
+<div class="tt">سونے کا وقت</div>
+<div class="bd">آج رات فجر سے پہلے نیند کے لیے تقریباً <span class="n">6</span> گھنٹے ہیں، اس لیے جلدی سو جائیں۔ فجر کا وقت <span class="n">3:27</span> سے ہے۔</div>
+<div style="height:1px;background:#E9EDEB;margin:4px 0"></div>
+<div class="hd" style="direction:ltr">C · Short night, Isha not recorded (+ نماز ادا کی)</div>
+<div class="bd">عشاء ابھی درج نہیں ہوئی۔ آج رات فجر سے پہلے نیند کے لیے تقریباً <span class="n">6</span> گھنٹے ہیں، اس لیے عشاء پڑھ کر جلدی سو جائیں۔ فجر کا وقت <span class="n">3:27</span> سے ہے۔</div>
+<div style="height:1px;background:#E9EDEB;margin:4px 0"></div>
+<div class="hd" style="direction:ltr">Half hours (sleep target 7½)</div>
+<div class="bd">ابھی سو جائیں تو فجر سے پہلے ساڑھے <span class="n">7</span> گھنٹے کی نیند ہو جائے گی۔ فجر کا وقت <span class="n">5:22</span> سے ہے۔</div>
+</div>
+</div>
+</div>
+
+<!-- 8 · Fajr wake alarm (SLP-6, M11) -->
+<div style="width:390px">
+<p class="cap" style="height:80px"><b>8 · Fajr wake alarm</b> (channel “فجر کا الارم”, off by default)<br>Pops up with the alarm sound until snooze or dismiss. Snooze 5 min, hidden near sunrise. Okara 2 Dec.</p>
+<div class="phone shade" style="gap:8px">
+<div class="sb"><span>5:37</span><span>⏰ ▾ ◆ ▮</span></div>
+
+<div class="nt solo" style="box-shadow:0 6px 18px rgba(22,33,30,.18)">
+<div class="ic" style="background:#B4462F"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"></circle><path d="M12 10v3l2 1.5M5 4L2.5 6.5M19 4l2.5 2.5"></path></svg></div>
+<div class="tx">
+<div class="hd"><span class="app">میری نماز</span><span>· now</span></div>
+<div class="tt">فجر کا وقت ہو گیا ہے</div>
+<div class="bd">فجر کا وقت <span class="n">6:47</span> تک ہے۔ اٹھ کر فجر پڑھ لیں۔</div>
+<div class="acts"><span class="act"><span class="n">5</span>&nbsp;منٹ بعد</span><span class="act" style="background:#0F6B5C;color:#FFFFFF">بند کریں</span></div>
+</div>
+</div>
+
+<div class="sec">Snoozed until the window is nearly over (6:44): no snooze button</div>
+<div class="nt solo">
+<div class="ic" style="background:#B4462F"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"></circle><path d="M12 10v3l2 1.5M5 4L2.5 6.5M19 4l2.5 2.5"></path></svg></div>
+<div class="tx">
+<div class="hd"><span class="app">میری نماز</span><span>· 6:44 am</span></div>
+<div class="tt">فجر کا وقت ہو گیا ہے</div>
+<div class="bd">فجر کا وقت <span class="n">6:47</span> تک ہے۔ اٹھ کر فجر پڑھ لیں۔</div>
+<div class="acts"><span class="act" style="background:#0F6B5C;color:#FFFFFF">بند کریں</span></div>
+</div>
+</div>
+
+<div class="sec">Not rung: excused day, Fajr already recorded, switch off, or before onboarding. Stops by itself after 10 minutes. Full screen over the lock screen only if USE_FULL_SCREEN_INTENT is added (Usama's yes, SLP-6).</div>
+</div>
+</div>
+
+</div>
+</div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":920}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2110,"height":2240}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

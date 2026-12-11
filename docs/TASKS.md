@@ -105,7 +105,7 @@ Tick a box when its acceptance checks pass.
 - [ ] NTF-12 Samsung check and notification release (S)
 
 ### M11 · Sleep and Fajr (planned 11 Dec 2026; decisions 17–20 made by Usama 11 Dec)
-- [ ] SLP-1 Bedtime copy, reference line Q6 and Settings artboards (S)
+- [~] SLP-1 Bedtime copy, reference line Q6 and Settings artboards (S)
 - [ ] SLP-2 Bedtime planner in Core (M)
 - [ ] SLP-3 Sleep settings in the store (S)
 - [ ] SLP-4 Schedule and post the bedtime notification (M)
@@ -648,12 +648,13 @@ Tick a box when its acceptance checks pass.
 - **Core stays pure:** `BedtimePlanner` sits beside `EndingSoonPlanner` and `ReminderPlanner` in `MeriNamaz.Core`, with the clock injected, and is tested with xUnit on the Mac.
 - **One scheduler:** the bedtime notification goes through M10's `NotificationScheduler` (NTF-8), which books one wakeup alarm for the earliest item due across all planners. The wake alarm is different: it uses `AlarmManager.SetAlarmClock`, the API Android's own clock app uses (the status bar shows an alarm icon and Doze never delays it), on its own `PendingIntent`.
 - **Text is built at fire time:** whether Isha is recorded can change between booking and firing, so the body is chosen from the store when the alarm fires, as `ShouldPost` does in M10.
-- **Excused days and onboarding:** as in M10, nothing is posted on an excused day (women only) or before onboarding. Whether the wake alarm rings on an excused day is settled in SLP-1 (suggested: no).
+- **Excused days and onboarding:** as in M10, nothing is posted on an excused day (women only) or before onboarding. The wake alarm is silent on an excused day too (Usama, 11 Dec).
 
 ### SLP-1 · Bedtime copy, reference line Q6 and Settings artboards
 - **Depends on:** none
 - **Scope:** Settle the Urdu copy and add it to `docs/notifications-copy.md`: a new channel `bedtime` named "سونے کا وقت" at default importance (decision 17); bodies for three cases: Isha recorded, Isha not recorded (with the "نماز ادا کی" action), and a short night (decision 18, with the hours possible); the extra line used when a gentle reminder is folded in (decision 19); the wake alarm's title, snooze and dismiss labels and its channel. Reference line **Q6**: Sahih Bukhari 568 (disliking sleep before Isha), in the same مفہوم form as Q1–Q5 and shipped off (`Checked: false`) until Usama checks it like Q1–Q5. Add artboards for the new Settings rows (bedtime switch, sleep target with its hint, wake time, wake alarm switch) to `Notifications.dc.html`.
 - **Test:** Usama approves the copy and the artboards in the thread; Q6 is checked against its source before it is turned on.
+- **Status (11 Dec 2026):** Usama's answers: wake alarm **off** by default, snooze **5 minutes**, alarm **silent on excused days**. Copy in `docs/notifications-copy.md` §3–5 and Q6, artboards 6–8 in `Notifications.dc.html`, `ReferenceLines.Q6` in Core (`Checked: false`). Waiting on Usama's approval of the copy and artboards, and his check of Q6.
 
 ### SLP-2 · Bedtime planner in Core
 - **Depends on:** SLP-1
@@ -662,7 +663,7 @@ Tick a box when its acceptance checks pass.
 
 ### SLP-3 · Sleep settings in the store
 - **Depends on:** none
-- **Scope:** Add to `NotificationSettings` and the store, through the existing key/value `setting` table (NTF-2) and its migration list: **bedtime switch, on by default**; **sleep target, default 7 h** (choices 6, 6.5, 7, 7.5, 8, 9); **wake offset after Fajr start, default 15 min** (choices 0, 15, 30, 45); **wake alarm switch** (default settled in SLP-1). Unknown or out-of-range stored values fall back to the default.
+- **Scope:** Add to `NotificationSettings` and the store, through the existing key/value `setting` table (NTF-2) and its migration list: **bedtime switch, on by default**; **sleep target, default 7 h** (choices 6, 6.5, 7, 7.5, 8, 9); **wake offset after Fajr start, default 15 min** (choices 0, 15, 30, 45); **wake alarm switch, off by default** (Usama, 11 Dec). Unknown or out-of-range stored values fall back to the default.
 - **Test:** `INotificationStore` contract tests on the fake and SQLite: defaults on a fresh file; values round-trip; a file from before this change opens with the defaults and its data intact.
 
 ### SLP-4 · Schedule and post the bedtime notification
@@ -677,7 +678,7 @@ Tick a box when its acceptance checks pass.
 
 ### SLP-6 · Fajr wake alarm with snooze
 - **Depends on:** SLP-3
-- **Scope:** When the wake alarm switch is on: `AlarmManager.SetAlarmClock` at next Fajr start + wake offset, rebooked after each firing and on the same triggers as SLP-4. It rings on an alarm channel with sound (`AudioAttributes` usage alarm) and offers **snooze** (length settled in SLP-1, suggested 5 minutes; never past the end of Fajr's window) and dismiss. Test whether **`USE_FULL_SCREEN_INTENT`** is granted to a sideloaded APK on Android 14+ (since 14 it is only pre-granted to calling and alarm apps, a Play Store rule; a sideloaded app may still get it). **Ask Usama before adding any new permission**; if it is added, `scripts/privacy-audit.sh`'s allow list grows by exactly that one. Without it, the alarm is a high-priority notification with sound.
+- **Scope:** When the wake alarm switch is on: `AlarmManager.SetAlarmClock` at next Fajr start + wake offset, rebooked after each firing and on the same triggers as SLP-4. It rings on an alarm channel with sound (`AudioAttributes` usage alarm) and offers **snooze of 5 minutes** (Usama, 11 Dec; never past the end of Fajr's window) and dismiss. Silent on an excused day (Usama, 11 Dec), when Fajr is already recorded, before onboarding and with the switch off. Test whether **`USE_FULL_SCREEN_INTENT`** is granted to a sideloaded APK on Android 14+ (since 14 it is only pre-granted to calling and alarm apps, a Play Store rule; a sideloaded app may still get it). **Ask Usama before adding any new permission**; if it is added, `scripts/privacy-audit.sh`'s allow list grows by exactly that one. Without it, the alarm is a high-priority notification with sound.
 - **Test (emulator, then Samsung):** the status bar shows the alarm icon and `dumpsys alarm` lists the alarm clock; it rings at the minute with the screen off and the phone idle; snooze rings again after the snooze length and never after the window ends; dismiss stops it; the switch off cancels it; the full-screen result is written down in `docs/test-runs/`.
 
 ### SLP-7 · Emulator end to end, Samsung check and release
@@ -751,7 +752,7 @@ Tick a box when its acceptance checks pass.
 | 17 | M11: bedtime reminder defaults? | **Decided 11 Dec (Usama):** on by default, on its own channel `bedtime` ("سونے کا وقت", default importance). Sleep target 7 h by default, adjustable (6, 6.5, 7, 7.5, 8, 9). Wake offset: Fajr start + 15 min by default (0, 15, 30, 45). |
 | 18 | M11: what if the night is too short for the sleep target? | **Decided 11 Dec (Usama):** bedtime = max(Isha start + 30 min, next Fajr + wake offset − sleep target − 15 min). When the second term is earlier, it is a short night: fire at Isha + 30 and say how many hours are possible. |
 | 19 | M11: bedtime vs quiet hours and gentle reminders? | **Decided 11 Dec (Usama):** bedtime ignores quiet hours (22:00–07:00); on nights bedtime is on, R2's Fajr nudge is skipped; a gentle reminder due within 30 min before bedtime is folded into the bedtime text as one extra line and logged as that day's reminder; bedtime doesn't count toward the one-a-day cap. |
-| 20 | M11: a Fajr wake alarm? | **Decided 11 Dec (Usama):** yes, optional, at Fajr start + the wake offset with `SetAlarmClock` and snooze. Any new permission (`USE_FULL_SCREEN_INTENT`) only after asking Usama (SLP-6). |
+| 20 | M11: a Fajr wake alarm? | **Decided 11 Dec (Usama):** yes, optional, at Fajr start + the wake offset with `SetAlarmClock` and snooze. **Off by default, 5-minute snooze, silent on excused days** (Usama, SLP-1, 11 Dec). Any new permission (`USE_FULL_SCREEN_INTENT`) only after asking Usama (SLP-6). |
 | 21 | M12: how is the location chosen? | **Decided 11 Dec (Usama):** a fixed list of Punjab places (80–120, from GeoNames) shipped in the app. No GPS ("use my location" descoped, no `ACCESS_COARSE_LOCATION`), no `INTERNET`. The rest of Pakistan and other countries are out of scope for now. |
 | 22 | M12: existing users and changes? | **Decided 11 Dec (Usama):** schema v3 writes one Okara row (today's constants) from the onboarding date, so existing users stay on Okara. A change applies from the current prayer day; past days use their own location; recorded statuses are never recomputed. |
 | 23 | M12: where is the city shown? | **Decided 11 Dec (Usama):** in onboarding, a Settings row "شہر: …" and the Today header; not on widgets. |
