@@ -96,6 +96,14 @@
     <dimen name="card_gap">12dp</dimen>
     <dimen name="card_padding_vertical">12dp</dimen>
 
+    <!-- Widget step (ONB-3). The small previews keep their true size next to the 4-cell ones. -->
+    <dimen name="widget_step_padding_horizontal">24dp</dimen> <!-- wider in values-land -->
+    <dimen name="widget_step_padding_top">24dp</dimen>
+    <dimen name="widget_step_padding_bottom">16dp</dimen>
+    <dimen name="widget_step_preview_frame">132dp</dimen>
+    <dimen name="widget_step_preview_ring">132dp</dimen>
+    <dimen name="widget_step_preview_time_left">72dp</dimen>
+
     <!-- Settings: sleep and Fajr (M11, SLP-5) -->
     <dimen name="chip_choice_height">34dp</dimen>
     <dimen name="chip_choice_min_width">44dp</dimen>

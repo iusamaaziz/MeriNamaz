@@ -137,7 +137,7 @@ public class OnboardingActivity : AppActivity
         if (IsFinishing || Days.GetProfile() is null)
             return;
 
-        // Just onboarded: step 2 asks for notifications, then opens Today with the widget offer.
+        // Just onboarded: step 2 asks for notifications, step 3 shows the widgets, then Today.
         // A profile set some other way (the debug switch) goes straight to Today.
         var next = _justOnboarded
             ? new Intent(this, typeof(NotificationStepActivity))

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text of the widget step's add button: white, or teal on the pale "لگا دیا" state. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:color="@color/primary" />
+    <item android:color="@color/on_primary" />
+</selector>

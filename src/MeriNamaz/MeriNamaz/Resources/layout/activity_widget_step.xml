@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Onboarding step 3 (ONB-3, option A of docs/widgets/onb-3-design-options.png): every widget with its
+     own add button. The list scrolls; "آگے بڑھیں" stays at the bottom, so nobody has to scroll past it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/widget_step_padding_horizontal"
+            android:paddingEnd="@dimen/widget_step_padding_horizontal"
+            android:paddingTop="@dimen/widget_step_padding_top"
+            android:paddingBottom="@dimen/widget_step_padding_bottom">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:accessibilityHeading="true"
+                android:includeFontPadding="false"
+                android:text="@string/widget_step_title"
+                android:textSize="@dimen/text_prayer_hero"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:text="@string/widget_step_subtitle"
+                android:textColor="@color/muted"
+                android:textSize="@dimen/text_body" />
+
+            <!-- The four 4-cell-wide widgets, added by WidgetStepActivity. -->
+            <LinearLayout
+                android:id="@+id/wide_widgets"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <!-- The 2×2 and the 1×1, side by side. -->
+            <LinearLayout
+                android:id="@+id/small_widgets"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/card_gap"
+                android:baselineAligned="false"
+                android:orientation="horizontal" />
+        </LinearLayout>
+    </ScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/border"
+        android:background="@color/card_border" />
+
+    <Button
+        android:id="@+id/continue_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/field_height"
+        android:includeFontPadding="false"
+        android:layout_marginStart="@dimen/widget_step_padding_horizontal"
+        android:layout_marginEnd="@dimen/widget_step_padding_horizontal"
+        android:layout_marginTop="@dimen/card_gap"
+        android:layout_marginBottom="@dimen/widget_step_padding_bottom"
+        android:background="@drawable/bg_outline_button"
+        android:text="@string/widget_step_continue"
+        android:textColor="@color/primary"
+        android:textSize="@dimen/text_row_name"
+        android:textStyle="bold" />
+</LinearLayout>
