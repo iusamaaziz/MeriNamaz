@@ -8,7 +8,7 @@ public sealed class FakeNotificationStore : INotificationStore
     private readonly List<SentNotification> _log = [];
     private NotificationSettings _settings = NotificationSettings.Default;
 
-    public NotificationSettings GetNotificationSettings() => _settings;
+    public NotificationSettings GetNotificationSettings() => _settings.Normalized();
 
     public void SaveNotificationSettings(NotificationSettings settings) => _settings = settings;
 

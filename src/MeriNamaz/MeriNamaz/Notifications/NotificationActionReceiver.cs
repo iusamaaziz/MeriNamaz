@@ -23,6 +23,7 @@ public sealed class NotificationActionReceiver : BroadcastReceiver
     public const string ActionAnswer = "com.usamaaziz.merinamaz.action.ANSWER";
     public const string ExtraPrayer = "prayer";
     public const string ExtraAnswer = "answer";
+    public const string ExtraFromBedtime = "from_bedtime";
 
     public override void OnReceive(Context? context, Intent? intent)
     {
@@ -39,17 +40,20 @@ public sealed class NotificationActionReceiver : BroadcastReceiver
             NotificationPoster.PostLateQuestion(context, prayer);
         else
             NotificationPoster.CancelEndingSoon(context, prayer); // recorded, or no longer possible
+        if (prayer == Prayer.Isha && result != RecordResult.NeedsOnTimeOrQazaAnswer)
+            NotificationPoster.CancelBedtime(context); // its "Isha not recorded" no longer holds; time to sleep (M11)
     }
 
     /// <summary>The broadcast a notification button sends; one per prayer and button, so each keeps its extras.</summary>
-    public static PendingIntent Intent(Context context, string action, Prayer prayer, LateAnswer? answer = null)
+    public static PendingIntent Intent(Context context, string action, Prayer prayer, LateAnswer? answer = null, bool fromBedtime = false)
     {
         var intent = new Intent(context, typeof(NotificationActionReceiver))
             .SetAction(action)
-            .PutExtra(ExtraPrayer, (int)prayer);
+            .PutExtra(ExtraPrayer, (int)prayer)
+            .PutExtra(ExtraFromBedtime, fromBedtime);
         if (answer is { } a)
             intent.PutExtra(ExtraAnswer, (int)a);
-        var code = 2000 + (int)prayer * 10 + (answer is { } b ? 1 + (int)b : 0);
+        var code = 2000 + (int)prayer * 10 + (answer is { } b ? 1 + (int)b : 0) + (fromBedtime ? 500 : 0);
         return PendingIntent.GetBroadcast(context, code, intent, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)!;
     }
 }

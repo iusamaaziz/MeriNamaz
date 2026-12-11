@@ -3,7 +3,7 @@ using Android.Content;
 namespace MeriNamaz.Notifications;
 
 /// <summary>
-/// The app's two notification channels (NTF-6, decision 13). A channel is a category of
+/// The app's notification channels (NTF-6, decision 13; M11 adds bedtime, decision 17). A channel is a category of
 /// notification that the person owns in system Settings (Apps → میری نماز → Notifications): its
 /// own on/off switch and sound, like a per-category subscription the OS manages for us.
 /// <para>
@@ -21,7 +21,10 @@ public static class NotificationChannels
     /// <summary>Gentle reminders: low importance, silent.</summary>
     public const string GentleReminders = "gentle_reminders";
 
-    /// <summary>Creates or updates both channels. Notification channels exist from Android 8 (API 26), our minSdk.</summary>
+    /// <summary>Bedtime (M11): default importance, the phone's default sound, no pop-up, like "ending soon".</summary>
+    public const string Bedtime = "bedtime";
+
+    /// <summary>Creates or updates every channel. Notification channels exist from Android 8 (API 26), our minSdk.</summary>
     public static void Ensure(Context context)
     {
         var manager = (NotificationManager)context.GetSystemService(Context.NotificationService)!;
@@ -38,6 +41,11 @@ public static class NotificationChannels
         gentle.SetSound(null, null);
         gentle.EnableVibration(false);
 
-        manager.CreateNotificationChannels([ending, gentle]);
+        var bedtime = new NotificationChannel(Bedtime, context.GetString(Resource.String.channel_bedtime_name), NotificationImportance.Default)
+        {
+            Description = context.GetString(Resource.String.channel_bedtime_description),
+        };
+
+        manager.CreateNotificationChannels([ending, gentle, bedtime]);
     }
 }

@@ -55,8 +55,8 @@
       "x": 0,
       "y": 2200,
       "w": 2110,
-      "h": 920,
-      "title": "Notifications (M10): permission step, Settings, shade"
+      "h": 2240,
+      "title": "Notifications (M10) and sleep and Fajr (M11): permission step, Settings, shade, wake alarm"
     },
     {
       "file": "WidgetSmall.dc.html",
