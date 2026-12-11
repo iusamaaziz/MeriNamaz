@@ -33,6 +33,50 @@ public abstract class NotificationStoreContractTests
     }
 
     [Fact]
+    public void Sleep_settings_start_at_their_defaults()
+    {
+        var settings = CreateStore().GetNotificationSettings();
+
+        Assert.True(settings.Bedtime);
+        Assert.Equal(TimeSpan.FromHours(7), settings.SleepTarget);
+        Assert.Equal(TimeSpan.FromMinutes(15), settings.WakeOffset);
+        Assert.False(settings.WakeAlarm);
+        Assert.Equal(NotificationSettings.Default, settings);
+    }
+
+    [Theory]
+    [InlineData(false, 360, 0, true)]
+    [InlineData(true, 390, 30, false)]
+    [InlineData(true, 450, 45, true)]
+    [InlineData(false, 540, 15, false)]
+    public void Saves_and_reads_the_sleep_settings(bool bedtime, int target, int offset, bool alarm)
+    {
+        var store = CreateStore();
+        var saved = new NotificationSettings(EndingSoon: false, GentleReminders: true, bedtime, target, offset, alarm);
+        store.SaveNotificationSettings(saved);
+
+        Assert.Equal(saved, store.GetNotificationSettings());
+    }
+
+    [Theory]
+    [InlineData(0, 15)]
+    [InlineData(420, -15)]
+    [InlineData(425, 15)]
+    [InlineData(600, 60)]
+    public void A_sleep_value_that_is_not_a_choice_reads_back_as_the_default(int target, int offset)
+    {
+        var store = CreateStore();
+        store.SaveNotificationSettings(new NotificationSettings(SleepTargetMinutes: target, WakeOffsetMinutes: offset));
+
+        var read = store.GetNotificationSettings();
+
+        Assert.Contains(read.SleepTargetMinutes, NotificationSettings.SleepTargetChoices);
+        Assert.Contains(read.WakeOffsetMinutes, NotificationSettings.WakeOffsetChoices);
+        Assert.Equal(NotificationSettings.SleepTargetChoices.Contains(target) ? target : 420, read.SleepTargetMinutes);
+        Assert.Equal(NotificationSettings.WakeOffsetChoices.Contains(offset) ? offset : 15, read.WakeOffsetMinutes);
+    }
+
+    [Fact]
     public void The_log_starts_empty()
     {
         Assert.Empty(CreateStore().GetSent(Day.AddDays(-60), Day));
@@ -164,8 +208,93 @@ public sealed class SchemaV2MigrationTests : IDisposable
     }
 }
 
+/// <summary>M11's sleep settings (SLP-3) live as keys in version 2's <c>setting</c> table: no schema change.</summary>
+public sealed class SleepSettingsStorageTests : IDisposable
+{
+    private static readonly DateOnly Day = new(2026, 12, 11);
+    private static readonly DateTimeOffset Now = PakistanTime.At(Day, new TimeOnly(21, 0));
+
+    private readonly TempDatabase _db = new();
+
+    public void Dispose() => _db.Dispose();
+
+    [Fact]
+    public void Adding_them_keeps_the_schema_at_version_2()
+    {
+        Assert.Equal(2, SqlitePrayerStore.SchemaVersion);
+    }
+
+    [Fact]
+    public void A_file_saved_before_them_opens_with_the_defaults_and_its_data_intact()
+    {
+        using (var before = new SqlitePrayerStore(_db.Path))
+        {
+            before.SaveProfile(new Profile("Usama", Gender.Male, Day.AddDays(-4)));
+            before.SaveRecord(new Storage.PrayerRecord(Day, Prayer.Isha, PrayerStatus.OnTime, Now));
+            before.AppendSent(new SentNotification(NotificationKind.Gentle, "r1", Day, Now));
+        }
+        // What M10 wrote: only its two keys.
+        using (var raw = new SQLiteConnection(_db.Path))
+        {
+            raw.Execute("DELETE FROM setting");
+            raw.Execute("INSERT INTO setting (key, value) VALUES ('notify.ending_soon', '0'), ('notify.gentle', '1')");
+        }
+
+        var store = _db.Open();
+
+        Assert.Equal(new NotificationSettings(EndingSoon: false), store.GetNotificationSettings());
+        Assert.Equal("Usama", store.GetProfile()!.Name);
+        Assert.Single(store.GetRecords(Day));
+        Assert.Single(store.GetSent(Day, Day));
+    }
+
+    [Theory]
+    [InlineData("sleep.target_minutes", "seven")]
+    [InlineData("sleep.target_minutes", "-420")]
+    [InlineData("sleep.target_minutes", "421")]
+    [InlineData("sleep.wake_offset_minutes", "")]
+    [InlineData("sleep.wake_offset_minutes", "90")]
+    [InlineData("sleep.bedtime", "yes")]
+    [InlineData("sleep.wake_alarm", "2")]
+    public void An_unreadable_or_out_of_range_stored_value_falls_back_to_the_default(string key, string value)
+    {
+        _db.Open();
+        using (var raw = new SQLiteConnection(_db.Path))
+            raw.Execute("INSERT INTO setting (key, value) VALUES (?, ?)", key, value);
+
+        Assert.Equal(NotificationSettings.Default, _db.Open().GetNotificationSettings());
+    }
+
+    [Fact]
+    public void Changing_the_switches_in_Settings_keeps_the_sleep_settings()
+    {
+        var store = _db.Open();
+        store.SaveNotificationSettings(new NotificationSettings(Bedtime: false, SleepTargetMinutes: 480, WakeOffsetMinutes: 30, WakeAlarm: true));
+
+        store.SaveNotificationSettings(store.GetNotificationSettings() with { EndingSoon = false });
+
+        Assert.Equal(new NotificationSettings(false, true, false, 480, 30, true), store.GetNotificationSettings());
+    }
+}
+
 public sealed class NotificationSettingsTests
 {
+    [Fact]
+    public void The_sleep_choices_match_decision_17()
+    {
+        Assert.Equal([6.0, 6.5, 7, 7.5, 8, 9], NotificationSettings.SleepTargetChoices.Select(m => m / 60.0));
+        Assert.Equal([0, 15, 30, 45], NotificationSettings.WakeOffsetChoices);
+        Assert.Contains(NotificationSettings.DefaultSleepTargetMinutes, NotificationSettings.SleepTargetChoices);
+        Assert.Contains(NotificationSettings.DefaultWakeOffsetMinutes, NotificationSettings.WakeOffsetChoices);
+    }
+
+    [Fact]
+    public void Nothing_needs_the_notification_alarm_only_when_every_notification_is_off()
+    {
+        Assert.False(new NotificationSettings(false, false, Bedtime: true).AllOff);
+        Assert.True(new NotificationSettings(false, false, Bedtime: false, WakeAlarm: true).AllOff);
+    }
+
     [Theory]
     [InlineData("21:59", false)]
     [InlineData("22:00", true)]

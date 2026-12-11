@@ -1,3 +1,4 @@
+using System.Globalization;
 using MeriNamaz.Core;
 using MeriNamaz.Core.Notifications;
 using MeriNamaz.Core.Storage;
@@ -70,6 +71,10 @@ public sealed class SqlitePrayerStore : IPrayerStore, INotificationStore, IDispo
 
     private const string EndingSoonKey = "notify.ending_soon";
     private const string GentleKey = "notify.gentle";
+    private const string BedtimeKey = "sleep.bedtime";            // M11 (SLP-3): keys in the same table, no schema change
+    private const string SleepTargetKey = "sleep.target_minutes";
+    private const string WakeOffsetKey = "sleep.wake_offset_minutes";
+    private const string WakeAlarmKey = "sleep.wake_alarm";
 
     private readonly SQLiteConnection _db;
     private readonly Lock _gate = new();
@@ -196,12 +201,16 @@ public sealed class SqlitePrayerStore : IPrayerStore, INotificationStore, IDispo
     {
         lock (_gate)
         {
-            var values = _db.Query<SettingRow>("SELECT key AS Key, value AS Value FROM setting WHERE key IN (?, ?)", EndingSoonKey, GentleKey)
+            var values = _db.Query<SettingRow>("SELECT key AS Key, value AS Value FROM setting")
                 .ToDictionary(r => r.Key, r => r.Value);
             var defaults = NotificationSettings.Default;
             return new NotificationSettings(
-                values.TryGetValue(EndingSoonKey, out var ending) ? ending == "1" : defaults.EndingSoon,
-                values.TryGetValue(GentleKey, out var gentle) ? gentle == "1" : defaults.GentleReminders);
+                Flag(values, EndingSoonKey, defaults.EndingSoon),
+                Flag(values, GentleKey, defaults.GentleReminders),
+                Flag(values, BedtimeKey, defaults.Bedtime),
+                Minutes(values, SleepTargetKey, defaults.SleepTargetMinutes),
+                Minutes(values, WakeOffsetKey, defaults.WakeOffsetMinutes),
+                Flag(values, WakeAlarmKey, defaults.WakeAlarm)).Normalized();
         }
     }
 
@@ -214,9 +223,21 @@ public sealed class SqlitePrayerStore : IPrayerStore, INotificationStore, IDispo
                 const string upsert = "INSERT INTO setting (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value";
                 _db.Execute(upsert, EndingSoonKey, settings.EndingSoon ? "1" : "0");
                 _db.Execute(upsert, GentleKey, settings.GentleReminders ? "1" : "0");
+                _db.Execute(upsert, BedtimeKey, settings.Bedtime ? "1" : "0");
+                _db.Execute(upsert, SleepTargetKey, settings.SleepTargetMinutes.ToString(CultureInfo.InvariantCulture));
+                _db.Execute(upsert, WakeOffsetKey, settings.WakeOffsetMinutes.ToString(CultureInfo.InvariantCulture));
+                _db.Execute(upsert, WakeAlarmKey, settings.WakeAlarm ? "1" : "0");
             });
         }
     }
+
+    /// <summary>A stored switch: "1" or "0"; anything else, or nothing, is the default.</summary>
+    private static bool Flag(Dictionary<string, string> values, string key, bool fallback) =>
+        values.TryGetValue(key, out var v) && v is "1" or "0" ? v == "1" : fallback;
+
+    /// <summary>A stored whole number of minutes; anything unreadable, or nothing, is the default.</summary>
+    private static int Minutes(Dictionary<string, string> values, string key, int fallback) =>
+        values.TryGetValue(key, out var v) && int.TryParse(v, NumberStyles.None, CultureInfo.InvariantCulture, out var n) ? n : fallback;
 
     public void AppendSent(SentNotification sent)
     {

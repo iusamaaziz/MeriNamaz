@@ -105,9 +105,9 @@ Tick a box when its acceptance checks pass.
 - [ ] NTF-12 Samsung check and notification release (S)
 
 ### M11 · Sleep and Fajr (planned 11 Dec 2026; decisions 17–20 made by Usama 11 Dec)
-- [~] SLP-1 Bedtime copy, reference line Q6 and Settings artboards (S)
+- [x] SLP-1 Bedtime copy, reference line Q6 and Settings artboards (S)
 - [ ] SLP-2 Bedtime planner in Core (M)
-- [ ] SLP-3 Sleep settings in the store (S)
+- [x] SLP-3 Sleep settings in the store (S)
 - [ ] SLP-4 Schedule and post the bedtime notification (M)
 - [ ] SLP-5 Settings: bedtime switch, sleep target and wake time (M)
 - [ ] SLP-6 Fajr wake alarm with snooze (M)
@@ -654,7 +654,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** none
 - **Scope:** Settle the Urdu copy and add it to `docs/notifications-copy.md`: a new channel `bedtime` named "سونے کا وقت" at default importance (decision 17); bodies for three cases: Isha recorded, Isha not recorded (with the "نماز ادا کی" action), and a short night (decision 18, with the hours possible); the extra line used when a gentle reminder is folded in (decision 19); the wake alarm's title, snooze and dismiss labels and its channel. Reference line **Q6**: Sahih Bukhari 568 (disliking sleep before Isha), in the same مفہوم form as Q1–Q5 and shipped off (`Checked: false`) until Usama checks it like Q1–Q5. Add artboards for the new Settings rows (bedtime switch, sleep target with its hint, wake time, wake alarm switch) to `Notifications.dc.html`.
 - **Test:** Usama approves the copy and the artboards in the thread; Q6 is checked against its source before it is turned on.
-- **Status (11 Dec 2026):** Usama's answers: wake alarm **off** by default, snooze **5 minutes**, alarm **silent on excused days**. Copy in `docs/notifications-copy.md` §3–5 and Q6, artboards 6–8 in `Notifications.dc.html`, `ReferenceLines.Q6` in Core (`Checked: false`). Waiting on Usama's approval of the copy and artboards, and his check of Q6.
+- **Status (11 Dec 2026):** Usama's answers: wake alarm **off** by default, snooze **5 minutes**, alarm **silent on excused days**. Copy in `docs/notifications-copy.md` §3–5 and Q6, artboards 6–8 in `Notifications.dc.html`, `ReferenceLines.Q6` in Core (`Checked: false`). Usama approved the copy, the artboards and the wake alarm stopping by itself after 10 minutes (PR 76, 11 Dec). Q6 ships off (`Checked: false`) until he checks it against its source.
 
 ### SLP-2 · Bedtime planner in Core
 - **Depends on:** SLP-1
@@ -665,6 +665,7 @@ Tick a box when its acceptance checks pass.
 - **Depends on:** none
 - **Scope:** Add to `NotificationSettings` and the store, through the existing key/value `setting` table (NTF-2) and its migration list: **bedtime switch, on by default**; **sleep target, default 7 h** (choices 6, 6.5, 7, 7.5, 8, 9); **wake offset after Fajr start, default 15 min** (choices 0, 15, 30, 45); **wake alarm switch, off by default** (Usama, 11 Dec). Unknown or out-of-range stored values fall back to the default.
 - **Test:** `INotificationStore` contract tests on the fake and SQLite: defaults on a fresh file; values round-trip; a file from before this change opens with the defaults and its data intact.
+- **Done (11 Dec 2026):** `NotificationSettings` gains `Bedtime`, `SleepTargetMinutes`, `WakeOffsetMinutes` and `WakeAlarm`, with `Normalized()` for values that aren't a choice. SQLite stores them as `sleep.*` keys in the existing `setting` table, so the schema stays at **version 2** and LOC-3's version 3 is untouched. `SettingsActivity` now saves its two switches with `with`, so it keeps the sleep settings. `AllOff` counts bedtime; the wake alarm has its own alarm clock.
 
 ### SLP-4 · Schedule and post the bedtime notification
 - **Depends on:** SLP-2, SLP-3
