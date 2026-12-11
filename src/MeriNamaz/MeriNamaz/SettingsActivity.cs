@@ -74,7 +74,8 @@ public class SettingsActivity : AppActivity
     private void Save()
     {
         if (_binding) return;
-        MainApplication.NotificationStore.SaveNotificationSettings(new NotificationSettings(_ending.Checked, _gentle.Checked));
+        var store = MainApplication.NotificationStore;
+        store.SaveNotificationSettings(store.GetNotificationSettings() with { EndingSoon = _ending.Checked, GentleReminders = _gentle.Checked });
         NotificationScheduler.Sync(this, "settings changed"); // books or cancels, and removes what is now off
     }
 

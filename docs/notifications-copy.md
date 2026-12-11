@@ -1,4 +1,4 @@
-# میری نماز — Notification copy (DRAFT for review, 7 Dec 2026)
+# میری نماز — Notification copy (M10 approved 7 Dec 2026; M11 approved 11 Dec 2026)
 
 Draft Urdu text for M10 (`docs/TASKS.md`, NTF-1). Nothing here is final until Usama approves it; NTF-5 builds exactly what this file says. `{…}` is filled in by the app: prayer names, times like `5:04` and countdowns like `20 منٹ` come from `UrduFormat`, as on Today.
 
@@ -64,7 +64,7 @@ Optional, **off by default** (Usama, 11 Dec). At **next Fajr start + wake offset
 | فجر کا وقت ہو گیا ہے | فجر کا وقت {6:46} تک ہے۔ اٹھ کر فجر پڑھ لیں۔ | {5 منٹ} بعد · بند کریں |
 
 - **Snooze: 5 minutes** (Usama, 11 Dec). The snooze button shows only while the next ring would still be before Fajr's window ends (sunrise); after that only "بند کریں" shows.
-- **Ringing:** the alarm sound repeats until snooze, dismiss or a tap (which opens Today and stops it). It stops by itself after 10 minutes, as the phone's clock app does, and is not snoozed automatically (suggested; change in SLP-6 if Usama prefers).
+- **Ringing:** the alarm sound repeats until snooze, dismiss or a tap (which opens Today and stops it). It stops by itself after 10 minutes, as the phone's clock app does, and is not snoozed automatically (Usama, 11 Dec).
 - **Silent** (not booked, or cancelled when it fires): on an **excused day** (Usama, 11 Dec; the day the Fajr belongs to, women only), when Fajr is already recorded, before onboarding, or with the switch off.
 - Full screen over the lock screen needs `USE_FULL_SCREEN_INTENT`, which is only added with Usama's yes (SLP-6). Without it, the alarm is a high-priority notification with sound.
 
